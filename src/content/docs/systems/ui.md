@@ -72,11 +72,11 @@ Five drawers cover all text, each building sprites from one of three glyph sheet
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------- | ----------------- |
 | `UI_TextDrawGlyphs`               | 31 columns, cell 8 wide, 12 high, `u = ((c - 0x30) % 31) * 8`, `v = ((c - 0x30) / 31) * 12 + 0x48 + shade` | `0x7800 \| (flags & 0xF)`  | `SPRT` (`0x14`)   |
 | `UI_TextDrawGlyphs`, code `{NUM}` | 21 columns of 12, `u = ((n + 0x5B) % 21) * 12`, `v = shade + ((n + 0x5B) / 21) * 12`                       | same                       | `SPRT`            |
-| `UI_TextDrawAscii`                | Same 31-column sheet as the first row.                                                                     | `0x7800 \| (flags & 0x3F)` | `SPRT` (`0x14`)   |
+| `UI_TextDrawASCII`                | Same 31-column sheet as the first row.                                                                     | `0x7800 \| (flags & 0x3F)` | `SPRT` (`0x14`)   |
 | `UI_TextDrawString`               | 31 columns, or 32 columns of 8 by 8 for `0x15`: `u = ((n + 0x40) % 32) * 8`                                | `0x7800 \| (flags & 0xF)`  | `SPRT`            |
 | `UI_TextDrawGlyphString`          | 32 columns of 8 by 8 from `0x20`: `u = ((c - 0x20) % 32) * 8`, `v = ((c - 0x20) / 32) * 8`                 | `0x7800 \| (clut & 0x3F)`  | `SPRT_8` (`0x10`) |
 
-`UI_TextDrawGlyphs` handles control bytes and glyphs for message text. `UI_TextDrawString` draws name-style strings (control bytes `0x01`, `0xFF`, `0x15`). `UI_TextDrawAscii` draws ASCII as 8 by 12 sprites, and `UI_TextDrawGlyphString` as 8 by 8 sprites.
+`UI_TextDrawGlyphs` handles control bytes and glyphs for message text. `UI_TextDrawString` draws name-style strings (control bytes `0x01`, `0xFF`, `0x15`). `UI_TextDrawASCII` draws ASCII as 8 by 12 sprites, and `UI_TextDrawGlyphString` as 8 by 8 sprites.
 
 All of them first call `func_8014FC00(0)`, which emits a draw-mode packet with texture page `0x2F` (column 15, 4 bits per pixel) on layer 1, so the glyph sheets live in that page. The `flags` byte holds the palette in its low nibble and a row style in its high nibble. The high nibble indexes a pair of bytes in `g_NumberRowShades` or `g_TextRowShades` that offset `v` and trim the cell height. Glyph colors are the 16 cells of stage palette row 0 (`0x7800 | n` is VRAM row 480, column `n * 16`); see [rendering](../rendering/#textures-tims-and-palettes).
 
