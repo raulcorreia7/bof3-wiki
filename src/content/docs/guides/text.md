@@ -51,4 +51,5 @@ Play to the scene that shows the message, or open the menu that shows the name. 
 - [Game records](../../data/records/): the tables that hold item, ability and master names.
 - [Area formats](../../formats/area/): the area message table and its load address.
 - [Edit graphics and textures](../graphics/): the font sheet that new glyphs need.
+- [Game fonts](../../data/fonts/): the faces of the font sheet and their cells.
 - [Edit the game](../): the editing cycle and the limits that apply to every edit.
