@@ -38,7 +38,7 @@ The `reserve` type is zero fill with no consumer: 44 character-sprites fillers o
 Dialogue is in message tables, the `0x80010000` payloads of the area archives. A table decodes to text and encodes back to its own bytes. [Game text](../../data/text/#message-table) owns the table layout, the table tests and the counts on the disc.
 
 - **Slots.** A slot is its message's index, or none for the end of the table. A message runs to the next distinct offset; slots past the last message point at the end of the table. The table is the slot table, then the messages in offset order.
-- **Text.** Control codes are `{TAG}`; a code with one operand byte is `{TAG:hh}`; a byte with no established meaning is `{RAW:hh}`. Letters and digits are ASCII. The fullwidth `，` and `：` are the high slots `0x8D` and `0x8F`. Codes and evidence are in [text control codes](../../data/text/#control-codes).
+- **Text.** Control codes are `{TAG}`; a code with one operand byte is `{TAG:hh}`; a byte with no established meaning is `{RAW:hh}`. Letters and digits are ASCII. The fullwidth `：` is the high slot `0x8F`; `0x3A` and `0x3B` are `(` and `)`. Codes and evidence are in [text control codes](../../data/text/#control-codes).
 - **Name fields.** They use the same codes, with `{END}` as the only single-byte code. The C strings of an executable use plain ASCII with `{TAB}`, `{NEWLINE}` and `{CR}`.
 - **Not text.** A payload that is not a table has no message form. An unknown tag, an operand that is not one byte, a character the encoding lacks and an empty message have no encoding.
 
