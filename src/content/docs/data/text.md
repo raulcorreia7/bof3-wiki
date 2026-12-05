@@ -32,9 +32,11 @@ font texture page.
 | `0x41`-`0x5A` | `A`-`Z`    | 17-42       |
 | `0x61`-`0x7A` | `a`-`z`    | 49-74       |
 
-The special glyphs fill the gaps between those runs. Two shapes have two slots each. The fullwidth
-slots `0x8D` and `0x8F` draw the same shapes as `0x3C` and `0x3A`, so a text that needs a byte-exact
-round trip must keep which slot it used.
+The special glyphs fill the gaps between those runs. The cells of `0x3A` and `0x3B` draw parentheses,
+and the table below spells them as colon and semicolon ([shapes the table
+misnames](../fonts/#glyph-shapes-that-the-table-misnames)). The fullwidth colon `0x8F` draws the colon
+that follows a speaker's name; the cell of `0x8D` is `[unknown]`. A text that needs a byte-exact round
+trip must keep which slot it used.
 
 | Byte            | Glyph | Name                    |
 | --------------- | ----- | ----------------------- |

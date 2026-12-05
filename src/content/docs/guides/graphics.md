@@ -64,6 +64,7 @@ Go to the screen that draws the picture: the field for a character palette, a ba
 - [Graphics formats](../../formats/graphics/): the type-3 upload, palettes and the texture-to-palette pairing.
 - [Character sprites](../../formats/character/): the container, sections and palette layer.
 - [Game text](../../data/text/): the glyph atlas that the font sheet holds.
+- [Game fonts](../../data/fonts/): the faces on the font sheet and how to use them in another engine.
 - [Area formats](../../formats/area/): the palette arena and the map bundle that uses it.
 - [Edit text and dialogue](../text/): the text that new glyphs serve.
 - [Edit the game](../): the editing cycle and the limits that apply to every edit.
