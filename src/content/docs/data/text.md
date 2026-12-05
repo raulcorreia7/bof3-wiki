@@ -32,23 +32,23 @@ font texture page.
 | `0x41`-`0x5A` | `A`-`Z`    | 17-42       |
 | `0x61`-`0x7A` | `a`-`z`    | 49-74       |
 
-The special glyphs fill the gaps between those runs. The cells of `0x3A` and `0x3B` draw parentheses,
-and the table below spells them as colon and semicolon ([shapes the table
-misnames](../fonts/#glyph-shapes-that-the-table-misnames)). The fullwidth colon `0x8F` draws the colon
-that follows a speaker's name; the cell of `0x8D` is `[unknown]`. A text that needs a byte-exact round
-trip must keep which slot it used.
+The special glyphs fill the gaps between those runs. The slot `0x8F` draws a colon, the one the game
+prints after a speaker's name. The cell of `0x8D` draws a wide shape that is not a comma and that no message
+uses (`[unknown]`). A text that needs a byte-exact round trip must keep which slot it used.
 
-| Byte            | Glyph | Name                    |
-| --------------- | ----- | ----------------------- |
-| `0x3A` / `0x8F` | `:`   | colon / fullwidth colon |
-| `0x3B`          | `;`   | semicolon               |
-| `0x3C` / `0x8D` | `,`   | comma / fullwidth comma |
-| `0x3D`          | `-`   | hyphen                  |
-| `0x3E`          | `.`   | period                  |
-| `0x5C`          | `?`   | question mark           |
-| `0x5D`          | `!`   | exclamation mark        |
-| `0x8B`          | `+`   | plus                    |
-| `0x8E`          | `'`   | apostrophe              |
+| Byte   | Glyph       | Name                    |
+| ------ | ----------- | ----------------------- |
+| `0x3A` | `(`         | left parenthesis        |
+| `0x3B` | `)`         | right parenthesis       |
+| `0x3C` | `,`         | comma                   |
+| `0x8D` | `[unknown]` | wide shape, not a comma |
+| `0x8F` | `:`         | fullwidth colon         |
+| `0x3D` | `-`         | hyphen                  |
+| `0x3E` | `.`         | period                  |
+| `0x5C` | `?`         | question mark           |
+| `0x5D` | `!`         | exclamation mark        |
+| `0x8B` | `+`         | plus                    |
+| `0x8E` | `'`         | apostrophe              |
 
 ### Other glyph sheets
 

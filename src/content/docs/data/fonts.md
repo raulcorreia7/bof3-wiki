@@ -26,9 +26,9 @@ The message window draws a glyph one row below the top of its line (`UI_TextDraw
 
 The message font uses texel indices 1 to 7. Index 7 is a shadow on the right column and the bottom row of each glyph; indices 1 to 6 are the ink ramp. A one-bit font therefore has to merge the shadow into the glyph, and a face drawn in colour keeps the shadow only through the palette cell. The glyph sits in its whole cell, so a cell is also its bounding box. The game has no baseline value; the bottom of the cell is the baseline `[inferred]`.
 
-## Glyph shapes that the table misnames
+## Punctuation cells
 
-The cell of byte `0x3A` draws `(` and the cell of `0x3B` draws `)`. A message of the game reads `0x3A snore 0x3B zzz....`, which is `(snore) zzz....`, and the cells show the two parentheses. [Game text](../text/#glyph-atlas) lists these bytes as colon and semicolon. The colon the game prints after a speaker's name is `0x8F`. The cell of `0x8D` draws a wide shape unlike the comma of `0x3C`, and no message uses it `[unknown]`.
+The cell of byte `0x3A` draws `(` and the cell of `0x3B` draws `)`. A message of the game reads `0x3A snore 0x3B zzz....`, which is `(snore) zzz....`. The colon the game prints after a speaker's name is `0x8F`. The cell of `0x8D` draws a wide shape unlike the comma of `0x3C`, and no message uses it `[unknown]`.
 
 ## Use the fonts in another engine
 
