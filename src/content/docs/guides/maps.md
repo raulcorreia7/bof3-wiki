@@ -9,15 +9,15 @@ An area is one archive, `BIN/WORLDn/AREAnnn.EMI`; 200 exist. Loading an area cop
 
 Every area archive uses the same load addresses, so the address names the block. Entry sizes: [area working set](../../formats/area/).
 
-| Block                  | Load address | What you change there                                                                       |
-| ---------------------- | ------------ | ------------------------------------------------------------------------------------------- |
-| Message table          | `0x80010000` | dialogue ([text](../text/))                                                                 |
-| Cell grid              | `0x80032000` | 4-bit cell values ([cell grid](../../formats/area/#0x80032000-packed-4-bit-cell-grid))      |
-| Script table           | `0x800D3800` | sprite animation scripts ([script table](../../formats/area/#0x800d3800-area-script-table)) |
-| Scene table            | `0x800E3800` | the actors of the area ([scene table](../../formats/area/#0x800e3800-scenestep-table))      |
-| Encounters and enemies | `0x800E4000` | enemies and battles ([characters and enemies](../characters/))                              |
-| Map bundle             | `0x80104000` | terrain, tiles and object lists ([map bundle](../../formats/area/#0x80104000-map-bundle))   |
-| Area program           | `0x801F2C00` | the code that places the area's objects and runs its scripts                                |
+|Block|Load address|What you change there|
+|-|-|-|
+|Message table|`0x80010000`|dialogue ([text](../text/))|
+|Cell grid|`0x80032000`|4-bit cell values ([cell grid](../../formats/area/#0x80032000-packed-4-bit-cell-grid))|
+|Script table|`0x800D3800`|sprite animation scripts ([script table](../../formats/area/#0x800d3800-area-script-table))|
+|Scene table|`0x800E3800`|the actors of the area ([scene table](../../formats/area/#0x800e3800-scenestep-table))|
+|Encounters and enemies|`0x800E4000`|enemies and battles ([characters and enemies](../characters/))|
+|Map bundle|`0x80104000`|terrain, tiles and object lists ([map bundle](../../formats/area/#0x80104000-map-bundle))|
+|Area program|`0x801F2C00`|the code that places the area's objects and runs its scripts|
 
 The textures, the palettes and the sound bank of the area are further entries of the same archive ([graphics and textures](../graphics/), [sound and music](../sound/)).
 
@@ -35,12 +35,12 @@ The textures, the palettes and the sound bank of the area are further entries of
 
 Each block must fit its window. Largest entry of each block over all 200 areas:
 
-| Block         | Window (bytes) | Largest entry (bytes) | Headroom | Where        |
-| ------------- | -------------: | --------------------: | -------: | ------------ |
-| Script table  |         65,536 |                65,236 |      300 | `AREA197#4`  |
-| Area program  |         16,384 |                16,324 |       60 | `AREA135#14` |
-| Scene table   |          2,048 |                   412 |    1,636 | `AREA089#9`  |
-| Message table |         40,960 |                21,547 |   19,413 | `AREA153#11` |
+|Block|Window (bytes)|Largest entry (bytes)|Headroom|Where|
+|-|-:|-:|-:|-|
+|Script table|65,536|65,236|300|`AREA197#4`|
+|Area program|16,384|16,324|60|`AREA135#14`|
+|Scene table|2,048|412|1,636|`AREA089#9`|
+|Message table|40,960|21,547|19,413|`AREA153#11`|
 
 - **Script growth.** The largest script table leaves 300 bytes of headroom, so a longer script there must come from a shorter one in the same bank.
 - **The area program** is code. Changing it needs a code change that keeps the entry within 16,384 bytes.

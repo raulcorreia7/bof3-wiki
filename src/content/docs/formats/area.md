@@ -5,21 +5,21 @@ description: "Every area archive BIN/WORLDnn/AREAnnn.EMI loads the same fixed se
 
 Every area archive `BIN/WORLDnn/AREAnnn.EMI` loads the same fixed set of data blocks and one program to the same RAM addresses, and the address, not the archive, identifies each format. A type-0 entry's load argument is its RAM destination, so the next area's blocks load over the previous ones, and no payload names its area. This page describes each block of that working set. [Areas and the field](../../systems/areas/) covers how the engine uses them; the [EMI page](../emi/#world-shapes) lists which slot holds which block. An area is a town, dungeon, world map or battlefield.
 
-| Address      |   Entry size | Role                                 |
-| ------------ | -----------: | ------------------------------------ |
-| `0x80010000` |   145-21,547 | area message table (text)            |
-| `0x80032000` |        5,000 | packed 4-bit cell grid               |
-| `0x80033800` |          512 | palette arena offset 0               |
-| `0x80033A00` |          512 | CLUT block, arena `+0x200`           |
-| `0x80033C00` |          512 | CLUT block, arena `+0x400`           |
-| `0x80033E00` |    512-6,144 | CLUT block, arena `+0x600`           |
-| `0x80035800` |  1,024-3,584 | CLUT block, arena `+0x2000`          |
-| `0x800D3800` | 1,236-65,236 | area script table                    |
-| `0x800E3800` |       36-412 | scene/step table                     |
-| `0x800E4000` |        1,160 | encounters plus enemy records        |
-| `0x80104000` | 6,872-84,584 | map bundle                           |
-| `0x80117000` |  1,444-5,964 | auxiliary module window (9 archives) |
-| `0x801F2C00` |    92-16,324 | area program code arena              |
+|Address|Entry size|Role|
+|-|-:|-|
+|`0x80010000`|145-21,547|area message table (text)|
+|`0x80032000`|5,000|packed 4-bit cell grid|
+|`0x80033800`|512|palette arena offset 0|
+|`0x80033A00`|512|CLUT block, arena `+0x200`|
+|`0x80033C00`|512|CLUT block, arena `+0x400`|
+|`0x80033E00`|512-6,144|CLUT block, arena `+0x600`|
+|`0x80035800`|1,024-3,584|CLUT block, arena `+0x2000`|
+|`0x800D3800`|1,236-65,236|area script table|
+|`0x800E3800`|36-412|scene/step table|
+|`0x800E4000`|1,160|encounters plus enemy records|
+|`0x80104000`|6,872-84,584|map bundle|
+|`0x80117000`|1,444-5,964|auxiliary module window (9 archives)|
+|`0x801F2C00`|92-16,324|area program code arena|
 
 `0x800F0800` is the battle script table, which holds 3,692 bytes in 42 BATTLE and BOSS archives and has the same format as the area script table. `0x801F2C00` is code, not a data format. Two areas load their program elsewhere: `world00/area030/04` at `0x801D0C00` (75,285 bytes) and `world00/area030/05` at `0x800F5000` (8,784 bytes).
 
@@ -85,33 +85,33 @@ record  = table + section + u16[table + section + 2 * lbu(work + 0x4B)]
 
 `Script_Seek (exe/slus_004_22@0x8014D910)` reads byte 1 as the step count, moves the cursor (work `+0x50`) past the two count bytes and points the frame table (work `+0x54`) at `cursor + 2 * steps`. `Script_AnimStageStep (exe/slus_004_22@0x8014DB98)` loads one step: it stores the hold byte to work `+0x4A` and the frame-table entry that the frame byte selects to work `+0x5A`.
 
-|             Offset |         Size | Type           | Meaning                                                                                     |
-| -----------------: | -----------: | -------------- | ------------------------------------------------------------------------------------------- |
-|             `0x00` |            1 | `u8`           | frame count, the number of frame-table entries `[inferred]`; the step code does not read it |
-|             `0x01` |            1 | `u8`           | step count; `Script_Seek` stores it to work `+0x49`                                         |
-|             `0x02` |  `2 * steps` | `u8[2][steps]` | one (hold, frame) pair per step                                                             |
-| `0x02 + 2 * steps` | `2 * frames` | `u16[frames]`  | frame offsets, relative to the start of this table                                          |
-|    after the table |            - | `u8`, parts    | each frame is a `u8` part count, then that many 5-byte parts                                |
+|Offset|Size|Type|Meaning|
+|-:|-:|-|-|
+|`0x00`|1|`u8`|frame count, the number of frame-table entries `[inferred]`; the step code does not read it|
+|`0x01`|1|`u8`|step count; `Script_Seek` stores it to work `+0x49`|
+|`0x02`|`2 * steps`|`u8[2][steps]`|one (hold, frame) pair per step|
+|`0x02 + 2 * steps`|`2 * frames`|`u16[frames]`|frame offsets, relative to the start of this table|
+|after the table|-|`u8`, parts|each frame is a `u8` part count, then that many 5-byte parts|
 
 A step is a hold byte and a frame index. A step function counts the hold down by one per call and loads the next step at zero. A hold of `0x80` or more makes the pair a jump: it moves to the step whose index is the second byte, loads it at once and reports 1. The three step functions differ only at the end of the list.
 
-| Step function                                         | After the last step                                                                                 |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `Script_AnimStepLoop (exe/slus_004_22@0x8014D978)`    | starts again at step 0 and reports 1                                                                |
-| `Script_AnimStepOnce (exe/slus_004_22@0x8014DAEC)`    | keeps the last frame and reports 1 on each later call                                               |
-| `Script_AnimStepReverse (exe/slus_004_22@0x8014DA24)` | walks the steps backward without jumps; after step 0 it starts again at the last step and reports 1 |
+|Step function|After the last step|
+|-|-|
+|`Script_AnimStepLoop (exe/slus_004_22@0x8014D978)`|starts again at step 0 and reports 1|
+|`Script_AnimStepOnce (exe/slus_004_22@0x8014DAEC)`|keeps the last frame and reports 1 on each later call|
+|`Script_AnimStepReverse (exe/slus_004_22@0x8014DA24)`|walks the steps backward without jumps; after step 0 it starts again at the last step and reports 1|
 
 ### Frame parts
 
 `Area_DrawObjectSprite (exe/slus_004_22@0x8014C4D4)` reads the frame at the frame table plus work `+0x5A` and draws each part as one textured quad. Bits 4 to 6 of `size` are not read there.
 
-| Offset | Size | Type | Name   | Meaning                                                                                                          |
-| -----: | ---: | ---- | ------ | ---------------------------------------------------------------------------------------------------------------- |
-| `0x00` |    1 | `u8` | `size` | bits 0 to 3 index the width and height table `g_SpriteSizes` (`0x8017F53C`); bit 7 mirrors the part horizontally |
-| `0x01` |    1 | `s8` | `x`    | x offset from the actor's screen position (work `+0x2E`)                                                         |
-| `0x02` |    1 | `s8` | `y`    | y offset from the actor's screen position (work `+0x30`)                                                         |
-| `0x03` |    1 | `u8` | `u`    | texture x                                                                                                        |
-| `0x04` |    1 | `u8` | `v`    | texture y, added to work `+0x26`                                                                                 |
+|Offset|Size|Type|Name|Meaning|
+|-:|-:|-|-|-|
+|`0x00`|1|`u8`|`size`|bits 0 to 3 index the width and height table `g_SpriteSizes` (`0x8017F53C`); bit 7 mirrors the part horizontally|
+|`0x01`|1|`s8`|`x`|x offset from the actor's screen position (work `+0x2E`)|
+|`0x02`|1|`s8`|`y`|y offset from the actor's screen position (work `+0x30`)|
+|`0x03`|1|`u8`|`u`|texture x|
+|`0x04`|1|`u8`|`v`|texture y, added to work `+0x26`|
 
 ```c
 typedef struct SpriteCell {
@@ -129,14 +129,14 @@ Source: [`engine/slus/slus.h`](https://github.com/raulcorreia7/bof3-decomp/blob/
 
 The actors of the area: for each, an id to match and setup bytes, including which script section it runs. It opens with a `u32` count equal to `(size - 4) / 8` in 200 of 200 payloads (4 to 51), then `count` 8-byte records. Bytes 1 to 3 of the count are always zero, so the code reads it with `lbu`. The record array base is published as `D_801459F4 = 0x800E3800 + 4`.
 
-| Offset | Size | Type  | Meaning                                                                  |
-| -----: | ---: | ----- | ------------------------------------------------------------------------ |
-| `0x00` |    2 | `u16` | id; the match key in `@0x8014DD3C` and `@0x80167E00`                     |
-| `0x02` |    2 | `u16` | low byte stored to `work+0x27`; the high byte is not stored              |
-| `0x04` |    1 | `u8`  | stored to `work+0x25` (4 values)                                         |
-| `0x05` |    1 | `u8`  | stored to `work+0x26` (31 values)                                        |
-| `0x06` |    1 | `u8`  | stored to `work+0x28`; read by the CLUT and texture code                 |
-| `0x07` |    1 | `u8`  | stored to `work+0x2C`; the scene's section in the archive's script table |
+|Offset|Size|Type|Meaning|
+|-:|-:|-|-|
+|`0x00`|2|`u16`|id; the match key in `@0x8014DD3C` and `@0x80167E00`|
+|`0x02`|2|`u16`|low byte stored to `work+0x27`; the high byte is not stored|
+|`0x04`|1|`u8`|stored to `work+0x25` (4 values)|
+|`0x05`|1|`u8`|stored to `work+0x26` (31 values)|
+|`0x06`|1|`u8`|stored to `work+0x28`; read by the CLUT and texture code|
+|`0x07`|1|`u8`|stored to `work+0x2C`; the scene's section in the archive's script table|
 
 ```c
 typedef struct AreaActorDef {
@@ -157,10 +157,10 @@ Source: [`include/area/area.h`](https://github.com/raulcorreia7/bof3-decomp/blob
 
 Each area carries its own enemies. The block is 1,160 bytes in every area: 8 encounters of 9 bytes and 8 enemy records of 136 bytes (`0x48 + 0x440 = 0x488`).
 
-|  Offset |  Size | Type           | Meaning                                                        |
-| ------: | ----: | -------------- | -------------------------------------------------------------- |
-| `0x000` |    72 | `Encounter[8]` | 8 `Encounter` (9 bytes: `enemy_indexes[8]`, `appearance_rate`) |
-| `0x048` | 1,088 | `Enemy[8]`     | 8 `Enemy` (136 bytes: `name[8]` first, `ai[4]` at `+0x34`)     |
+|Offset|Size|Type|Meaning|
+|-:|-:|-|-|
+|`0x000`|72|`Encounter[8]`|8 `Encounter` (9 bytes: `enemy_indexes[8]`, `appearance_rate`)|
+|`0x048`|1,088|`Enemy[8]`|8 `Enemy` (136 bytes: `name[8]` first, `ai[4]` at `+0x34`)|
 
 ```c
 typedef struct Encounter {
@@ -179,33 +179,33 @@ HP `0xFFFF` appears in 10 of the 448 non-empty enemy records: Worker (two blocks
 
 RAM beside the working set is scratch that individual area programs use.
 
-| Address      | Role                                                                                                                             |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `0x800E4800` | the executable's EMI CD streaming window: `cd_base`, sectors DMA to `cd_base + slot*0x800`; the same bytes are per-scene scratch |
-| `0x800E4A00` | 32-entry position ring in `world00/area028/13`                                                                                   |
-| `0x80147AA8` | `AreaVertex` rows in `world00/area024/14`                                                                                        |
+|Address|Role|
+|-|-|
+|`0x800E4800`|the executable's EMI CD streaming window: `cd_base`, sectors DMA to `cd_base + slot*0x800`; the same bytes are per-scene scratch|
+|`0x800E4A00`|32-entry position ring in `world00/area028/13`|
+|`0x80147AA8`|`AreaVertex` rows in `world00/area024/14`|
 
 World overlays keep these records in the scratch space:
 
-| Record         | Address      | Size | Count | Owner                                |
-| -------------- | ------------ | ---: | ----: | ------------------------------------ |
-| `AreaTrail`    | `0x800E4800` |  152 |     3 | `world00/area027/13` (`@0x801F2D5C`) |
-| `AreaSlotWork` | `0x800E4800` |   16 |    32 | `world00/area028/13` (`@0x801F2F5C`) |
-| `Vec2us`       | `0x800E4A00` |    4 |    32 | `world00/area028/13` (`@0x801F2D3C`) |
-| `AreaVertex`   | `0x80147AA8` |   40 |     - | `world00/area024/14` (`@0x801F3314`) |
+|Record|Address|Size|Count|Owner|
+|-|-|-:|-:|-|
+|`AreaTrail`|`0x800E4800`|152|3|`world00/area027/13` (`@0x801F2D5C`)|
+|`AreaSlotWork`|`0x800E4800`|16|32|`world00/area028/13` (`@0x801F2F5C`)|
+|`Vec2us`|`0x800E4A00`|4|32|`world00/area028/13` (`@0x801F2D3C`)|
+|`AreaVertex`|`0x80147AA8`|40|-|`world00/area024/14` (`@0x801F3314`)|
 
 The trail and slot rows are different shapes of one window; each area program reads its own.
 
 `AreaTrail`, 152 bytes:
 
-| Offset | Size | Type          | Meaning                            |
-| -----: | ---: | ------------- | ---------------------------------- |
-| `0x00` |   12 | `Point3DL`    | head anchor position (three `s32`) |
-| `0x0C` |    4 | `s32`         | unknown (`s32`)                    |
-| `0x10` |    4 | `s32`         | ring radius (`s32`)                |
-| `0x14` |    2 | `u16`         | rotation angle (`u16`)             |
-| `0x16` |    2 | `u16`         | padding                            |
-| `0x18` |  128 | `DVECTOR[32]` | 32 trail points, two `s16` each    |
+|Offset|Size|Type|Meaning|
+|-:|-:|-|-|
+|`0x00`|12|`Point3DL`|head anchor position (three `s32`)|
+|`0x0C`|4|`s32`|unknown (`s32`)|
+|`0x10`|4|`s32`|ring radius (`s32`)|
+|`0x14`|2|`u16`|rotation angle (`u16`)|
+|`0x16`|2|`u16`|padding|
+|`0x18`|128|`DVECTOR[32]`|32 trail points, two `s16` each|
 
 ```c
 typedef struct AreaTrail {
@@ -222,13 +222,13 @@ Source: [`include/area/area.h`](https://github.com/raulcorreia7/bof3-decomp/blob
 
 `AreaSlotWork`, 16 bytes:
 
-| Offset | Size | Type       | Meaning                                             |
-| -----: | ---: | ---------- | --------------------------------------------------- |
-| `0x00` |    4 | `u8[4]`    | unknown                                             |
-| `0x04` |    4 | `Point2D`  | random position offset: x at `0x04`, y at `0x06`    |
-| `0x08` |    2 | `s16`      | projection scale (`s16`)                            |
-| `0x0A` |    2 | `s16`      | unknown (`s16`)                                     |
-| `0x0C` |    4 | `UPoint2D` | projected screen position: x at `0x0C`, y at `0x0E` |
+|Offset|Size|Type|Meaning|
+|-:|-:|-|-|
+|`0x00`|4|`u8[4]`|unknown|
+|`0x04`|4|`Point2D`|random position offset: x at `0x04`, y at `0x06`|
+|`0x08`|2|`s16`|projection scale (`s16`)|
+|`0x0A`|2|`s16`|unknown (`s16`)|
+|`0x0C`|4|`UPoint2D`|projected screen position: x at `0x0C`, y at `0x0E`|
 
 ```c
 typedef struct AreaSlotWork {
@@ -244,11 +244,11 @@ Source: [`include/area/area.h`](https://github.com/raulcorreia7/bof3-decomp/blob
 
 `Vec2us` is two `u16` halves. `AreaVertex`, 40 bytes:
 
-| Offset | Size | Type         | Meaning                                 |
-| -----: | ---: | ------------ | --------------------------------------- |
-| `0x00` |    2 | `u16`        | unknown (`u16`)                         |
-| `0x02` |   24 | `Point3D[4]` | four points, three `u16` each (x, y, z) |
-| `0x1A` |   14 | `u8[14]`     | unknown                                 |
+|Offset|Size|Type|Meaning|
+|-:|-:|-|-|
+|`0x00`|2|`u16`|unknown (`u16`)|
+|`0x02`|24|`Point3D[4]`|four points, three `u16` each (x, y, z)|
+|`0x1A`|14|`u8[14]`|unknown|
 
 ```c
 typedef struct AreaVertex {
@@ -264,13 +264,13 @@ Source: [`include/area/area.h`](https://github.com/raulcorreia7/bof3-decomp/blob
 
 The area's CLUT entries fill slices of one 16 KiB CLUT arena (256 units of 64 bytes, 8,192 color words). Its working copy at `0x80037800` is uploaded as one rectangle. Arena row `r` is VRAM row `480 + r`. A color word is `STP | B5 | G5 | R5` ([graphics](../graphics/#palettes)).
 
-| Address                    |       Arena offset | Loaded by                                 |
-| -------------------------- | -----------------: | ----------------------------------------- |
-| `0x80033800`               |                  0 | `ETC/FIRST#8` (512 B)                     |
-| `0x80033A00`, `0x80033C00` | `+0x200`, `+0x400` | 3 WORLD archives (512 B each), BMAGIC/ETC |
-| `0x80033E00`               |           `+0x600` | 200 WORLD archives and `ETC/START.EMI#6`  |
-| `0x80035800`               |          `+0x2000` | 200 WORLD archives                        |
-| `0x80036E00`               |          `+0x3600` | BATTLE palettes (shared 512-byte overlay) |
+|Address|Arena offset|Loaded by|
+|-|-:|-|
+|`0x80033800`|0|`ETC/FIRST#8` (512 B)|
+|`0x80033A00`, `0x80033C00`|`+0x200`, `+0x400`|3 WORLD archives (512 B each), BMAGIC/ETC|
+|`0x80033E00`|`+0x600`|200 WORLD archives and `ETC/START.EMI#6`|
+|`0x80035800`|`+0x2000`|200 WORLD archives|
+|`0x80036E00`|`+0x3600`|BATTLE palettes (shared 512-byte overlay)|
 
 `GFX_PaletteReset (exe/slus_004_22@0x8014E284)` zeroes arena rows 28 to 31 (`+0x3800` to `+0x3FFF`) and copies all 32 rows to the working copy. Its callers are `SYS_StartFrontend`, `etc/game/00` (`@0x80196FFC` and `@0x8019FAA0`), `etc/game/01` `Title_Begin`, `etc/commu00/00` (`@0x801F17A4`) and `scenario/scena17/00` (`@0x801F7750`). `GFX_PaletteUpload (exe/slus_004_22@0x8014E22C)` uploads the working copy once per frame while `g_GfxPalettePending` is nonzero ([rendering](../../systems/rendering/)). Every palette writer raises that flag.
 
@@ -289,23 +289,23 @@ The area's terrain and layout: a grid of cells with a height for each corner, a 
 
 Width and height are `u8` at bytes 0 and 1. Every other header field is a `u16` offset in 4-byte units from the bundle start: `(payload byte address - 0x80104000) / 4`.
 
-|         Offset | Type        | Name                          | Meaning                                                                                                                                                                                                                                                            |
-| -------------: | ----------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-|         `0x00` | `u8`        | `width`                       | width in cells                                                                                                                                                                                                                                                     |
-|         `0x01` | `u8`        | `height`                      | height in cells                                                                                                                                                                                                                                                    |
-|         `0x02` | `u16`       | `grid_off4_02`                | cell grid; `(0x30 + W*H*4 + align4(W*H)) / 4`                                                                                                                                                                                                                      |
-|    `0x04-0x13` | `u16[4][2]` | `tile_table_offsets_04[4][2]` | eight offsets: table A rectangles and table B quads, per selector                                                                                                                                                                                                  |
-|         `0x14` | `u16`       | `byte_code_off4_14`           | per-cell byte codes; equals `W*H + 12` in 200 of 200                                                                                                                                                                                                               |
-| `0x16`, `0x18` | `u16`       | `zero_16`, `zero_18`          | zero in 200 of 200, no reader                                                                                                                                                                                                                                      |
-|         `0x1A` | `u16[2]`    | `color_1A[2]`                 | runtime color words; written by `@0x801583BC`                                                                                                                                                                                                                      |
-|         `0x1E` | `u16`       | `scroll_1E`                   | nonzero in 76 of 200 and 0 in the rest. Nonzero is the starting vertical scroll offset; 0 derives it from the ground height and the offset then follows the height. The range is unresolved: one measurement gives `0xEC00`-`0xFFA0` and another `0xF300`-`0xFA90` |
-|         `0x20` | `u16`       | `list_base_20`                | record list, opcode byte `& 0x3F`                                                                                                                                                                                                                                  |
-|         `0x22` | `u16`       | `list_base_22`                | record list, opcode byte `& 0x7F`                                                                                                                                                                                                                                  |
-|         `0x24` | `u16`       | `record_region_24`            | record cells, ids in `g_AreaCellGrid`                                                                                                                                                                                                                              |
-|         `0x26` | `u16`       | `zero_26`                     | zero in 200 of 200, no reader                                                                                                                                                                                                                                      |
-|         `0x28` | `u16`       | `object_list_28`              | object list, tag plus body size                                                                                                                                                                                                                                    |
-|         `0x2A` | `u16`       | `height_off4_2A`              | height bytes; `u16[+0x2A]*4 == size` in 187 bundles and `size - W*H` in 13                                                                                                                                                                                         |
-| `0x2C`, `0x2E` | `u16`       | `zero_2C`, `zero_2E`          | zero in 200 of 200, no reader                                                                                                                                                                                                                                      |
+|Offset|Type|Name|Meaning|
+|-:|-|-|-|
+|`0x00`|`u8`|`width`|width in cells|
+|`0x01`|`u8`|`height`|height in cells|
+|`0x02`|`u16`|`grid_off4_02`|cell grid; `(0x30 + W*H*4 + align4(W*H)) / 4`|
+|`0x04-0x13`|`u16[4][2]`|`tile_table_offsets_04[4][2]`|eight offsets: table A rectangles and table B quads, per selector|
+|`0x14`|`u16`|`byte_code_off4_14`|per-cell byte codes; equals `W*H + 12` in 200 of 200|
+|`0x16`, `0x18`|`u16`|`zero_16`, `zero_18`|zero in 200 of 200, no reader|
+|`0x1A`|`u16[2]`|`color_1A[2]`|runtime color words; written by `@0x801583BC`|
+|`0x1E`|`u16`|`scroll_1E`|nonzero in 76 of 200 and 0 in the rest. Nonzero is the starting vertical scroll offset; 0 derives it from the ground height and the offset then follows the height. The range is unresolved: one measurement gives `0xEC00`-`0xFFA0` and another `0xF300`-`0xFA90`|
+|`0x20`|`u16`|`list_base_20`|record list, opcode byte `& 0x3F`|
+|`0x22`|`u16`|`list_base_22`|record list, opcode byte `& 0x7F`|
+|`0x24`|`u16`|`record_region_24`|record cells, ids in `g_AreaCellGrid`|
+|`0x26`|`u16`|`zero_26`|zero in 200 of 200, no reader|
+|`0x28`|`u16`|`object_list_28`|object list, tag plus body size|
+|`0x2A`|`u16`|`height_off4_2A`|height bytes; `u16[+0x2A]*4 == size` in 187 bundles and `size - W*H` in 13|
+|`0x2C`, `0x2E`|`u16`|`zero_2C`, `zero_2E`|zero in 200 of 200, no reader|
 
 ```c
 typedef struct AreaMapBundle {
@@ -352,16 +352,16 @@ In all 200 bundles `u16[+0x14] == W*H + 12`, `u16[+0x02]*4 == 0x30 + W*H*4 + ali
 
 `func_80155560 (exe/slus_004_22@0x80155560)` reads it:
 
-| Bits     | Meaning                                                                                        |
-| -------- | ---------------------------------------------------------------------------------------------- |
-| 31       | depth: 0 is 8bpp, 1 is 4bpp                                                                    |
-| 28 to 29 | page selector (material `page0` to `page3`)                                                    |
-| 24 to 27 | CLUT index                                                                                     |
-| 19 to 23 | color (byte 2 masked with `0xF8`)                                                              |
-| 16 to 18 | corner-order flags: bit 18 turns the corners a quarter, bit 16 flips across x, bit 17 across z |
-| 8 to 11  | mode                                                                                           |
-| 11       | with a nonzero mode: 1 picks table B (quad), 0 picks table A (rectangle)                       |
-| 0 to 7   | index of a 16x16 block (mode 0), or of a table A rectangle                                     |
+|Bits|Meaning|
+|-|-|
+|31|depth: 0 is 8bpp, 1 is 4bpp|
+|28 to 29|page selector (material `page0` to `page3`)|
+|24 to 27|CLUT index|
+|19 to 23|color (byte 2 masked with `0xF8`)|
+|16 to 18|corner-order flags: bit 18 turns the corners a quarter, bit 16 flips across x, bit 17 across z|
+|8 to 11|mode|
+|11|with a nonzero mode: 1 picks table B (quad), 0 picks table A (rectangle)|
+|0 to 7|index of a 16x16 block (mode 0), or of a table A rectangle|
 
 Bit 15 is also read, and its meaning is `[unknown]`. Mode 0 names a 16x16 block from the low byte: the block's near corner is `u = (b & 0x0F) * 16`, `v = b & 0xF0`, and its far texels are 15 from the near corner. Otherwise bit 11 picks rectangle table A (index `& 0xFF`, entry `{dv, du, v, u}`) or quad table B (index `& 0x7FF`, four UV pairs). A table B quad stores its pairs as `(v, u)` at bytes 2-3, 0-1, 6-7 and 4-5, which read as corners 0 to 3. The function builds four UV pairs in corner order, then applies the corner flags in this order: bit 18 turns the corners (order 2, 0, 3, 1), bit 16 flips them across x (1, 0, 3, 2) and bit 17 flips them across z (2, 3, 0, 1).
 
@@ -408,15 +408,15 @@ Nineteen payloads hold no `addiu $sp` and no `jr $ra` at any word offset, so the
 
 ## Open questions
 
-| Question                                                                                | What would settle it                                                            |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Names behind byte-code values; operands of the `+0x20` and `+0x22` record lists         | the dispatch tables `D_8017F8F0` and `g_BundleRecordOpcodes` and their handlers |
-| Value range of header word `scroll` (map bundle `+0x1E`)                                | a re-measurement of the 76 nonzero values                                       |
-| Which battle background upload a battle draws, and its palette                          | the battle code that selects a `BATL_*` upload                                  |
-| The loader and palette of the world-map uploads in `AREA000` and the 11 world-map areas | the code that reads entries 5 and 7                                             |
-| The script that ends the 10 enemies with HP `0xFFFF`                                    | a trace of one such fight                                                       |
-| Whether any code reads byte 0 of a script record, the frame count                       | a reader of that byte                                                           |
-| Bits 4 to 6 of a frame part's `size` byte                                               | a reader of those bits                                                          |
+|Question|What would settle it|
+|-|-|
+|Names behind byte-code values; operands of the `+0x20` and `+0x22` record lists|the dispatch tables `D_8017F8F0` and `g_BundleRecordOpcodes` and their handlers|
+|Value range of header word `scroll` (map bundle `+0x1E`)|a re-measurement of the 76 nonzero values|
+|Which battle background upload a battle draws, and its palette|the battle code that selects a `BATL_*` upload|
+|The loader and palette of the world-map uploads in `AREA000` and the 11 world-map areas|the code that reads entries 5 and 7|
+|The script that ends the 10 enemies with HP `0xFFFF`|a trace of one such fight|
+|Whether any code reads byte 0 of a script record, the frame count|a reader of that byte|
+|Bits 4 to 6 of a frame part's `size` byte|a reader of those bits|
 
 ## Sources and confidence
 

@@ -3,7 +3,7 @@
   "markdown": {
     "textWrap": "maintain",
     "emphasisKind": "asterisks",
-    "table.cellPadding": "align"
+    "table.cellPadding": "none"
   },
   "includes": [
     "/*.md",

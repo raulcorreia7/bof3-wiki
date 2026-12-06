@@ -15,19 +15,19 @@ Names belong to one owner: the SDK libraries, the BIOS, the main executable `exe
 
 Images that share an address share a RAM window; the loader replaces the previous occupant.
 
-| Load address | Images                                                                                                                                                                                          |
-| -----------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0x80096800` | `exe/slus_004_22` image base (the PS-X header `t_addr`; its code and data sit higher, see [executable layout](#executable-layout)); `emi/battle/battle/15`, the battle command-menu overlay     |
-| `0x800C1800` | `emi/boss/*`: boss battle modules                                                                                                                                                               |
-| `0x800F5000` | `emi/world00/area030/05`: the fishing companion module (8,784 bytes); copies in `area089` and `area129`                                                                                         |
-| `0x80117000` | one single-area module in each of nine areas (049, 067, 077, 104, 108, 121, 135, 145, 173)                                                                                                      |
-| `0x80195800` | `emi/etc/game/00`: resident game core (actors, scene and state tables, camp and status menu panels)                                                                                             |
-| `0x801CE000` | `exe/logo`: the logo player, an independent executable                                                                                                                                          |
-| `0x801CE400` | `emi/plchar/*`: character code overlays                                                                                                                                                         |
-| `0x801D0C00` | `emi/battle/battle/03` (main battle program); `emi/etc/{bate,commu01-05,game/01,shisu,shop,sisyou,start/08}`; `emi/scenario/sce10eff`, `sce15ef0-3`; `emi/world00/area030/04` (fishing program) |
-| `0x801EEC00` | `emi/bmagic/*` (battle-effect modules); `emi/battle/{batl_end,batl_ovr}`; `emi/etc/commu00/00`; `emi/etc/start/09`                                                                              |
-| `0x801F2C00` | `emi/world0N/area*`: the area program of each of the 200 areas                                                                                                                                  |
-| `0x801F6C00` | `emi/scenario/scenaNN`: the 20 scenario controllers                                                                                                                                             |
+|Load address|Images|
+|-:|-|
+|`0x80096800`|`exe/slus_004_22` image base (the PS-X header `t_addr`; its code and data sit higher, see [executable layout](#executable-layout)); `emi/battle/battle/15`, the battle command-menu overlay|
+|`0x800C1800`|`emi/boss/*`: boss battle modules|
+|`0x800F5000`|`emi/world00/area030/05`: the fishing companion module (8,784 bytes); copies in `area089` and `area129`|
+|`0x80117000`|one single-area module in each of nine areas (049, 067, 077, 104, 108, 121, 135, 145, 173)|
+|`0x80195800`|`emi/etc/game/00`: resident game core (actors, scene and state tables, camp and status menu panels)|
+|`0x801CE000`|`exe/logo`: the logo player, an independent executable|
+|`0x801CE400`|`emi/plchar/*`: character code overlays|
+|`0x801D0C00`|`emi/battle/battle/03` (main battle program); `emi/etc/{bate,commu01-05,game/01,shisu,shop,sisyou,start/08}`; `emi/scenario/sce10eff`, `sce15ef0-3`; `emi/world00/area030/04` (fishing program)|
+|`0x801EEC00`|`emi/bmagic/*` (battle-effect modules); `emi/battle/{batl_end,batl_ovr}`; `emi/etc/commu00/00`; `emi/etc/start/09`|
+|`0x801F2C00`|`emi/world0N/area*`: the area program of each of the 200 areas|
+|`0x801F6C00`|`emi/scenario/scenaNN`: the 20 scenario controllers|
 
 Two entries load low as data. `emi/battle/batl_re2/01` goes to `0x80036E00` and `emi/etc/bate/03` to `0x80033A00`; both are 512-byte CLUT blocks and hold no code.
 
@@ -43,10 +43,10 @@ The load address does not tell code from data. To find the first function, scan 
 
 Two windows hold swappable battle modules rather than one program family: the boss window at `0x800C1800` and the shared window at `0x801EEC00`. Every module payload starts with a `u32` module id, the word the type-0 loader compares against the archive's table-of-contents cache ([EMI container](../../formats/emi/)).
 
-| Window       | Entries | Ids                                       | Content                                                                           |
-| ------------ | ------: | ----------------------------------------- | --------------------------------------------------------------------------------- |
-| `0x800C1800` |      40 | `0x11E`-`0x140` (35 distinct)             | boss battle modules, 480 to 7,700 bytes; five ids appear in more than one archive |
-| `0x801EEC00` |     157 | `0x144`-`0x1BF` (124 distinct) and others | battle-effect modules, plus the entries listed below                              |
+|Window|Entries|Ids|Content|
+|-|-:|-|-|
+|`0x800C1800`|40|`0x11E`-`0x140` (35 distinct)|boss battle modules, 480 to 7,700 bytes; five ids appear in more than one archive|
+|`0x801EEC00`|157|`0x144`-`0x1BF` (124 distinct) and others|battle-effect modules, plus the entries listed below|
 
 The shared window also holds `batl_end` (id `0x142`) and `batl_ovr` (`0x143`), the card code (`0x141`, 5,268 bytes, identical in `SHOP.EMI#8` and `START.EMI#9`), and the fairy-village program (id `0x18`, 15,696 bytes, in `COMMU00.EMI#0` and in entry 14 of areas 175 to 185). The fishing companion at `0x800F5000` has id `0x17`, and the nine single-area modules at `0x80117000` have ids `0xFC` to `0x104`.
 
@@ -66,15 +66,15 @@ The game has one resident map engine. The world map and the town and dungeon map
 
 `g_AreaLoads (exe/slus_004_22@0x8017F974)` holds 200 pointers, one per area. Each points to an `AreaLoad` entry inside that area's own program. Byte `+0x32` of the entry is the map-type flag, copied to `g_GameRequestFlags` when the area loads.
 
-| Value  | Type                        | Areas                                       |
-| ------ | --------------------------- | ------------------------------------------- |
-| `0x01` | world map                   | 016, 033, 045, 065, 087, 088, 115, 151, 152 |
-| `0x21` | world map, bit `0x20` set   | 104, 121                                    |
-| `0x06` | random battlefield          | 020, 029, 063, 064, 072, 073, 110, 124, 125 |
-| `0x08` | fishing area                | 030, 089, 129                               |
-| `0x10` | fairy village (COMMU00 map) | 175-185                                     |
-| `0x40` | camp scene                  | 090, 153, 154, 187, 191, 192                |
-| `0x00` | walked area (town, dungeon) | the other 160, including area 000           |
+|Value|Type|Areas|
+|-|-|-|
+|`0x01`|world map|016, 033, 045, 065, 087, 088, 115, 151, 152|
+|`0x21`|world map, bit `0x20` set|104, 121|
+|`0x06`|random battlefield|020, 029, 063, 064, 072, 073, 110, 124, 125|
+|`0x08`|fishing area|030, 089, 129|
+|`0x10`|fairy village (COMMU00 map)|175-185|
+|`0x40`|camp scene|090, 153, 154, 187, 191, 192|
+|`0x00`|walked area (town, dungeon)|the other 160, including area 000|
 
 Area 000 is McNeil, not the world map. Bit `0x20` appears only on two world maps and its effect is `[unknown]`. Each world map pairs with a battlefield through a table in `emi/etc/game/00` (`D_801CD224`): ten rows of two `u16`, world-map area then battlefield area. The pairs are 16 to 20, 33 to 29, 45 to 63, 65 to 64, 87 to 72, 88 to 73, 115 to 110, 121 to 20, 151 to 124 and 152 to 125.
 
@@ -90,13 +90,13 @@ One renderer draws both map types and battle: GTE-rotated textured quads. `Area_
 
 The retail link used PsyQ 3.7 for every runtime library. Both `slus_004_22` and `logo` link all their SDK code, and carry the SCE 3.7 version word `DA 94 37 00` at `0x8017ED10` (`0x801D7940` in `LOGO.EXE`). The EMI overlays link no SDK code and call the main executable instead. Four SDK units do not match any 3.7 library member: `2MBYTE.OBJ`, `NONE3.OBJ` and the LIBGTE `MSC01` and `MSC02` span.
 
-| Library                                 | Evidence for 3.7                                                         |
-| --------------------------------------- | ------------------------------------------------------------------------ |
-| LIBGPU                                  | `getTPage` and `setDrawTPage` call `GetGraphType`                        |
-| LIBGTE                                  | every unit matches 3.7 (`rsin` and `rcos` included)                      |
-| LIBAPI                                  | 3.7 declares `Exec`, `EnterCriticalSection`, `SystemError`, `_card_chan` |
-| LIBCARD                                 | 3.6, 3.7 and 4.0 export the same 20 functions; 3.7 declares them         |
-| LIBCD, LIBETC, LIBSND, LIBSPU, LIBPRESS | every unit matches 3.7                                                   |
+|Library|Evidence for 3.7|
+|-|-|
+|LIBGPU|`getTPage` and `setDrawTPage` call `GetGraphType`|
+|LIBGTE|every unit matches 3.7 (`rsin` and `rcos` included)|
+|LIBAPI|3.7 declares `Exec`, `EnterCriticalSection`, `SystemError`, `_card_chan`|
+|LIBCARD|3.6, 3.7 and 4.0 export the same 20 functions; 3.7 declares them|
+|LIBCD, LIBETC, LIBSND, LIBSPU, LIBPRESS|every unit matches 3.7|
 
 The retail build has `checkRECT(char *, RECT *)` at `0x8017B438` and an argument-free `s32 GetGraphType(void)` at `0x8017B2B4`; 3.7's headers declare neither. [Sources](../../appendix/sources/#sony-sdk) lists the SDK releases compared.
 

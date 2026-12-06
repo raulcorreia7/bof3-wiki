@@ -21,20 +21,20 @@ Game code reaches the primitive arena through `GFX_AddPrim (exe/slus_004_22@0x80
 
 `SYS_Main` runs these steps in order once per pass. The GPU work that step 5 starts overlaps steps 6 to 11; step 12 waits for it.
 
-| Step | Call                                                                       | Effect                                                                                   |
-| ---: | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-|    1 | `VSync(2)`                                                                 | wait until two vertical blanks have passed since the previous `VSync` call               |
-|    2 | `rand()`                                                                   | advance the PsyQ random state once                                                       |
-|    3 | `PutDispEnv`, `PutDrawEnv`                                                 | apply the environments of the record that the previous pass built                        |
-|    4 | `GFX_PaletteUpload`, `GFX_UpdateTransferQueue`                             | copy the staged palette and the queued images to VRAM                                    |
-|    5 | `DrawOTag`                                                                 | start the GPU on the ordering table that the previous pass built                         |
-|    6 | `SYS_UpdateKeyState`                                                       | read controller 1                                                                        |
-|    7 | `SND_VoiceUpdateStatus (exe/slus_004_22@0x8015D044)`                       | refresh the status bytes of the 24 SPU voices                                            |
-|    8 | flip `g_GfxBufferIndex`; `ClearOTagR`; `SYS_PrepareFrame`                  | select the other record and reset its table, layer chains and primitive cursor           |
-|    9 | reset-combo check on `g_PadStates`                                         | request the soft reset when Select and Start have been held long enough                  |
-|   10 | `CallbackRun`                                                              | run every active callback thread until it yields                                         |
-|   11 | `EMI_Update`                                                               | tick the CD loader or the XA audio player                                                |
-|   12 | `g_SysLastVSync = VSync(1)`; `DrawSync(0)`; `SYS_LinkOt`; `g_FrameCount++` | wait for the GPU, then link the new layer chains into the ordering table; count the pass |
+|Step|Call|Effect|
+|-:|-|-|
+|1|`VSync(2)`|wait until two vertical blanks have passed since the previous `VSync` call|
+|2|`rand()`|advance the PsyQ random state once|
+|3|`PutDispEnv`, `PutDrawEnv`|apply the environments of the record that the previous pass built|
+|4|`GFX_PaletteUpload`, `GFX_UpdateTransferQueue`|copy the staged palette and the queued images to VRAM|
+|5|`DrawOTag`|start the GPU on the ordering table that the previous pass built|
+|6|`SYS_UpdateKeyState`|read controller 1|
+|7|`SND_VoiceUpdateStatus (exe/slus_004_22@0x8015D044)`|refresh the status bytes of the 24 SPU voices|
+|8|flip `g_GfxBufferIndex`; `ClearOTagR`; `SYS_PrepareFrame`|select the other record and reset its table, layer chains and primitive cursor|
+|9|reset-combo check on `g_PadStates`|request the soft reset when Select and Start have been held long enough|
+|10|`CallbackRun`|run every active callback thread until it yields|
+|11|`EMI_Update`|tick the CD loader or the XA audio player|
+|12|`g_SysLastVSync = VSync(1)`; `DrawSync(0)`; `SYS_LinkOt`; `g_FrameCount++`|wait for the GPU, then link the new layer chains into the ordering table; count the pass|
 
 `VSync(2)` caps the loop at one pass per two vertical blanks. On an NTSC display, which `SYS_InitHardware (exe/slus_004_22@0x8014AD28)` selects, that is 30 passes per second. A longer pass slows the game; frames are not dropped. `[inferred]` from the PsyQ `VSync` contract and the NTSC mode. The play clock agrees: `Game_UpdateClock (emi/etc/game/00@0x80198CAC)` adds one tick per main-loop pass and rolls 30 ticks into one second.
 
@@ -44,12 +44,12 @@ The GPU overlap with steps 6 to 11 follows from the PsyQ contract that `DrawOTag
 
 Fields of one 144-byte render record that the loop addresses:
 
-| Offset | Size | Type      | Meaning                                                          |
-| -----: | ---: | --------- | ---------------------------------------------------------------- |
-| `0x00` |   20 | `DISPENV` | the display environment                                          |
-| `0x14` |   92 | `DRAWENV` | the draw environment                                             |
-| `0x70` |   32 | `u32[8]`  | ordering table, 8 words, cleared in reverse by `ClearOTagR`      |
-| `0x8C` |    4 | `u32`     | the last word of the table, the address that `DrawOTag` receives |
+|Offset|Size|Type|Meaning|
+|-:|-:|-|-|
+|`0x00`|20|`DISPENV`|the display environment|
+|`0x14`|92|`DRAWENV`|the draw environment|
+|`0x70`|32|`u32[8]`|ordering table, 8 words, cleared in reverse by `ClearOTagR`|
+|`0x8C`|4|`u32`|the last word of the table, the address that `DrawOTag` receives|
 
 `SYS_PrepareFrame (exe/slus_004_22@0x8014B020)` resets the record that is about to be built. For buffer index b it:
 
@@ -78,12 +78,12 @@ A random encounter does not start in a frame whose drawing ended late. `SYS_Capt
 
 ## Open questions
 
-| Question                                                       | What would settle it                                                   |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Whether a 21st queued VRAM upload overflows the 20-entry queue | Read the producers of `D_80145A00` for a bound check                   |
-| Any use of the port 2 controller                               | Search for readers of the high halves that `SYS_UpdateKeyState` writes |
-| Real frame time and the CPU and GPU overlap                    | A timed run; static reading cannot measure it                          |
-| The unit of `D_80143EFC`                                       | The PsyQ `VSync` documentation, then compare with `0xF1`               |
+|Question|What would settle it|
+|-|-|
+|Whether a 21st queued VRAM upload overflows the 20-entry queue|Read the producers of `D_80145A00` for a bound check|
+|Any use of the port 2 controller|Search for readers of the high halves that `SYS_UpdateKeyState` writes|
+|Real frame time and the CPU and GPU overlap|A timed run; static reading cannot measure it|
+|The unit of `D_80143EFC`|The PsyQ `VSync` documentation, then compare with `0xF1`|
 
 ## Sources and confidence
 

@@ -9,11 +9,11 @@ The game runs as four callback slots, and each slot holds a cooperative kernel t
 
 The [frame loop](../frame-loop/) gives game code one turn per frame through `CallbackRun`. A slot is a 128-byte record in the table at `D_80143B40 (exe/slus_004_22@0x80143B40)`: a state, a yield counter, the callback function, a thread id and the two values that start the thread. A callback runs as a PsyQ kernel thread (`OpenTh`, `ChangeTh`, `CloseTh`) that the kernel does not pre-empt. It runs until it calls one of three functions, which return control to `CallbackRun`:
 
-| Function                                       | Effect on the slot                                                                              |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `CallbackWait (exe/slus_004_22@0x8014B87C)`    | resume after n more passes of `CallbackRun`; `CallbackWait(1)` runs the thread again next frame |
-| `CallbackExit (exe/slus_004_22@0x8014B8B0)`    | empty the slot and close the thread                                                             |
-| `CallbackReplace (exe/slus_004_22@0x8014B954)` | close the thread and reopen the slot with another callback on the next pass                     |
+|Function|Effect on the slot|
+|-|-|
+|`CallbackWait (exe/slus_004_22@0x8014B87C)`|resume after n more passes of `CallbackRun`; `CallbackWait(1)` runs the thread again next frame|
+|`CallbackExit (exe/slus_004_22@0x8014B8B0)`|empty the slot and close the thread|
+|`CallbackReplace (exe/slus_004_22@0x8014B954)`|close the thread and reopen the slot with another callback on the next pass|
 
 `CallbackRegister (exe/slus_004_22@0x8014B854)` puts a callback in a slot and marks it open. `CallbackStopAll (exe/slus_004_22@0x8014B33C)` empties every occupied slot and closes its thread. A callback that waits for a disc read polls with `CallbackWait(1)` until `EMI_IsReady` returns nonzero, so an overlay swap blocks only its own thread.
 
@@ -42,12 +42,12 @@ The state values are `EMPTY` 0, `YIELD` 1, `OPEN` 2, `SWITCH` 4 and `IDLE` 0x7F.
 
 `CallbackRun` points the cursor `g_CallbackSlot` at slot 0 and walks slots 0 to 3 once. `CallbackWait`, `CallbackExit` and `CallbackReplace` act on the cursor's slot.
 
-| Slot state | Action                                                                                            |
-| ---------- | ------------------------------------------------------------------------------------------------- |
-| `OPEN`     | `OpenTh(callback, stack word, gp word)` inside a critical section, store the thread id, switch in |
-| `YIELD`    | decrement the counter; at zero, switch in                                                         |
-| `SWITCH`   | switch in                                                                                         |
-| other      | skip                                                                                              |
+|Slot state|Action|
+|-|-|
+|`OPEN`|`OpenTh(callback, stack word, gp word)` inside a critical section, store the thread id, switch in|
+|`YIELD`|decrement the counter; at zero, switch in|
+|`SWITCH`|switch in|
+|other|skip|
 
 "Switch in" sets the state to `IDLE` and calls `ChangeTh` with the thread id. The yielding functions return with `ChangeTh(0xFF000000)`, which returns to the thread that called `CallbackRun` (PsyQ kernel behavior). `[inferred]`
 
@@ -57,14 +57,14 @@ Because the walk goes from slot 0 to slot 3, a callback in slot 0 that registers
 
 ## Slot assignments
 
-| Slot | Callback                                                             | Registered by                                                                                                          |
-| ---: | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-|    0 | `SYS_StartFrontend (exe/slus_004_22@0x8014EA80)`                     | `SYS_Main`, at boot and on a soft reset; `CallbackReplace` from game over, from `scena15` and from `scena17`           |
-|    0 | `Game_RunCampMenu (emi/etc/game/00@0x80196F78)`, the start menu      | `Title_Leave (emi/etc/game/01@0x801D1000)`                                                                             |
-|    0 | `Game_RunMain (emi/etc/game/00@0x80197068)`, the game proper         | `Title_StartSelectedGame (emi/etc/game/01@0x801D0E54)`; `CallbackReplace` from `Menu_ExitCamp` and `Menu_StartNewGame` |
-|    1 | `SYS_EnterFrontend (exe/slus_004_22@0x8014EC64)`, then the title     | `SYS_StartFrontend`                                                                                                    |
-|    2 | `UI_ModeDispatchLocal (exe/slus_004_22@0x8014ED6C)`, a screen effect | `UI_ModeSet (exe/slus_004_22@0x8014ECAC)`, `UI_ModeSetWait (exe/slus_004_22@0x8014ECEC)`                               |
-|    3 | none                                                                 | no `CallbackRegister` call anywhere in the exported assembly names slot 3                                              |
+|Slot|Callback|Registered by|
+|-:|-|-|
+|0|`SYS_StartFrontend (exe/slus_004_22@0x8014EA80)`|`SYS_Main`, at boot and on a soft reset; `CallbackReplace` from game over, from `scena15` and from `scena17`|
+|0|`Game_RunCampMenu (emi/etc/game/00@0x80196F78)`, the start menu|`Title_Leave (emi/etc/game/01@0x801D1000)`|
+|0|`Game_RunMain (emi/etc/game/00@0x80197068)`, the game proper|`Title_StartSelectedGame (emi/etc/game/01@0x801D0E54)`; `CallbackReplace` from `Menu_ExitCamp` and `Menu_StartNewGame`|
+|1|`SYS_EnterFrontend (exe/slus_004_22@0x8014EC64)`, then the title|`SYS_StartFrontend`|
+|2|`UI_ModeDispatchLocal (exe/slus_004_22@0x8014ED6C)`, a screen effect|`UI_ModeSet (exe/slus_004_22@0x8014ECAC)`, `UI_ModeSetWait (exe/slus_004_22@0x8014ECEC)`|
+|3|none|no `CallbackRegister` call anywhere in the exported assembly names slot 3|
 
 `SYS_EnterFrontend` calls `Title_Run (emi/etc/game/01@0x801D0C04)`, which never returns, so the title runs on slot 1's thread. `Title_StartSelectedGame` and `Title_Leave` run inside that thread. They register slot 0 and the title thread continues until `Title_Leave` calls `CallbackExit`. The title reads slot 0's state to know that the game program has ended and the title may restart.
 
@@ -80,13 +80,13 @@ These sites run on the slot that is current, which is slot 0 for the main loop. 
 
 Almost every mode loop has one shape: loop, read a state byte, call `table[state]()`, yield. A handler changes state by writing the byte. If it leaves the byte alone, the same handler runs next frame. The byte, table and entry count differ per loop.
 
-| Loop                                                    | State byte                                      | Handler table                                      | Entries |
-| ------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------- | ------: |
-| `Title_Run (emi/etc/game/01@0x801D0C04)`                | `g_UITitleState (exe/slus_004_22@0x80143C10)`   | `s_TitleStates`, static in `emi/etc/game/01`       |       8 |
-| `Game_RunMain (emi/etc/game/00@0x80197068)`             | `g_GameEntryState (exe/slus_004_22@0x80143B90)` | `g_GameModes (emi/etc/game/00@0x801C7B14)`         |      12 |
-| `Game_RunCampMenu (emi/etc/game/00@0x80196F78)`         | `g_GameEntryState`                              | `g_GameCampMenuLoad (emi/etc/game/00@0x801C7B08)`  |       3 |
-| `UI_ModeDispatchLocal`                                  | `g_UIModeLocal`                                 | `g_UIModeLocals (exe/slus_004_22@0x801499AC)`      |      21 |
-| `Battle_DispatchMode (emi/battle/battle/03@0x801D112C)` | `g_BattleMode (exe/slus_004_22@0x801462E0)`     | `g_BattlePhases (emi/battle/battle/03@0x801D0C04)` |       6 |
+|Loop|State byte|Handler table|Entries|
+|-|-|-|-:|
+|`Title_Run (emi/etc/game/01@0x801D0C04)`|`g_UITitleState (exe/slus_004_22@0x80143C10)`|`s_TitleStates`, static in `emi/etc/game/01`|8|
+|`Game_RunMain (emi/etc/game/00@0x80197068)`|`g_GameEntryState (exe/slus_004_22@0x80143B90)`|`g_GameModes (emi/etc/game/00@0x801C7B14)`|12|
+|`Game_RunCampMenu (emi/etc/game/00@0x80196F78)`|`g_GameEntryState`|`g_GameCampMenuLoad (emi/etc/game/00@0x801C7B08)`|3|
+|`UI_ModeDispatchLocal`|`g_UIModeLocal`|`g_UIModeLocals (exe/slus_004_22@0x801499AC)`|21|
+|`Battle_DispatchMode (emi/battle/battle/03@0x801D112C)`|`g_BattleMode (exe/slus_004_22@0x801462E0)`|`g_BattlePhases (emi/battle/battle/03@0x801D0C04)`|6|
 
 The two game loops differ in order. `Game_RunMain` calls the handler, then `Game_UpdateClock` (the play clock and timers), then `CallbackWait(1)`. `Game_RunCampMenu` waits first, then calls the handler, then `UI_PanelUpdateTasks`. Both zero `g_GameEntryState` and `g_GameEntrySubstate` when they start, and call `Menu_ResetPanelTasks`. The meaning of each entry state is in [game phases](../../systems/phases/).
 
@@ -96,12 +96,12 @@ Overlays also index the handler table by a byte of a work record instead of a gl
 
 Handlers step fixed-size records in RAM tables. Each table has a free-slot search, so its row count is the hard limit on live records.
 
-| Table            | Address                         | Type                | Stride x count | Allocator and walker                                                                                                                        |
-| ---------------- | ------------------------------- | ------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `g_ActorSlots`   | `exe/slus_004_22@0x80143FC8`    | `ActorSlot[20]`     | 116 x 20       | `Actor_FindFreeSpawned (emi/etc/game/00@0x8019601C)` takes the first slot with `flags_00 == 0`, else `0xFF`; `Actor_Free`, `Actor_ClearAll` |
-| `g_Actors`       | `exe/slus_004_22@0x80146888`    | `Actor[30]`         | 152 x 30       | `Actor_FindFreeField (exe/slus_004_22@0x8015CA48)` takes the first record whose first byte is 0, else `0xFF`                                |
-| `g_UIPanelTasks` | `exe/slus_004_22@0x80148330`    | `MenuPanelTask[22]` | 36 x 22        | `UI_PanelOpenTask (exe/slus_004_22@0x80158DB8)`, `Menu_ResetPanelTasks`, `UI_PanelUpdateTasks`                                              |
-| battlers         | [battle](../../systems/battle/) | -                   | per overlay    | `Battle_UpdateParty`, `Battle_UpdateEnemies` in `emi/battle/battle/03`                                                                      |
+|Table|Address|Type|Stride x count|Allocator and walker|
+|-|-|-|-|-|
+|`g_ActorSlots`|`exe/slus_004_22@0x80143FC8`|`ActorSlot[20]`|116 x 20|`Actor_FindFreeSpawned (emi/etc/game/00@0x8019601C)` takes the first slot with `flags_00 == 0`, else `0xFF`; `Actor_Free`, `Actor_ClearAll`|
+|`g_Actors`|`exe/slus_004_22@0x80146888`|`Actor[30]`|152 x 30|`Actor_FindFreeField (exe/slus_004_22@0x8015CA48)` takes the first record whose first byte is 0, else `0xFF`|
+|`g_UIPanelTasks`|`exe/slus_004_22@0x80148330`|`MenuPanelTask[22]`|36 x 22|`UI_PanelOpenTask (exe/slus_004_22@0x80158DB8)`, `Menu_ResetPanelTasks`, `UI_PanelUpdateTasks`|
+|battlers|[battle](../../systems/battle/)|-|per overlay|`Battle_UpdateParty`, `Battle_UpdateEnemies` in `emi/battle/battle/03`|
 
 A menu panel is a task, so at most 22 panels are live. `UI_PanelUpdateTasks (exe/slus_004_22@0x80158C80)` makes one pass for each mode value from `g_MenuPanelMode` up to 2, and does nothing when the mode is 3 or more. A pass walks the 22 records; for each record whose first byte is nonzero and whose mode byte (offset `0x0F`) equals the pass, it calls the handler `g_MenuPanels[record[1]]`, one of nine. Panel drawing: [UI and text drawing](../../systems/ui/). Field actors: [areas and the field](../../systems/areas/).
 
@@ -113,11 +113,11 @@ The effect table holds screen transitions, not game phases. Phase code calls `UI
 
 ## Open questions
 
-| Question                                                                 | What would settle it                                                                                               |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Whether 512 bytes of stack suffice for the deepest chain                 | Worst-case stack analysis, or a run with stack watermarks                                                          |
-| Callers of `CallbackRegister` and `CallbackReplace` in overlays not read | Search those overlays for calls to the two functions                                                               |
-| Any writer of the `SWITCH` state, and any use of slot 3                  | Search the overlays for stores of 4 to a slot state halfword, and for stores into the slot at `D_80143B40 + 0x180` |
+|Question|What would settle it|
+|-|-|
+|Whether 512 bytes of stack suffice for the deepest chain|Worst-case stack analysis, or a run with stack watermarks|
+|Callers of `CallbackRegister` and `CallbackReplace` in overlays not read|Search those overlays for calls to the two functions|
+|Any writer of the `SWITCH` state, and any use of slot 3|Search the overlays for stores of 4 to a slot state halfword, and for stores into the slot at `D_80143B40 + 0x180`|
 
 ## Sources and confidence
 

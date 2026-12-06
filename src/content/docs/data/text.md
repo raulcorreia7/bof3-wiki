@@ -7,13 +7,13 @@ Every string is a byte string in one custom encoding: digits and letters in ASCI
 
 ## Byte classes
 
-| Class          | Bytes                                                         | Meaning                             |
-| -------------- | ------------------------------------------------------------- | ----------------------------------- |
-| characters     | `0x30`-`0x39`, `0x41`-`0x5A`, `0x61`-`0x7A`                   | digits and letters, in ASCII order  |
-| special glyphs | `0x3A`-`0x3E`, `0x5C`, `0x5D`, `0x8B`, `0x8D`, `0x8E`, `0x8F` | punctuation                         |
-| space          | `0xFF`                                                        | the message font's space glyph      |
-| controls       | `0x00`-`0x16`, `0x90`                                         | message codes, listed below         |
-| unresolved     | everything else                                               | no glyph or behavior has been found |
+|Class|Bytes|Meaning|
+|-|-|-|
+|characters|`0x30`-`0x39`, `0x41`-`0x5A`, `0x61`-`0x7A`|digits and letters, in ASCII order|
+|special glyphs|`0x3A`-`0x3E`, `0x5C`, `0x5D`, `0x8B`, `0x8D`, `0x8E`, `0x8F`|punctuation|
+|space|`0xFF`|the message font's space glyph|
+|controls|`0x00`-`0x16`, `0x90`|message codes, listed below|
+|unresolved|everything else|no glyph or behavior has been found|
 
 Letters and digits equal their ASCII values. The message font has no `0x20` space; `0xFF` is the
 space. The plain ASCII space `0x20` belongs to the interface font of
@@ -26,29 +26,29 @@ atlas: `u = ((c - 0x30) % 31) * 8` and `v = ((c - 0x30) / 31) * 12 + 0x48`. The 
 `c - 0x30`, so the digit row starts at slot 0. `func_8014FC00 (exe/slus_004_22@0x8014FC00)` selects the
 font texture page.
 
-| Byte range    | Characters | Glyph slots |
-| ------------- | ---------- | ----------- |
-| `0x30`-`0x39` | `0`-`9`    | 0-9         |
-| `0x41`-`0x5A` | `A`-`Z`    | 17-42       |
-| `0x61`-`0x7A` | `a`-`z`    | 49-74       |
+|Byte range|Characters|Glyph slots|
+|-|-|-|
+|`0x30`-`0x39`|`0`-`9`|0-9|
+|`0x41`-`0x5A`|`A`-`Z`|17-42|
+|`0x61`-`0x7A`|`a`-`z`|49-74|
 
 The special glyphs fill the gaps between those runs. The slot `0x8F` draws a colon, the one the game
 prints after a speaker's name. The cell of `0x8D` draws a wide shape that is not a comma and that no message
 uses (`[unknown]`). A text that needs a byte-exact round trip must keep which slot it used.
 
-| Byte   | Glyph       | Name                    |
-| ------ | ----------- | ----------------------- |
-| `0x3A` | `(`         | left parenthesis        |
-| `0x3B` | `)`         | right parenthesis       |
-| `0x3C` | `,`         | comma                   |
-| `0x8D` | `[unknown]` | wide shape, not a comma |
-| `0x8F` | `:`         | fullwidth colon         |
-| `0x3D` | `-`         | hyphen                  |
-| `0x3E` | `.`         | period                  |
-| `0x5C` | `?`         | question mark           |
-| `0x5D` | `!`         | exclamation mark        |
-| `0x8B` | `+`         | plus                    |
-| `0x8E` | `'`         | apostrophe              |
+|Byte|Glyph|Name|
+|-|-|-|
+|`0x3A`|`(`|left parenthesis|
+|`0x3B`|`)`|right parenthesis|
+|`0x3C`|`,`|comma|
+|`0x8D`|`[unknown]`|wide shape, not a comma|
+|`0x8F`|`:`|fullwidth colon|
+|`0x3D`|`-`|hyphen|
+|`0x3E`|`.`|period|
+|`0x5C`|`?`|question mark|
+|`0x5D`|`!`|exclamation mark|
+|`0x8B`|`+`|plus|
+|`0x8E`|`'`|apostrophe|
 
 ### Other glyph sheets
 
@@ -73,32 +73,32 @@ the string: `0x48` is `H`, `0x69` is `i`, `0x5D` is `!`, `0x01` starts a new lin
 
 Both text drawers switch on the same byte. `UI_TextDrawGlyphs (exe/slus_004_22@0x8014F84C)` draws a line; the message engine, `func_8015083C (exe/slus_004_22@0x8015083C)` with `UI_MessageDrawScript` (exe/slus_004_22@0x80150470), steps the window state. A control byte is written as a tag such as `{NEWLINE}`; an operand byte follows as `{COLOR:03}`.
 
-| Byte     | Tag           | Behavior                                                                                                    |
-| -------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
-| `0x00`   | `{END}`       | ends the string                                                                                             |
-| `0x01`   | `{NEWLINE}`   | sets `x` to the line origin and adds 12 px to `y`                                                           |
-| `0x02`   | `{PAGE}`      | the engine enters its wait state                                                                            |
-| `0x03`   | `{GOTO}`      | redirects to the character record `0x80144968 + 0xA4 * g_CharSlot[byte[0x80145F09]]`, budget 6              |
-| `0x04 n` | `{INSERT:nn}` | redirects to the 164-byte character record that operand `n` indexes, budget 6                               |
-| `0x05 n` | `{COLOR:nn}`  | loads the color `0x7800 \| (n & 0xF)`; red is operand `0x02`, blue is `0x03`                                |
-| `0x06`   | `{NOCOLOR}`   | restores the saved color                                                                                    |
-| `0x07 n` | `{VAR:nn}`    | prints the 32-byte string at `0x801490D8 + n * 32`, budget 33                                               |
-| `0x08 n` | `{LINK:nn}`   | redirects to the string that `u16[2 * n]` of the table at `0x80010000 + u32[0x80010004]` selects, budget 17 |
-| `0x09`   | `{NOP09}`     | no effect; the shared tail advances one byte                                                                |
-| `0x0A n` | `{SE:nn}`     | plays the cue `n \| 0x200` through `SND_SEPlay (exe/slus_004_22@0x8015DF18)`                                |
-| `0x0B`   | `{GAP}`       | the engine enters state 1 and adds 8 frames to the glyph delay; the line drawer ignores the code            |
-| `0x0C n` | `{BOX:nn}`    | starts a box; the operand is the window style                                                               |
-| `0x0D`   | `{NOP0D}`     | `UI_MessageDrawScript` draws the following glyphs at the state's `x` and `y` plus deltas                    |
-| `0x0E`   | `{NOP0E}`     | `UI_MessageDrawScript` clears the flag and draws at the script cursor                                       |
-| `0x0F`   | `{STYLE0F}`   | loads three style parameters from `0x8017F5B8`, `0x8017F5BA` and `0x8017F5B9`                               |
-| `0x10`   | `{STYLE10}`   | same body as `0x0F`                                                                                         |
-| `0x11`   | `{WAIT}`      | toggles flag `0x10`; the step returns while the flag is set                                                 |
-| `0x12 n` | `{SKIP12:nn}` | advances one byte; no other effect found                                                                    |
-| `0x13 n` | `{SKIP13:nn}` | same body as `0x12`                                                                                         |
-| `0x14 n` | `{CHOICE:nn}` | the answers follow as labels separated by `0x00`                                                            |
-| `0x15 n` | `{NUM:nn}`    | draws the number glyph for operand `n` from the 21-column sheet                                             |
-| `0x16 n` | `{BOXEND:nn}` | stores the operand and enters state 7                                                                       |
-| `0x90`   | `{BACKSPACE}` | steps the glyph cursor back 8 px and redraws                                                                |
+|Byte|Tag|Behavior|
+|-|-|-|
+|`0x00`|`{END}`|ends the string|
+|`0x01`|`{NEWLINE}`|sets `x` to the line origin and adds 12 px to `y`|
+|`0x02`|`{PAGE}`|the engine enters its wait state|
+|`0x03`|`{GOTO}`|redirects to the character record `0x80144968 + 0xA4 * g_CharSlot[byte[0x80145F09]]`, budget 6|
+|`0x04 n`|`{INSERT:nn}`|redirects to the 164-byte character record that operand `n` indexes, budget 6|
+|`0x05 n`|`{COLOR:nn}`|loads the color `0x7800 \| (n & 0xF)`; red is operand `0x02`, blue is `0x03`|
+|`0x06`|`{NOCOLOR}`|restores the saved color|
+|`0x07 n`|`{VAR:nn}`|prints the 32-byte string at `0x801490D8 + n * 32`, budget 33|
+|`0x08 n`|`{LINK:nn}`|redirects to the string that `u16[2 * n]` of the table at `0x80010000 + u32[0x80010004]` selects, budget 17|
+|`0x09`|`{NOP09}`|no effect; the shared tail advances one byte|
+|`0x0A n`|`{SE:nn}`|plays the cue `n \| 0x200` through `SND_SEPlay (exe/slus_004_22@0x8015DF18)`|
+|`0x0B`|`{GAP}`|the engine enters state 1 and adds 8 frames to the glyph delay; the line drawer ignores the code|
+|`0x0C n`|`{BOX:nn}`|starts a box; the operand is the window style|
+|`0x0D`|`{NOP0D}`|`UI_MessageDrawScript` draws the following glyphs at the state's `x` and `y` plus deltas|
+|`0x0E`|`{NOP0E}`|`UI_MessageDrawScript` clears the flag and draws at the script cursor|
+|`0x0F`|`{STYLE0F}`|loads three style parameters from `0x8017F5B8`, `0x8017F5BA` and `0x8017F5B9`|
+|`0x10`|`{STYLE10}`|same body as `0x0F`|
+|`0x11`|`{WAIT}`|toggles flag `0x10`; the step returns while the flag is set|
+|`0x12 n`|`{SKIP12:nn}`|advances one byte; no other effect found|
+|`0x13 n`|`{SKIP13:nn}`|same body as `0x12`|
+|`0x14 n`|`{CHOICE:nn}`|the answers follow as labels separated by `0x00`|
+|`0x15 n`|`{NUM:nn}`|draws the number glyph for operand `n` from the 21-column sheet|
+|`0x16 n`|`{BOXEND:nn}`|stores the operand and enters state 7|
+|`0x90`|`{BACKSPACE}`|steps the glyph cursor back 8 px and redraws|
 
 The operand widths come from the case bodies. A case that advances the pointer owns one operand
 byte, and the shared tail advances one byte for the code itself. No control byte is unresolved. A
@@ -156,12 +156,12 @@ text.
 
 ## References
 
-| Type           | Width | Where                                                | Reaches                                            |
-| -------------- | ----- | ---------------------------------------------------- | -------------------------------------------------- |
-| `table-index`  | `u16` | the message table's offsets, at `payload + slot * 2` | the record that the slot selects                   |
-| `text-id`      | `u16` | a record of a name table                             | a string through the resource id space (see below) |
-| `absolute-u32` | `u32` | code or data of any payload                          | the string's runtime address                       |
-| `resource-id`  | `u16` | the group table of a payload loaded at `0x8001A000`  | the string that the id resolves to                 |
+|Type|Width|Where|Reaches|
+|-|-|-|-|
+|`table-index`|`u16`|the message table's offsets, at `payload + slot * 2`|the record that the slot selects|
+|`text-id`|`u16`|a record of a name table|a string through the resource id space (see below)|
+|`absolute-u32`|`u32`|code or data of any payload|the string's runtime address|
+|`resource-id`|`u16`|the group table of a payload loaded at `0x8001A000`|the string that the id resolves to|
 
 `UI_MessageGetText (exe/slus_004_22@0x801502D0)` turns a resource id into a runtime address. It
 works on the payload loaded at `0x8001A000`.

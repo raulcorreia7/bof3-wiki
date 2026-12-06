@@ -13,12 +13,12 @@ The game draws with PsyQ primitive records: `SPRT` (free size), `SPRT_8` and `SP
 
 The type-3 handler `EMI_LoadToVram (exe/slus_004_22@0x80162698)` reads the load argument as masked fields ([EMI load argument](../emi/#load-argument)).
 
-| Bits                    | Meaning                            | Unit                  |
-| ----------------------- | ---------------------------------- | --------------------- |
-| `24 to 31`, mask `0x3F` | first rectangle column             | 32 VRAM words         |
-| `16 to 23`, mask `0x1F` | first rectangle row                | 32 VRAM rows          |
-| `8 to 15`, mask `0x3F`  | rectangles per row                 | 32x32-word rectangles |
-| `0 to 7`                | unused (`0` in 592 of 593 entries) |                       |
+|Bits|Meaning|Unit|
+|-|-|-|
+|`24 to 31`, mask `0x3F`|first rectangle column|32 VRAM words|
+|`16 to 23`, mask `0x1F`|first rectangle row|32 VRAM rows|
+|`8 to 15`, mask `0x3F`|rectangles per row|32x32-word rectangles|
+|`0 to 7`|unused (`0` in 592 of 593 entries)||
 
 Example: `0x1A080400` is column `0x1A` = 26 (VRAM x = 832), row `0x08` = 8 (VRAM y = 256), `0x04` rectangles per row. A 65,536-byte payload holds 32 rectangles: 8 rows of 4, 128 words wide and 256 rows tall, from (832, 256).
 
@@ -30,11 +30,11 @@ All 593 payloads are a whole number of rectangles and of rows (54,840 rectangles
 
 A rectangle is 32 VRAM words wide in every mode, so its pixel size depends on the color depth of the draw. No payload or descriptor field carries the depth.
 
-| Mode  | Pixels per rectangle |
-| ----- | -------------------- |
-| 4bpp  | 128x32               |
-| 8bpp  | 64x32                |
-| 16bpp | 32x32                |
+|Mode|Pixels per rectangle|
+|-|-|
+|4bpp|128x32|
+|8bpp|64x32|
+|16bpp|32x32|
 
 ## Palettes
 
@@ -49,10 +49,10 @@ STP is the semi-transparency bit. A texel of `0x0000` is never drawn; with any o
 
 A 4bpp texture uses a row of 16 colors, an 8bpp texture a row of 256. A CLUT block is a whole number of 4bpp rows (a multiple of 32 bytes); if its word count is also a multiple of 256 it is a whole number of 8bpp rows.
 
-| Mode | Colors | Row size |
-| ---- | -----: | -------: |
-| 4bpp |     16 |       32 |
-| 8bpp |    256 |      512 |
+|Mode|Colors|Row size|
+|-|-:|-:|
+|4bpp|16|32|
+|8bpp|256|512|
 
 A CLUT block names no depth, geometry or owner. CLUT blocks are type-0 entries loaded into `0x80033800` to `0x80036E00`; the engine uploads them to VRAM rows 480 to 511 ([palette arena](../area/#palette-arena)). The disc holds 620: 32 to 6,144 bytes each, 1,121,696 bytes in all, every size a multiple of 32. 577 carry 64 bytes or more and 43 are a single 16-color row. An area's arena is a single type-0 entry, with load argument `0x80033E00` in most areas.
 
@@ -70,47 +70,47 @@ A CLUT word packs a palette row's VRAM position; a texture-page word (`tpage`) p
 
 `GetTPage (exe/slus_004_22@0x8017A620)` has two encodings, chosen by the graph type. `GetGraphType (exe/slus_004_22@0x8017B2B4)` returns the byte at `D_8018B15C`, which `ResetGraph (exe/slus_004_22@0x8017AF0C)` writes from the result of `_reset (exe/slus_004_22@0x8017DA54)`. The US disc runs graph type 0 (a high-confidence inference from the boot path, not a hardware capture): the logo overlay calls `ResetGraph(0)`, and `SYS_InitHardware (exe/slus_004_22@0x8014AD28)` calls `ResetGraph(0)` on first boot and `ResetGraph(3)` later. `_reset(3)` returns 0; `ResetGraph(0)` returns `_version(0)`, 0 when its GPU status probe fails.
 
-| Graph type | TPage word                                                                                          |
-| ---------- | --------------------------------------------------------------------------------------------------- |
-| 0          | `(tp & 3) << 7 \| (abr & 3) << 5 \| ((y & 0x100) >> 4) \| ((x & 0x3FF) >> 6) \| ((y & 0x200) << 2)` |
-| 1, 2       | `(tp & 3) << 9 \| (abr & 3) << 7 \| ((y & 0x300) >> 3) \| ((x & 0x3FF) >> 6)`                       |
+|Graph type|TPage word|
+|-|-|
+|0|`(tp & 3) << 7 \| (abr & 3) << 5 \| ((y & 0x100) >> 4) \| ((x & 0x3FF) >> 6) \| ((y & 0x200) << 2)`|
+|1, 2|`(tp & 3) << 9 \| (abr & 3) << 7 \| ((y & 0x300) >> 3) \| ((x & 0x3FF) >> 6)`|
 
 `tp` is 0 for 4bpp, 1 for 8bpp and 2 for 15bpp. A site that writes the type 1 or 2 form decodes with the second row. The game also writes both forms by hand as `getTPage` and `getTPageN` in `Area_DrawObjectSprite (exe/slus_004_22@0x8014C4D4)`.
 
 The frontend keeps three more palette records beside the arena:
 
-| Record                     | Address      | Size | Count | Readers                                                 |
-| -------------------------- | ------------ | ---: | ----: | ------------------------------------------------------- |
-| `PaletteFade`              | `0x80145BD4` |   12 |    32 | `GFX_PaletteAllocFade`, `GFX_MarkPaletteCells`          |
-| cell map                   | `0x80145D54` |    1 |  4x16 | `GFX_FindPaletteCell`, `GFX_PaletteFindFreeCell`        |
-| `GraphicsPaletteAnimation` | `0x80145D94` |   16 |     8 | `GFX_PaletteStartAnimation`, `GFX_StepPaletteAnimation` |
-| palette stage              | `0x80035600` |   64 |     - | `GFX_PaletteLoad` callers                               |
+|Record|Address|Size|Count|Readers|
+|-|-|-:|-:|-|
+|`PaletteFade`|`0x80145BD4`|12|32|`GFX_PaletteAllocFade`, `GFX_MarkPaletteCells`|
+|cell map|`0x80145D54`|1|4x16|`GFX_FindPaletteCell`, `GFX_PaletteFindFreeCell`|
+|`GraphicsPaletteAnimation`|`0x80145D94`|16|8|`GFX_PaletteStartAnimation`, `GFX_StepPaletteAnimation`|
+|palette stage|`0x80035600`|64|-|`GFX_PaletteLoad` callers|
 
 `PaletteFade`, 12 bytes:
 
-| Offset | Size | Type  | Meaning                                                  |
-| -----: | ---: | ----- | -------------------------------------------------------- |
-| `0x00` |    1 | `u8`  | flags                                                    |
-| `0x01` |    1 | `u8`  | unknown                                                  |
-| `0x02` |    1 | `u8`  | red offset                                               |
-| `0x03` |    1 | `u8`  | green offset                                             |
-| `0x04` |    1 | `u8`  | blue offset                                              |
-| `0x05` |    1 | `u8`  | table index                                              |
-| `0x06` |    1 | `u8`  | step                                                     |
-| `0x07` |    1 | `u8`  | unknown                                                  |
-| `0x08` |    4 | `u8*` | target pointer (the target pattern at `+0x08` sets size) |
+|Offset|Size|Type|Meaning|
+|-:|-:|-|-|
+|`0x00`|1|`u8`|flags|
+|`0x01`|1|`u8`|unknown|
+|`0x02`|1|`u8`|red offset|
+|`0x03`|1|`u8`|green offset|
+|`0x04`|1|`u8`|blue offset|
+|`0x05`|1|`u8`|table index|
+|`0x06`|1|`u8`|step|
+|`0x07`|1|`u8`|unknown|
+|`0x08`|4|`u8*`|target pointer (the target pattern at `+0x08` sets size)|
 
 `GraphicsPaletteAnimation`, 16 bytes:
 
-| Offset | Size | Type  | Meaning                                                  |
-| -----: | ---: | ----- | -------------------------------------------------------- |
-| `0x00` |    1 | `u8`  | flags (bit 0: slot in use)                               |
-| `0x01` |    1 | `u8`  | frames left on the current entry                         |
-| `0x02` |    1 | `u8`  | last owner animation id (`0xFF` on start)                |
-| `0x03` |    1 | `u8`  | initial value, copied from owner `+0x27` on start        |
-| `0x04` |    4 | `u8*` | pointer to the source table                              |
-| `0x08` |    4 | `u8*` | pointer to the current entry                             |
-| `0x0C` |    4 | `u8*` | pointer to the owner (owner `+0x4B` is the animation id) |
+|Offset|Size|Type|Meaning|
+|-:|-:|-|-|
+|`0x00`|1|`u8`|flags (bit 0: slot in use)|
+|`0x01`|1|`u8`|frames left on the current entry|
+|`0x02`|1|`u8`|last owner animation id (`0xFF` on start)|
+|`0x03`|1|`u8`|initial value, copied from owner `+0x27` on start|
+|`0x04`|4|`u8*`|pointer to the source table|
+|`0x08`|4|`u8*`|pointer to the current entry|
+|`0x0C`|4|`u8*`|pointer to the owner (owner `+0x4B` is the animation id)|
 
 The cell map has one byte per cell, and `0xFF` is empty. `GFX_StepPaletteAnimation` selects the source-table entry named by the owner's animation id and advances four bytes at a time (entry byte 3 is the frame count). It wraps when the next entry starts with `0xFF`: that entry's second byte is the back-step, a count of four-byte entries. The battle overlay views the same address `0x80145BD4` as a 12-byte `BattleSpriteSlot` that reads bytes `+0x02` (a second copy of the shared sprite value), `+0x03` and `+0x04`.
 
@@ -118,11 +118,11 @@ Palette flow: `EMI_LoadToRam` fills the arena at `0x80033800`; `GFX_PaletteReset
 
 ## Load path
 
-| Asset                         | Route                                                                                                                                                                                                                           |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| texture page, type 3          | `EMI_LoadToVram` uploads it with `LoadImage`, one 32x32 rectangle at a time ([chunk layout](#chunk-layout))                                                                                                                     |
-| CLUT block, type 0            | `EMI_LoadToRam (exe/slus_004_22@0x801625E4)` copies it into the palette arena at its load address; the engine uploads the arena's working copy to VRAM rows 480 to 511 ([area](../area/#palette-arena))                         |
-| `etc/start/09` save-icon TIMs | never uploaded: `SAVE_BuildFileHeader (emi/etc/start/09@0x801EF27C)` copies icon 0's CLUT colors and each icon's pixels into the memory card save frame at `0x800C1800`; nothing reads the TIM headers ([save](../save/#icons)) |
+|Asset|Route|
+|-|-|
+|texture page, type 3|`EMI_LoadToVram` uploads it with `LoadImage`, one 32x32 rectangle at a time ([chunk layout](#chunk-layout))|
+|CLUT block, type 0|`EMI_LoadToRam (exe/slus_004_22@0x801625E4)` copies it into the palette arena at its load address; the engine uploads the arena's working copy to VRAM rows 480 to 511 ([area](../area/#palette-arena))|
+|`etc/start/09` save-icon TIMs|never uploaded: `SAVE_BuildFileHeader (emi/etc/start/09@0x801EF27C)` copies icon 0's CLUT colors and each icon's pixels into the memory card save frame at `0x800C1800`; nothing reads the TIM headers ([save](../save/#icons))|
 
 ## Texture-to-palette pairing
 
@@ -150,26 +150,26 @@ A site whose page or CLUT depends on runtime state (a caller argument, a branch 
 
 Each function writes the page and CLUT shown. "Family" means the CLUT column is a function of a caller argument. A row yields a pairing only when the scene holds a texture at the page and a palette at the row.
 
-| Overlay and function                                                                                                                            | tpage (decoded)                                            | clut (decoded)                                          | Note                                                                               |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `func_801F2DF8 (emi/world00/area024/14@0x801F2DF8)`                                                                                             | `0x003B` (4bpp, abr 1, page (704, 256))                    | `0x78CA` ((160, 483))                                   |                                                                                    |
-| `func_801F6E48 (emi/scenario/scena00/00@0x801F6E48)`                                                                                            | `0x001B` (4bpp, (704, 256))                                | `0x78CB` ((176, 483))                                   | draws over whichever area is loaded, so no single archive owns the page            |
-| `Fishing_DrawFishArrow (emi/world00/area030/04@0x801D2C34)`                                                                                     | `0x229` or `0x99`: 8bpp, page (576, 256)                   | `0x7A40` ((0, 489))                                     |                                                                                    |
-| `func_800F5E44 (emi/world00/area030/05@0x800F5E44)`                                                                                             | `0x225` or `0x95`: 8bpp, page (320, 256)                   | `0x7A80` ((0, 490))                                     |                                                                                    |
-| `func_801D8248 (emi/world00/area030/04@0x801D8248)`                                                                                             | `0x1D`: 4bpp, page (832, 256)                              | `0x7887` ((112, 482))                                   |                                                                                    |
-| `func_801D799C (emi/world00/area030/04@0x801D799C)`                                                                                             | column from a style table entry, row 256                   | `0x7887` ((112, 482))                                   | the page column is table data                                                      |
-| `Area_DrawHudSprite (emi/world00/area016/13@0x801F39D8)`                                                                                        | `0x22C` or `0x9C`: 8bpp, page (768, 256)                   | `0x7B80` ((0, 494))                                     | the same body is in 11 area overlays                                               |
-| `func_801F4768 (emi/world00/area016/13@0x801F4768)`                                                                                             | `0x12B` or `0x5B`: 4bpp, abr 2, page (704, 256)            | `0x78CB` ((176, 483))                                   |                                                                                    |
-| `func_801F7134 (emi/scenario/scena00/00@0x801F7134)`                                                                                            | `0x32D` or `0xDD`: 8bpp, abr 2, page (832, 256)            | `0x7A80` ((0, 490))                                     | draws over whichever area is loaded, so no single archive owns the page            |
-| `Menu_DrawIcon (emi/etc/shop/00@0x801DA00C)`                                                                                                    | `0x8F` or `0x2F`: 4bpp, abr 1, page (960, 0)               | `0x7800` ((0, 480))                                     | pairs with a texture in `FIRST`                                                    |
-| `Menu_DrawPortrait (emi/etc/sisyou/00@0x801D23A0)`                                                                                              | `0x2E` or `0x1E`: 4bpp, page (896, 256)                    | `getClut(entry[2], entry[3] + 0x1E0)`                   | palette from a 12-record atlas in the overlay data                                 |
-| `Scene_DrawBands (emi/scenario/sce10eff/00@0x801D165C)`                                                                                         | `0xA5` or `0x35`: 4bpp, abr 1, page (320, 256)             | none in function                                        |                                                                                    |
-| `Menu_DrawHeaderBar (emi/world00/area008/13@0x801F3D88)` and `Menu_DrawHeaderBar (emi/etc/sisyou/00@0x801D1E54)`                                | `0x0F` (4bpp, (960, 0))                                    | `GetClut(clut_x, 0x1E1)`, `clut_x = (arg4 << 5) + 0x10` | family: row 481, column `2 x arg4 + 1`                                             |
-| `func_801D7D10 (emi/battle/battle/03@0x801D7D10)`                                                                                               | `GetTPage(0, 0, 0x100, 0x100)` = `0x14` (4bpp, (256, 256)) | `(table[arg0] & 0x3F) \| 0x7800`, row 480               | table of 7 bytes at `0x801D0C64`; the texture is not at (256, 256) in `BATTLE.EMI` |
-| `func_801D94D4 (emi/battle/battle/03@0x801D94D4)` and `func_801D9804 (emi/battle/battle/03@0x801D9804)`                                         | none in function                                           | `GetClut((arg2 & 0xFF) << 4, 0x1E0)`                    | family: row 480, column from `arg2`                                                |
-| `UI_SpriteDraw (emi/etc/game/00@0x801AF2A0)` and `func_801AE984 (emi/etc/game/00@0x801AE984)`                                                   | none in function                                           | `(176, 481)`, `(128, 482)`, `(192, 480)`                |                                                                                    |
-| `UI_SpriteDrawRun (emi/etc/game/00@0x801AF390)`                                                                                                 | 832 or 896 (modes 2 and 3)                                 | none in function                                        | not a texture page                                                                 |
-| `GFX_FadeUpdateScreen (exe/slus_004_22@0x8014F704)`, `func_8014FC00 (exe/slus_004_22@0x8014FC00)`, `UI_CursorDraw (exe/slus_004_22@0x801647C4)` | `GetTPage(1, p4, 0x140, 0)`, `\| 0x2F`; clut `0x7802`      | -                                                       |                                                                                    |
+|Overlay and function|tpage (decoded)|clut (decoded)|Note|
+|-|-|-|-|
+|`func_801F2DF8 (emi/world00/area024/14@0x801F2DF8)`|`0x003B` (4bpp, abr 1, page (704, 256))|`0x78CA` ((160, 483))||
+|`func_801F6E48 (emi/scenario/scena00/00@0x801F6E48)`|`0x001B` (4bpp, (704, 256))|`0x78CB` ((176, 483))|draws over whichever area is loaded, so no single archive owns the page|
+|`Fishing_DrawFishArrow (emi/world00/area030/04@0x801D2C34)`|`0x229` or `0x99`: 8bpp, page (576, 256)|`0x7A40` ((0, 489))||
+|`func_800F5E44 (emi/world00/area030/05@0x800F5E44)`|`0x225` or `0x95`: 8bpp, page (320, 256)|`0x7A80` ((0, 490))||
+|`func_801D8248 (emi/world00/area030/04@0x801D8248)`|`0x1D`: 4bpp, page (832, 256)|`0x7887` ((112, 482))||
+|`func_801D799C (emi/world00/area030/04@0x801D799C)`|column from a style table entry, row 256|`0x7887` ((112, 482))|the page column is table data|
+|`Area_DrawHudSprite (emi/world00/area016/13@0x801F39D8)`|`0x22C` or `0x9C`: 8bpp, page (768, 256)|`0x7B80` ((0, 494))|the same body is in 11 area overlays|
+|`func_801F4768 (emi/world00/area016/13@0x801F4768)`|`0x12B` or `0x5B`: 4bpp, abr 2, page (704, 256)|`0x78CB` ((176, 483))||
+|`func_801F7134 (emi/scenario/scena00/00@0x801F7134)`|`0x32D` or `0xDD`: 8bpp, abr 2, page (832, 256)|`0x7A80` ((0, 490))|draws over whichever area is loaded, so no single archive owns the page|
+|`Menu_DrawIcon (emi/etc/shop/00@0x801DA00C)`|`0x8F` or `0x2F`: 4bpp, abr 1, page (960, 0)|`0x7800` ((0, 480))|pairs with a texture in `FIRST`|
+|`Menu_DrawPortrait (emi/etc/sisyou/00@0x801D23A0)`|`0x2E` or `0x1E`: 4bpp, page (896, 256)|`getClut(entry[2], entry[3] + 0x1E0)`|palette from a 12-record atlas in the overlay data|
+|`Scene_DrawBands (emi/scenario/sce10eff/00@0x801D165C)`|`0xA5` or `0x35`: 4bpp, abr 1, page (320, 256)|none in function||
+|`Menu_DrawHeaderBar (emi/world00/area008/13@0x801F3D88)` and `Menu_DrawHeaderBar (emi/etc/sisyou/00@0x801D1E54)`|`0x0F` (4bpp, (960, 0))|`GetClut(clut_x, 0x1E1)`, `clut_x = (arg4 << 5) + 0x10`|family: row 481, column `2 x arg4 + 1`|
+|`func_801D7D10 (emi/battle/battle/03@0x801D7D10)`|`GetTPage(0, 0, 0x100, 0x100)` = `0x14` (4bpp, (256, 256))|`(table[arg0] & 0x3F) \| 0x7800`, row 480|table of 7 bytes at `0x801D0C64`; the texture is not at (256, 256) in `BATTLE.EMI`|
+|`func_801D94D4 (emi/battle/battle/03@0x801D94D4)` and `func_801D9804 (emi/battle/battle/03@0x801D9804)`|none in function|`GetClut((arg2 & 0xFF) << 4, 0x1E0)`|family: row 480, column from `arg2`|
+|`UI_SpriteDraw (emi/etc/game/00@0x801AF2A0)` and `func_801AE984 (emi/etc/game/00@0x801AE984)`|none in function|`(176, 481)`, `(128, 482)`, `(192, 480)`||
+|`UI_SpriteDrawRun (emi/etc/game/00@0x801AF390)`|832 or 896 (modes 2 and 3)|none in function|not a texture page|
+|`GFX_FadeUpdateScreen (exe/slus_004_22@0x8014F704)`, `func_8014FC00 (exe/slus_004_22@0x8014FC00)`, `UI_CursorDraw (exe/slus_004_22@0x801647C4)`|`GetTPage(1, p4, 0x140, 0)`, `\| 0x2F`; clut `0x7802`|-||
 
 `BMAGIC/MAGIC218.EMI` is the one effect archive with a site in the table, read from assembly: page `0x00BD`, CLUT `0x7E80` (row (0, 506)). Besides it, 40 battle-magic effect functions with a literal page and CLUT pair 31 more textures.
 
@@ -177,18 +177,18 @@ Each function writes the page and CLUT shown. "Family" means the CLUT column is 
 
 Across the replayed scenes, 245 of the 593 type-3 textures have the game's own palette, 239 of them from the archives alone. The two rules pair 245 of the 593 type-3 textures to 988 distinct (texture, depth, CLUT row) pairs; those textures hold 54,312,960 of the 112,312,320 type-3 payload bytes. The tile descriptors pair 200 textures (867 rows, all 8bpp): one terrain sheet in each of the 200 area bundles, the 11 world-map areas among them. The literal sites pair 58 textures (121 rows). Thirteen of those are terrain sheets (15 rows), so 45 textures pair through a site alone (106 rows). Every terrain row is 8bpp, so no retail descriptor that names a joined page has bit 31 set.
 
-| Folder     | Textures | Paired |
-| ---------- | -------: | -----: |
-| `WORLD00`  |       80 |     39 |
-| `WORLD01`  |       76 |     38 |
-| `WORLD02`  |       78 |     38 |
-| `WORLD03`  |       78 |     38 |
-| `WORLD04`  |       96 |     48 |
-| `BMAGIC`   |       97 |     34 |
-| `BOSS`     |       40 |      0 |
-| `ETC`      |       36 |      8 |
-| `BATTLE`   |       10 |      2 |
-| `SCENARIO` |        2 |      0 |
+|Folder|Textures|Paired|
+|-|-:|-:|
+|`WORLD00`|80|39|
+|`WORLD01`|76|38|
+|`WORLD02`|78|38|
+|`WORLD03`|78|38|
+|`WORLD04`|96|48|
+|`BMAGIC`|97|34|
+|`BOSS`|40|0|
+|`ETC`|36|8|
+|`BATTLE`|10|2|
+|`SCENARIO`|2|0|
 
 ### Unpaired textures
 

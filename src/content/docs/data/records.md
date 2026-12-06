@@ -9,16 +9,16 @@ Numeric data sits in fixed-size rows: items, equipment, abilities, shops and lev
 
 Entry 0 of `BIN/ETC/GAME.EMI` is 229,720 bytes and loads at `0x80195800`. A row's runtime address is `0x80195800` plus its payload offset; its archive offset is the payload offset plus `0x800`.
 
-| Table        |   Archive |   Payload |      Runtime | Rows × size |
-| ------------ | --------: | --------: | -----------: | ----------: |
-| items        | `0x33964` | `0x33164` | `0x801C8964` |     92 × 18 |
-| vital items  | `0x33FDC` | `0x337DC` | `0x801C8FDC` |     16 × 16 |
-| weapons      | `0x340DC` | `0x338DC` | `0x801C90DC` |     83 × 24 |
-| armor        | `0x348A4` | `0x340A4` | `0x801C98A4` |     68 × 22 |
-| accessories  | `0x34E7C` | `0x3467C` | `0x801C9E7C` |     52 × 20 |
-| shops        | `0x3528C` | `0x34A8C` | `0x801CA28C` |     40 × 23 |
-| abilities    | `0x3570C` | `0x34F0C` | `0x801CA70C` |    228 × 20 |
-| level growth | `0x368DC` | `0x360DC` | `0x801CB8DC` |     693 × 8 |
+|Table|Archive|Payload|Runtime|Rows × size|
+|-|-:|-:|-:|-:|
+|items|`0x33964`|`0x33164`|`0x801C8964`|92 × 18|
+|vital items|`0x33FDC`|`0x337DC`|`0x801C8FDC`|16 × 16|
+|weapons|`0x340DC`|`0x338DC`|`0x801C90DC`|83 × 24|
+|armor|`0x348A4`|`0x340A4`|`0x801C98A4`|68 × 22|
+|accessories|`0x34E7C`|`0x3467C`|`0x801C9E7C`|52 × 20|
+|shops|`0x3528C`|`0x34A8C`|`0x801CA28C`|40 × 23|
+|abilities|`0x3570C`|`0x34F0C`|`0x801CA70C`|228 × 20|
+|level growth|`0x368DC`|`0x360DC`|`0x801CB8DC`|693 × 8|
 
 The tables follow each other with one gap. A 232-byte block at runtime `0x801CA624` separates the shops from the abilities. Its first 32 bytes are zero and its use is `[unknown]`. The ability table ends where level growth starts, and level growth ends at archive `0x37E84`. The archive is 239,616 bytes. The runtime names are `g_Items`, `g_VitalItems`, `g_Weapons`, `g_Armors`, `g_Accessories`, `g_GameShopStock`, `g_Abilities` and `g_LevelGrowth`.
 
@@ -137,15 +137,15 @@ The item dispatcher (`Item_GetRecord`, `exe/slus_004_22@0x80165D48`) masks an it
 
 A party member is one 164-byte `Character` record. Eight sit at `g_Characters` (`0x80144968`): Ryu, Nina, Garr, Teepo, Rei, Momo, Peco and Whelp. A new game copies the starting values from a camp-menu archive table into `g_Characters` (`Party_InitDefaults`, `emi/etc/start/08@0x801D15C0`). The status archive carries a byte-identical second copy.
 
-| Table             | Archive               |    Offset |             Rows × size |
-| ----------------- | --------------------- | --------: | ----------------------: |
-| base stats        | `BIN/ETC/START.EMI`   | `0x72914` |                 8 × 164 |
-| base-stats copy   | `BIN/ETC/STATUS.EMI`  | `0x1B114` | 8 × 164, byte-identical |
-| master skills     | `BIN/ETC/SISYOU.EMI`  |  `0x3C88` |                 17 × 12 |
-| master stats      | `BIN/ETC/SISYOU.EMI`  |  `0x3D54` |                  17 × 6 |
-| master names      | `BIN/ETC/AFLDKWA.EMI` |  `0x1BE0` |              17 strings |
-| master names copy | `BIN/ETC/FIRST.EMI`   | `0x3CBE0` |              17 strings |
-| dragon pointers   | `BIN/ETC/STATUS.EMI`  | `0x1C018` |              10 × `u32` |
+|Table|Archive|Offset|Rows × size|
+|-|-|-:|-:|
+|base stats|`BIN/ETC/START.EMI`|`0x72914`|8 × 164|
+|base-stats copy|`BIN/ETC/STATUS.EMI`|`0x1B114`|8 × 164, byte-identical|
+|master skills|`BIN/ETC/SISYOU.EMI`|`0x3C88`|17 × 12|
+|master stats|`BIN/ETC/SISYOU.EMI`|`0x3D54`|17 × 6|
+|master names|`BIN/ETC/AFLDKWA.EMI`|`0x1BE0`|17 strings|
+|master names copy|`BIN/ETC/FIRST.EMI`|`0x3CBE0`|17 strings|
+|dragon pointers|`BIN/ETC/STATUS.EMI`|`0x1C018`|10 × `u32`|
 
 The base-stat table is entry 8 of `START.EMI` (payload `0x1A914`, load address `0x801D0C00`, so `0x801EB514` while resident). The master names are entry 0 of `AFLDKWA.EMI`, and the master skills and stats are entry 0 of `SISYOU.EMI`.
 
@@ -153,41 +153,41 @@ The base-stat table is entry 8 of `START.EMI` (payload `0x1A914`, load address `
 
 The runtime record has the same layout as the archive row. The block's header byte at `0x80144952` (22 bytes before the first record) holds the window style.
 
-| Offset | Type      | Name                                                                                 | Meaning                                       |
-| -----: | --------- | ------------------------------------------------------------------------------------ | --------------------------------------------- |
-| `0x00` | `char[5]` | `name`                                                                               |                                               |
-| `0x05` | `u8`      | `character id`                                                                       |                                               |
-| `0x06` | `u8`      | `level`                                                                              |                                               |
-| `0x07` | `u8`      | `party-row flags`                                                                    | bit 0 selects the rows the shop overlay lists |
-| `0x08` | `u32`     | `experience`                                                                         |                                               |
-| `0x0C` | `u16`     | `status flags`                                                                       |                                               |
-| `0x0E` | `u8[4]`   | `weapon`, `shield`, `helmet`, `armor`                                                |                                               |
-| `0x12` | `u8[2]`   | `accessories`                                                                        |                                               |
-| `0x14` | `u16`     | `current HP`                                                                         |                                               |
-| `0x16` | `u16`     | `current AP`                                                                         |                                               |
-| `0x18` | `u8`      | `current willpower`                                                                  |                                               |
-| `0x19` | `u8`      | `inoculations`                                                                       |                                               |
-| `0x1A` | `u8`      | `fatigue`                                                                            |                                               |
-| `0x1B` | `u8`      | `master id`                                                                          | `0xFF` for none                               |
-| `0x1C` | `u16[6]`  | `max HP`, `max AP`, `power`, `defense`, `agility`, `intellect`                       |                                               |
-| `0x28` | `u16`     | unknown                                                                              |                                               |
-| `0x2A` | `u8`      | `willpower`                                                                          |                                               |
-| `0x2B` | `u8[9]`   | `resistances`                                                                        |                                               |
-| `0x34` | `u8[5]`   | `surprise chance`, `reprisal chance`, `critical chance`, `evasion`, `accuracy`       |                                               |
-| `0x39` | `u8[3]`   | unknown                                                                              |                                               |
-| `0x3C` | `u16[6]`  | `base HP`, `base AP`, `base power`, `base defense`, `base agility`, `base intellect` |                                               |
-| `0x48` | `u16`     | unknown                                                                              |                                               |
-| `0x4A` | `u8`      | `base willpower`                                                                     |                                               |
-| `0x4B` | `u8[9]`   | `base resistances`                                                                   |                                               |
-| `0x54` | `u8[5]`   | `base surprise`, `base reprisal`, `base critical`, `base evasion`, `base accuracy`   |                                               |
-| `0x59` | `u8[3]`   | unknown                                                                              |                                               |
-| `0x5C` | `u8[10]`  | `healing abilities`                                                                  |                                               |
-| `0x66` | `u8[10]`  | `assist abilities`                                                                   |                                               |
-| `0x70` | `u8[10]`  | `attack abilities`                                                                   |                                               |
-| `0x7A` | `u8[10]`  | `skill abilities`                                                                    |                                               |
-| `0x84` | `u8`      | `master level`                                                                       | level when the current master was assigned    |
-| `0x85` | `s8[6]`   | `level-up modifiers`                                                                 | HP, AP, power, defense, agility, intellect    |
-| `0x8B` | `u8[25]`  | unknown                                                                              |                                               |
+|Offset|Type|Name|Meaning|
+|-:|-|-|-|
+|`0x00`|`char[5]`|`name`||
+|`0x05`|`u8`|`character id`||
+|`0x06`|`u8`|`level`||
+|`0x07`|`u8`|`party-row flags`|bit 0 selects the rows the shop overlay lists|
+|`0x08`|`u32`|`experience`||
+|`0x0C`|`u16`|`status flags`||
+|`0x0E`|`u8[4]`|`weapon`, `shield`, `helmet`, `armor`||
+|`0x12`|`u8[2]`|`accessories`||
+|`0x14`|`u16`|`current HP`||
+|`0x16`|`u16`|`current AP`||
+|`0x18`|`u8`|`current willpower`||
+|`0x19`|`u8`|`inoculations`||
+|`0x1A`|`u8`|`fatigue`||
+|`0x1B`|`u8`|`master id`|`0xFF` for none|
+|`0x1C`|`u16[6]`|`max HP`, `max AP`, `power`, `defense`, `agility`, `intellect`||
+|`0x28`|`u16`|unknown||
+|`0x2A`|`u8`|`willpower`||
+|`0x2B`|`u8[9]`|`resistances`||
+|`0x34`|`u8[5]`|`surprise chance`, `reprisal chance`, `critical chance`, `evasion`, `accuracy`||
+|`0x39`|`u8[3]`|unknown||
+|`0x3C`|`u16[6]`|`base HP`, `base AP`, `base power`, `base defense`, `base agility`, `base intellect`||
+|`0x48`|`u16`|unknown||
+|`0x4A`|`u8`|`base willpower`||
+|`0x4B`|`u8[9]`|`base resistances`||
+|`0x54`|`u8[5]`|`base surprise`, `base reprisal`, `base critical`, `base evasion`, `base accuracy`||
+|`0x59`|`u8[3]`|unknown||
+|`0x5C`|`u8[10]`|`healing abilities`||
+|`0x66`|`u8[10]`|`assist abilities`||
+|`0x70`|`u8[10]`|`attack abilities`||
+|`0x7A`|`u8[10]`|`skill abilities`||
+|`0x84`|`u8`|`master level`|level when the current master was assigned|
+|`0x85`|`s8[6]`|`level-up modifiers`|HP, AP, power, defense, agility, intellect|
+|`0x8B`|`u8[25]`|unknown||
 
 ```c
 typedef struct Character {
@@ -215,16 +215,16 @@ The record holds two copies of the stats. The "base" copy at `0x3C` is what leve
 
 Whelp stores character id 10 in its record, not 7. Every starting record has `master id` `0xFF`, so no character starts with a master. The opening values are:
 
-| Character | Level | HP | AP | Power | Defense | Agility | Intellect |
-| --------- | ----: | -: | -: | ----: | ------: | ------: | --------: |
-| Ryu       |     1 | 20 | 11 |    12 |      10 |       8 |        10 |
-| Nina      |     5 | 27 | 33 |    13 |      13 |      14 |        24 |
-| Garr      |    13 | 99 |  7 |    58 |      44 |      17 |        21 |
-| Teepo     |     1 | 22 | 13 |    13 |      10 |      10 |        12 |
-| Rei       |     5 | 42 | 12 |    23 |      15 |      19 |        22 |
-| Momo      |    10 | 52 | 40 |    30 |      25 |      15 |        50 |
-| Peco      |     1 | 40 |  8 |    18 |      14 |       3 |         4 |
-| Whelp     |     0 | 15 | 15 |    10 |       8 |       4 |         8 |
+|Character|Level|HP|AP|Power|Defense|Agility|Intellect|
+|-|-:|-:|-:|-:|-:|-:|-:|
+|Ryu|1|20|11|12|10|8|10|
+|Nina|5|27|33|13|13|14|24|
+|Garr|13|99|7|58|44|17|21|
+|Teepo|1|22|13|13|10|10|12|
+|Rei|5|42|12|23|15|19|22|
+|Momo|10|52|40|30|25|15|50|
+|Peco|1|40|8|18|14|3|4|
+|Whelp|0|15|15|10|8|4|8|
 
 ### Level growth and level-ups
 
@@ -249,15 +249,15 @@ A master is a trainer that changes stat growth and teaches skills. Master ids in
 
 Seven area programs hold a `g_PartyMemberMessages` table. Each row is 12 bytes: four `u8` tags at `+0x00` and four `s16` message ids at `+0x04`. The area's `Message_ShowParty` routine compares tag `i` with byte 0 of the battle-record row in `D_80145F09` and shows `messages[i]` through `UI_MessageStartArea`. The table lists each overlay as archive and entry: `AREA112/13` is entry 13 of `AREA112.EMI`. An address is a runtime address in the area program, so the payload offset is the address minus `0x801F2C00`. The seven tables hold 18 rows in all.
 
-| Overlay      |      Address | Rows |
-| ------------ | -----------: | ---: |
-| `AREA112/13` | `0x801F48FC` |    1 |
-| `AREA143/13` | `0x801F52FC` |    1 |
-| `AREA145/14` | `0x801F5C9C` |    3 |
-| `AREA148/13` | `0x801F6144` |    2 |
-| `AREA173/14` | `0x801F5914` |    2 |
-| `AREA196/13` | `0x801F42F4` |    2 |
-| `AREA197/13` | `0x801F4A2C` |    7 |
+|Overlay|Address|Rows|
+|-|-:|-:|
+|`AREA112/13`|`0x801F48FC`|1|
+|`AREA143/13`|`0x801F52FC`|1|
+|`AREA145/14`|`0x801F5C9C`|3|
+|`AREA148/13`|`0x801F6144`|2|
+|`AREA173/14`|`0x801F5914`|2|
+|`AREA196/13`|`0x801F42F4`|2|
+|`AREA197/13`|`0x801F4A2C`|7|
 
 ### Save layout
 
@@ -265,45 +265,45 @@ The save file is a 1-block memory-card file ([memory card save](../../formats/sa
 
 Community save editors use a second origin at the zenny field: editor offset = save offset minus `0x878`. Rows with no tag have a named global at that address; `[inferred]` rows rest on community notes only.
 
-| Save offset       | Editor offset | Meaning                                                                                | Tag          |
-| ----------------- | ------------: | -------------------------------------------------------------------------------------- | ------------ |
-| `+0x200..+0x12B0` |               | checksum range, 4,272 bytes ([checksum](../../formats/save/#checksum))                 |              |
-| `+0x85D`          |               | hide-and-seek flags (Bais `0x20`, Lang `0x40`, all found `0x80`)                       | `[inferred]` |
-| `+0x85E`          |               | hide-and-seek flags (participation `0x04`, Lee `0x01`, Wynn `0x02`)                    | `[inferred]` |
-| `+0x878`          |       `0x000` | zenny (`g_Zenny`)                                                                      |              |
-| `+0x881`          |               | formation unlock flags                                                                 | `[inferred]` |
-| `+0x882`          |               | three character ids (`D_80144F5A`), indexing `g_CharSlot`                              |              |
-| `+0x885`          |               | three character ids (`D_80144F5D`), swapped against `D_80144F5A`                       |              |
-| `+0x8E8`          |               | running clock, `Clock` format (`g_PlayClock`)                                          |              |
-| `+0x90C`          |               | best catch per fish (`g_FishingBestCatch`)                                             |              |
-| `+0xE70`          |       `0x5F8` | dragon genes                                                                           | `[inferred]` |
-| `+0xE7C`          |       `0x604` | celerity countdown timer, `Clock` format ([clock](../field/#inventory-money-and-time)) |              |
-| `+0xE80`          |       `0x608` | bonebreak countdown timer, `Clock` format                                              |              |
-| `+0xEA0`          |               | save name, five characters                                                             | `[inferred]` |
-| `+0xEA5`          |               | three party portraits                                                                  | `[inferred]` |
-| `+0xEA8`          |               | save level (Ryu's level)                                                               | `[inferred]` |
-| `+0xEAC`          |               | save timer, `Clock` format                                                             | `[inferred]` |
-| `+0xEF0`          |               | fairy jobs (`g_FairyJobs`)                                                             |              |
-|                   |       `0x0FC` | item category and id arrays (`g_InventoryIds`)                                         |              |
-|                   |       `0x2FC` | quantity arrays (`g_InventoryCounts`)                                                  |              |
-|                   |       `0x4FC` | vital items (`g_VitalItemIds`)                                                         |              |
-|                   |       `0x51C` | skill note                                                                             | `[inferred]` |
-|                   |       `0x5FC` | masters                                                                                | `[inferred]` |
+|Save offset|Editor offset|Meaning|Tag|
+|-|-:|-|-|
+|`+0x200..+0x12B0`||checksum range, 4,272 bytes ([checksum](../../formats/save/#checksum))||
+|`+0x85D`||hide-and-seek flags (Bais `0x20`, Lang `0x40`, all found `0x80`)|`[inferred]`|
+|`+0x85E`||hide-and-seek flags (participation `0x04`, Lee `0x01`, Wynn `0x02`)|`[inferred]`|
+|`+0x878`|`0x000`|zenny (`g_Zenny`)||
+|`+0x881`||formation unlock flags|`[inferred]`|
+|`+0x882`||three character ids (`D_80144F5A`), indexing `g_CharSlot`||
+|`+0x885`||three character ids (`D_80144F5D`), swapped against `D_80144F5A`||
+|`+0x8E8`||running clock, `Clock` format (`g_PlayClock`)||
+|`+0x90C`||best catch per fish (`g_FishingBestCatch`)||
+|`+0xE70`|`0x5F8`|dragon genes|`[inferred]`|
+|`+0xE7C`|`0x604`|celerity countdown timer, `Clock` format ([clock](../field/#inventory-money-and-time))||
+|`+0xE80`|`0x608`|bonebreak countdown timer, `Clock` format||
+|`+0xEA0`||save name, five characters|`[inferred]`|
+|`+0xEA5`||three party portraits|`[inferred]`|
+|`+0xEA8`||save level (Ryu's level)|`[inferred]`|
+|`+0xEAC`||save timer, `Clock` format|`[inferred]`|
+|`+0xEF0`||fairy jobs (`g_FairyJobs`)||
+||`0x0FC`|item category and id arrays (`g_InventoryIds`)||
+||`0x2FC`|quantity arrays (`g_InventoryCounts`)||
+||`0x4FC`|vital items (`g_VitalItemIds`)||
+||`0x51C`|skill note|`[inferred]`|
+||`0x5FC`|masters|`[inferred]`|
 
 ## Area data
 
 Each `WORLDn/AREAnnn.EMI` is the only source for its area. Its entry loaded at `0x800E4000` is the encounter block: 1,160 bytes in all 200 archives. The block begins with eight encounters of 9 bytes (72 bytes), followed by eight enemy records of 136 bytes. A slot, 0 to 7, addresses a row. Other record families sit in other entries of the area archive.
 
-| Family        | Record size | Rows                                                         |
-| ------------- | ----------: | ------------------------------------------------------------ |
-| encounters    |           9 | 1,600 slots (8 per area); 544 have a nonzero appearance rate |
-| enemies       |         136 | 1,600 slots (8 per area); 448 are filled                     |
-| chests        |           3 | 224 `[inferred]`                                             |
-| genes         |           1 | 17 `[inferred]`                                              |
-| chrysms       |           1 | 13 `[inferred]`                                              |
-| fairies       |           9 | 720 in 12 archives (60 per archive)                          |
-| Manillo items |           8 | 165 `[inferred]`                                             |
-| Manillo stock |          10 | 16 in `AREA030.EMI` at `0x3E53E`                             |
+|Family|Record size|Rows|
+|-|-:|-|
+|encounters|9|1,600 slots (8 per area); 544 have a nonzero appearance rate|
+|enemies|136|1,600 slots (8 per area); 448 are filled|
+|chests|3|224 `[inferred]`|
+|genes|1|17 `[inferred]`|
+|chrysms|1|13 `[inferred]`|
+|fairies|9|720 in 12 archives (60 per archive)|
+|Manillo items|8|165 `[inferred]`|
+|Manillo stock|10|16 in `AREA030.EMI` at `0x3E53E`|
 
 The chest, gene, chrysm and Manillo counts are `[inferred]`; the entries that hold these rows would settle them. A chest is a memory byte (`+0x00`), an item id (`+0x01`) and an item type (`+0x02`). A gene or chrysm is one gene index. A fairy is a 5-byte name and four stat bytes. A Manillo trade is an item id (`+0x00`), an item type (`+0x01`), three fish indexes (`+0x02`) and three fish quantities (`+0x05`). A Manillo stock row is ten trade indexes. The Manillo stock at `AREA030.EMI+0x3E53E` holds ten-byte rows with `0xFF` padding.
 
@@ -311,27 +311,27 @@ An encounter is eight enemy slots (`+0x00`-`+0x07`, `0xFF` empty) and an appeara
 
 ### The enemy record
 
-| Offset | Type              | Name                                                   | Meaning                                                                       |
-| -----: | ----------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| `0x00` | `char[8]`         | `name`                                                 |                                                                               |
-| `0x08` | `EnemyIdCode`     | `enemy_id`                                             |                                                                               |
-| `0x0A` | `u8`              | `choice_ai`                                            |                                                                               |
-| `0x0B` | `u8[3]`           | `unk_0B`                                               |                                                                               |
-| `0x0E` | `u16`             | `event_flags`                                          | the low byte is the target preference                                         |
-| `0x10` | `u16`             | `zenny`                                                |                                                                               |
-| `0x12` | `u16`             | `exp`                                                  |                                                                               |
-| `0x14` | `u16`             | `level`                                                |                                                                               |
-| `0x16` | `u8[2]`           | `unk_16`                                               |                                                                               |
-| `0x18` | `u8[8]`           | `initial_skills`                                       |                                                                               |
-| `0x20` | `u16[6]`          | `hp`, `ap`, `power`, `defense`, `agility`, `intellect` |                                                                               |
-| `0x2C` | `EnemyDrop[2]`    | `drops`                                                |                                                                               |
-| `0x34` | `EnemyAIBlock[4]` | `ai`                                                   | four blocks of 16 bytes: condition, 7 parameters, 8 skills                    |
-| `0x74` | `u8[4]`           | `unk_74`                                               |                                                                               |
-| `0x78` | `u8[9]`           | `resistances`                                          | `RES_INDEX_COUNT` levels                                                      |
-| `0x81` | `u8`              | `status`                                               | `StatusFlags`                                                                 |
-| `0x82` | `u8`              | `reach`                                                | footprint size for encounter placement, see the notes below `[inferred]` name |
-| `0x83` | `u8`              | `height`                                               | vertical offset in pixels, see the notes below `[inferred]` name              |
-| `0x84` | `u8[4]`           | `unk_84`                                               |                                                                               |
+|Offset|Type|Name|Meaning|
+|-:|-|-|-|
+|`0x00`|`char[8]`|`name`||
+|`0x08`|`EnemyIdCode`|`enemy_id`||
+|`0x0A`|`u8`|`choice_ai`||
+|`0x0B`|`u8[3]`|`unk_0B`||
+|`0x0E`|`u16`|`event_flags`|the low byte is the target preference|
+|`0x10`|`u16`|`zenny`||
+|`0x12`|`u16`|`exp`||
+|`0x14`|`u16`|`level`||
+|`0x16`|`u8[2]`|`unk_16`||
+|`0x18`|`u8[8]`|`initial_skills`||
+|`0x20`|`u16[6]`|`hp`, `ap`, `power`, `defense`, `agility`, `intellect`||
+|`0x2C`|`EnemyDrop[2]`|`drops`||
+|`0x34`|`EnemyAIBlock[4]`|`ai`|four blocks of 16 bytes: condition, 7 parameters, 8 skills|
+|`0x74`|`u8[4]`|`unk_74`||
+|`0x78`|`u8[9]`|`resistances`|`RES_INDEX_COUNT` levels|
+|`0x81`|`u8`|`status`|`StatusFlags`|
+|`0x82`|`u8`|`reach`|footprint size for encounter placement, see the notes below `[inferred]` name|
+|`0x83`|`u8`|`height`|vertical offset in pixels, see the notes below `[inferred]` name|
+|`0x84`|`u8[4]`|`unk_84`||
 
 ```c
 typedef struct Enemy {
@@ -380,27 +380,27 @@ The fairy roster (9-byte rows) is separate from the reward tables. The `COMMU00`
 
 ## Masks and value ranges
 
-| Namespace                  | Width | Values                                                             | Where                |
-| -------------------------- | ----: | ------------------------------------------------------------------ | -------------------- |
-| item category              |  `u8` | 0 item, 1 weapon, 2 armor, 3 accessory, 4 vital item, `0xFF` empty | dispatcher           |
-| item index                 |  `u8` | `0x00`-`0x5B`                                                      | item table           |
-| fish item index            |  `u8` | `0x38`-`0x4C`                                                      | item table           |
-| ability index              |  `u8` | `0x00`-`0xE3` (228)                                                | ability table        |
-| level-growth index         | array | 0-692                                                              | level growth         |
-| character slot             | array | 0-7; Whelp stores id `0x0A`                                        | base stats           |
-| master id                  | array | 0-16                                                               | master tables        |
-| enemy id                   | `u16` | `0x0001`-`0x04A8`                                                  | enemy `+0x08`        |
-| gene or chrysm byte        |  `u8` | 0-17; `0x21` patch-gated                                           | gene and chrysm rows |
-| shop index                 | array | 0-39                                                               | shop stock           |
-| fairy gift, explore, prize | array | 0-19, 0-47, 0-47                                                   | reward tables        |
+|Namespace|Width|Values|Where|
+|-|-:|-|-|
+|item category|`u8`|0 item, 1 weapon, 2 armor, 3 accessory, 4 vital item, `0xFF` empty|dispatcher|
+|item index|`u8`|`0x00`-`0x5B`|item table|
+|fish item index|`u8`|`0x38`-`0x4C`|item table|
+|ability index|`u8`|`0x00`-`0xE3` (228)|ability table|
+|level-growth index|array|0-692|level growth|
+|character slot|array|0-7; Whelp stores id `0x0A`|base stats|
+|master id|array|0-16|master tables|
+|enemy id|`u16`|`0x0001`-`0x04A8`|enemy `+0x08`|
+|gene or chrysm byte|`u8`|0-17; `0x21` patch-gated|gene and chrysm rows|
+|shop index|array|0-39|shop stock|
+|fairy gift, explore, prize|array|0-19, 0-47, 0-47|reward tables|
 
-| Mask          | Bits                                                                                                                                           |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| equipability  | 0 Ryu, 1 Nina, 2 Garr, 3 Teepo, 4 Rei, 5 Momo, 6 Peco, 7 Whelp                                                                                 |
-| element       | 0 Fire, 1 Ice, 2 Lightning, 3 Earth, 4 Wind, 5 Holy, 6 Psionic, 7 Status                                                                       |
-| item flags    | 0 usable in the field, 1 usable in battle, 2 no hit reaction, 3 cannot be sold, 4 a whole side, 5 the other side, 6 player picks, 7 both sides |
-| ability flags | 4 affects stats, 2 default target ally, 1 examinable; bits 0 and 3 are `[unknown]`                                                             |
-| status word   | `0x04` paralyzed, `0x08` blind, `0x10` silenced, `0x20` confused, `0x40` sleeping, `0x80` poisoned, `0x4000` knocked out                       |
+|Mask|Bits|
+|-|-|
+|equipability|0 Ryu, 1 Nina, 2 Garr, 3 Teepo, 4 Rei, 5 Momo, 6 Peco, 7 Whelp|
+|element|0 Fire, 1 Ice, 2 Lightning, 3 Earth, 4 Wind, 5 Holy, 6 Psionic, 7 Status|
+|item flags|0 usable in the field, 1 usable in battle, 2 no hit reaction, 3 cannot be sold, 4 a whole side, 5 the other side, 6 player picks, 7 both sides|
+|ability flags|4 affects stats, 2 default target ally, 1 examinable; bits 0 and 3 are `[unknown]`|
+|status word|`0x04` paralyzed, `0x08` blind, `0x10` silenced, `0x20` confused, `0x40` sleeping, `0x80` poisoned, `0x4000` knocked out|
 
 The status word tests or clears bits `0x01`, `0x02`, `0x04`, `0x08`, `0x10`, `0x40`, `0x80`, `0x800`, `0x2000` and `0x4000`. The code uses the rejection mask `0x4944` and the heal mask `0xEF`. The map loader clears bit `0x20` for the party, and the code restores it later. That behavior is why the bit is named confused `[inferred]`.
 
@@ -415,21 +415,21 @@ The item flags byte (item `+0x0C`, read through `Item_GetFlags`, `exe/slus_004_2
 
 The targeting byte of an ability row selects who it can hit. Bit `0x01` is the usable-in-field switch and bit `0x10` gates the all-targets sets. The side names are `[inferred]` from the abilities that use them.
 
-| Value                  | Targets                         |
-| ---------------------- | ------------------------------- |
-| `0x02`, `0x0E`         | self                            |
-| `0x1E`, `0x1F`         | all party members               |
-| `0x32`, `0x3A`, `0x3E` | all enemies                     |
-| `0x4E`                 | one party member                |
-| `0x62`, `0x6A`, `0x6E` | one enemy                       |
-| `0x7A`, `0x7E`         | all enemies (`0x7A` is a guess) |
-| `0x96`                 | all on both sides               |
-| `0x9E`                 | all on both sides, random       |
-| `0xBA`                 | one on either side, random      |
-| `0xCE`, `0xCF`         | one on either side              |
-| `0xDE`, `0xDF`         | all on either side              |
-| `0xE2`, `0xEA`, `0xEE` | one on either side, enemy first |
-| `0xF2`                 | all on either side, enemy first |
+|Value|Targets|
+|-|-|
+|`0x02`, `0x0E`|self|
+|`0x1E`, `0x1F`|all party members|
+|`0x32`, `0x3A`, `0x3E`|all enemies|
+|`0x4E`|one party member|
+|`0x62`, `0x6A`, `0x6E`|one enemy|
+|`0x7A`, `0x7E`|all enemies (`0x7A` is a guess)|
+|`0x96`|all on both sides|
+|`0x9E`|all on both sides, random|
+|`0xBA`|one on either side, random|
+|`0xCE`, `0xCF`|one on either side|
+|`0xDE`, `0xDF`|all on either side|
+|`0xE2`, `0xEA`, `0xEE`|one on either side, enemy first|
+|`0xF2`|all on either side, enemy first|
 
 Four values occur with no established meaning: `0x00` (the empty row), `0x06`, `0x09` and `0x0A`. The values `0x4E`, `0x62` and `0x6A` are also battle command ids. The two namespaces are separate.
 
@@ -437,10 +437,10 @@ Four values occur with no established meaning: `0x00` (the empty row), `0x06`, `
 
 A drop row's rate is an index into the eight-byte chance table `g_BattleDropChances (emi/battle/battle/03@0x801D0CB8)`. The roll passes when `chance[rate] >= rand() & 0xFF`, so the probability is `(chance + 1) / 256`. Rate 0 and item 0 never drop. The roll is in `Battle_RollEnemyDrops (emi/battle/battle/03@0x801E531C)`. The drop row's layout is in [battle records](../battle/#drops).
 
-| Rate        |     0 |     1 |     2 |     3 |     4 |      5 |       6 |      7 |
-| ----------- | ----: | ----: | ----: | ----: | ----: | -----: | ------: | -----: |
-| Chance byte |     0 |     0 |     1 |     3 |     7 | `0x1F` |  `0x7F` | `0xFF` |
-| Probability | never | 1/256 | 2/256 | 4/256 | 8/256 | 32/256 | 128/256 | always |
+|Rate|0|1|2|3|4|5|6|7|
+|-|-:|-:|-:|-:|-:|-:|-:|-:|
+|Chance byte|0|0|1|3|7|`0x1F`|`0x7F`|`0xFF`|
+|Probability|never|1/256|2/256|4/256|8/256|32/256|128/256|always|
 
 Rate 0 never drops because the code skips the row. Rate 1 and rate 0 hold the same chance byte, but only rate 1 rolls.
 
@@ -448,29 +448,29 @@ Rate 0 never drops because the code skips the row. Rate 1 and rate 0 hold the sa
 
 Pilfer (ability 65) and Steal (ability 216) take the target's first drop row. The roll is in each ability's effect overlay, not in the battle overlays: `func_801EEC90 (emi/bmagic/magic065/00@0x801EEC90)` for Pilfer and `func_801EECDC (emi/bmagic/magic216/00@0x801EECDC)` for Steal run the same code. The roll passes when `rand() & 0xFF` is less than `steal rate × factor`, so the probability is `steal rate × factor / 256`. The row's rate byte (battler `+0x9A`) indexes an eight-byte steal-rate table in the overlay.
 
-| Rate       |  0 |  1 |  2 |  3 |  4 |  5 |  6 |  7 |
-| ---------- | -: | -: | -: | -: | -: | -: | -: | -: |
-| Steal rate |  0 |  1 |  3 |  6 | 12 | 16 | 32 | 32 |
+|Rate|0|1|2|3|4|5|6|7|
+|-|-:|-:|-:|-:|-:|-:|-:|-:|
+|Steal rate|0|1|3|6|12|16|32|32|
 
 The factor comes from the user's agility (party battler `+0x98`) minus the target's (enemy battler `+0xA8`).
 
-| Difference | 49 and up | 29 to 48 | 19 to 28 | 9 to 18 | -10 to 8 | -20 to -11 | -30 to -21 | -50 to -31 | under -50 |
-| ---------- | --------: | -------: | -------: | ------: | -------: | ---------: | ---------: | ---------: | --------: |
-| Factor     |        12 |       11 |       10 |       9 |        8 |          7 |          6 |          5 |         4 |
+|Difference|49 and up|29 to 48|19 to 28|9 to 18|-10 to 8|-20 to -11|-30 to -21|-50 to -31|under -50|
+|-|-:|-:|-:|-:|-:|-:|-:|-:|-:|
+|Factor|12|11|10|9|8|7|6|5|4|
 
 A passed roll on a non-zero item adds one of it to the inventory (`Item_Add`, `exe/slus_004_22@0x801650B4`). When that succeeds, the code clears the row's item (`+0x98`) and rate (`+0x9A`), so the item cannot be stolen again and does not drop at the end of the battle. A failed roll, an empty row or a failed `Item_Add` leaves the row as it is.
 
 ## Archive index
 
-| Data                                             | Archive                                             |
-| ------------------------------------------------ | --------------------------------------------------- |
-| items, equipment, abilities, shops, level growth | `ETC/GAME.EMI` entry 0                              |
-| base stats                                       | `ETC/START.EMI` entry 8 (copy in `ETC/STATUS.EMI`)  |
-| master skills and stats                          | `ETC/SISYOU.EMI` entry 0                            |
-| master names                                     | `ETC/AFLDKWA.EMI` entry 0 (copy in `ETC/FIRST.EMI`) |
-| fairy gifts and exploration                      | `ETC/COMMU00.EMI` (prizes in `COMMU02.EMI`)         |
-| enemies and encounters                           | each `WORLDn/AREAnnn.EMI`                           |
-| chests, genes, chrysms, Manillo trades           | selected area archives                              |
+|Data|Archive|
+|-|-|
+|items, equipment, abilities, shops, level growth|`ETC/GAME.EMI` entry 0|
+|base stats|`ETC/START.EMI` entry 8 (copy in `ETC/STATUS.EMI`)|
+|master skills and stats|`ETC/SISYOU.EMI` entry 0|
+|master names|`ETC/AFLDKWA.EMI` entry 0 (copy in `ETC/FIRST.EMI`)|
+|fairy gifts and exploration|`ETC/COMMU00.EMI` (prizes in `COMMU02.EMI`)|
+|enemies and encounters|each `WORLDn/AREAnnn.EMI`|
+|chests, genes, chrysms, Manillo trades|selected area archives|
 
 `BENEMY` archives hold enemy audio, not enemy code. `ENEMYnnn.EMI` is the enemy sound bank of `AREAnnn`, not of an enemy id: a random battle streams slot `0x9 + g_GameAreaId` ([battle engine](../../systems/battle/#mode-0-reset-and-entrance)). An enemy's cues in that bank are `0x600 | 2n` and `0x601 | 2n`, where `n` is the index of its record in the area's enemy block. `Battle_LoadEnemyBattler (emi/battle/battle/15@0x800AC218)` stores `n` at enemy battler `+0xE0`, and `func_801E3A44`, `func_801E4C7C` (`emi/battle/battle/03`) and `func_800AFC98` (`emi/battle/battle/15`) play the cues only in a random battle.
 
@@ -478,14 +478,14 @@ A passed roll on a non-zero item adds one of it to the inventory (`Item_Add`, `e
 
 Community notes agree with the retail code on some live-RAM records. They confirm an address or stride, never a field's role. Sources: the `bof3-notes` repository, a memory-card save editor, and the DuckStation, Almar's Guides, Game Buster and GameShark cheat lists ([sources](../../appendix/sources/)).
 
-| Record            | Address and stride                                                                           | What the cheats confirm                                                                      |
-| ----------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Party             | `0x80144968`, 8 × 164                                                                        | level `+6`, experience `+8`, equipment `+0xE`, HP and AP, max HP and AP, the four main stats |
-| Player combatants | `0x80145E90`, 3 × 320                                                                        | status `+0x80`, HP `+0x88`, AP `+0x8A`                                                       |
-| Enemy combatants  | `0x801EB630`, 8 × 280                                                                        | HP `+0x94`, first drop rate `+0x9A`, second drop rate `+0x9E`                                |
-| Inventory         | ids `0x8014504C`, `0x801450CC`, `0x8014514C`, `0x801451CC` (128 bytes each), counts `+0x200` | vital items 32 bytes at `0x8014544C`                                                         |
-| Money and clock   | zenny `u32` at `0x80144F50`; play time at `0x80144FC0`                                       |                                                                                              |
-| Fairy village     | stats `0x801F2700` (60 × 9), jobs `0x801455C8` (60 × 8), rooms `0x801457A8` (9 × 8)          |                                                                                              |
+|Record|Address and stride|What the cheats confirm|
+|-|-|-|
+|Party|`0x80144968`, 8 × 164|level `+6`, experience `+8`, equipment `+0xE`, HP and AP, max HP and AP, the four main stats|
+|Player combatants|`0x80145E90`, 3 × 320|status `+0x80`, HP `+0x88`, AP `+0x8A`|
+|Enemy combatants|`0x801EB630`, 8 × 280|HP `+0x94`, first drop rate `+0x9A`, second drop rate `+0x9E`|
+|Inventory|ids `0x8014504C`, `0x801450CC`, `0x8014514C`, `0x801451CC` (128 bytes each), counts `+0x200`|vital items 32 bytes at `0x8014544C`|
+|Money and clock|zenny `u32` at `0x80144F50`; play time at `0x80144FC0`||
+|Fairy village|stats `0x801F2700` (60 × 9), jobs `0x801455C8` (60 × 8), rooms `0x801457A8` (9 × 8)||
 
 The community notes give 320 bytes as the enemy row stride. That is the player row's stride. Both battle overlays read enemy rows at 280 bytes. Party fields beyond those in the table rest on the community notes alone. The flag block at `0x80144F2x`-`0x80144F5x` and the counters near `0x80145000` come from single cheats. The roles of these rows are in [field and party records](../field/) and [battle records](../battle/).
 

@@ -7,26 +7,26 @@ Every page describes one release: *Breath of Fire III* (USA) for the PlayStation
 
 ## Release
 
-| Item         | Value                                                          |
-| ------------ | -------------------------------------------------------------- |
-| Title        | Breath of Fire III                                             |
-| Platform     | Sony PlayStation                                               |
-| Region       | USA (NTSC-U)                                                   |
-| Serial       | `SLUS-00422`                                                   |
-| Main program | `SLUS_004.22` ([executables](../../formats/exe/))              |
-| Redump name  | Breath of Fire III (USA)                                       |
-| Image files  | one CUE sheet and two track files                              |
-| Data track   | track 1: the ISO9660 volume with 887 files and 188,324 sectors |
+|Item|Value|
+|-|-|
+|Title|Breath of Fire III|
+|Platform|Sony PlayStation|
+|Region|USA (NTSC-U)|
+|Serial|`SLUS-00422`|
+|Main program|`SLUS_004.22` ([executables](../../formats/exe/))|
+|Redump name|Breath of Fire III (USA)|
+|Image files|one CUE sheet and two track files|
+|Data track|track 1: the ISO9660 volume with 887 files and 188,324 sectors|
 
 ## Redump image files
 
 Sizes are in bytes and digests are lower-case hexadecimal, as Redump publishes them. A dump matches this wiki when all three digests match.
 
-| File                                   |        Size | CRC32      | MD5                                | SHA-1                                      |
-| -------------------------------------- | ----------: | ---------- | ---------------------------------- | ------------------------------------------ |
-| Breath of Fire III (USA).cue           |         218 | `ad7dc790` | `7d9dfbb032076bc86fc82af05dd4bb9f` | `046ea122a7720d758492ddc2545eb9e78d788461` |
-| Breath of Fire III (USA) (Track 1).bin | 442,938,048 | `4d5b0d4b` | `9dd9a7c934b8b59d0ce76b0f25d18176` | `5745d9dde965ed0ec673ba071deb762355fa3e1a` |
-| Breath of Fire III (USA) (Track 2).bin |  37,396,800 | `7976083e` | `2d7b5e8e94a91bf5423b2356f6a34863` | `d9f92af296360772e62caa4cb276de3fa74f5538` |
+|File|Size|CRC32|MD5|SHA-1|
+|-|-:|-|-|-|
+|Breath of Fire III (USA).cue|218|`ad7dc790`|`7d9dfbb032076bc86fc82af05dd4bb9f`|`046ea122a7720d758492ddc2545eb9e78d788461`|
+|Breath of Fire III (USA) (Track 1).bin|442,938,048|`4d5b0d4b`|`9dd9a7c934b8b59d0ce76b0f25d18176`|`5745d9dde965ed0ec673ba071deb762355fa3e1a`|
+|Breath of Fire III (USA) (Track 2).bin|37,396,800|`7976083e`|`2d7b5e8e94a91bf5423b2356f6a34863`|`d9f92af296360772e62caa4cb276de3fa74f5538`|
 
 A raw sector is 2,352 bytes. Track 1 holds 188,324 sectors and track 2 holds 15,900. The files inside track 1 are listed on [disc and files](../../formats/disc/#directories).
 

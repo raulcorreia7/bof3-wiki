@@ -64,20 +64,20 @@ States 5 and 6 draw the choice prompt. The scenario 16 code raises the popup req
 
 `Game_RunMain (emi/etc/game/00@0x80197068)` runs in slot 0. It zeroes `g_GameEntryState (exe/slus_004_22@0x80143B90)` and the substate, resets the panel tasks, and then repeats forever: call `g_GameModes[g_GameEntryState]()`, call `Game_UpdateClock` (the play clock and timers), and `CallbackWait(1)`. The play clock does not advance while `g_GameStateIndex` is 9. The substate `g_GameEntrySubstate (exe/slus_004_22@0x80143B92)` selects a handler inside the states that own a sub-table. `g_GameModes` holds 12 entries at `0x801C7B14`.
 
-| Entry state | Function                                              | What it does                                                                                                                  |
-| ----------: | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-|           0 | `Game_NewGame (emi/etc/game/00@0x801970EC)`           | clears the draw flags, sets `g_GameAreaId` to `0xFFFF`, requests the saved area with `Game_RequestAreaChange`, goes to 1      |
-|           1 | `Game_UpdateAreaLoad (emi/etc/game/00@0x801971E8)`    | loads the area through `Game_EnterArea`, applies the load flags, starts a screen effect, clears `g_GameStateIndex`, goes to 2 |
-|           2 | `Game_UpdateField (emi/etc/game/00@0x80197378)`       | the field: `Game_ScenarioUpdate`, then the per-frame update `Area_RunFrame`, then dispatch on `g_GameStateIndex`              |
-|           3 | `Game_MenuUpdate (emi/etc/game/00@0x801975E4)`        | menu: streams `STATUS`, runs the menu panels, returns to the field                                                            |
-|           4 | `func_801979D4`                                       | waits for the message window to close, then returns to 2                                                                      |
-|           5 | `Game_UpdateBattle (emi/etc/game/00@0x80197A24)`      | battle: runs the eight functions of `g_GameBattleSteps`                                                                       |
-|           6 | `Game_UpdateCameraLook`                               | camera look mode (D-pad orbit); back to 2 when the camera is restored                                                         |
-|           7 | `Game_ShopUpdate (emi/etc/game/00@0x80198234)`        | runs `g_GameStateHandlers[substate]`; substate 0 streams `SHOP`, or returns to 2 at once for a shop actor of type 9           |
-|           8 | `Game_FishingUpdate (emi/etc/game/00@0x801984AC)`     | runs `g_GameSubstateHandlers[substate]`; entered from state 1 when `g_GameRequestFlags` bit 3 is set                          |
-|           9 | `Game_AbilityMenuUpdate (emi/etc/game/00@0x80198744)` | 3-handler table `g_MenuAbilityOpen`: streams `BATE`, an equipment screen and a stat tally for character record 7              |
-|          10 | `Game_ShisuUpdate (emi/etc/game/00@0x80198904)`       | 3-handler table `g_MenuStatusOpen`: streams `SHISU`, an item minigame that scores the items used and ranks the score 0 to 5   |
-|          11 | `Game_SceneCameraUpdate (emi/etc/game/00@0x80198AC4)` | 3-handler table `g_GameFlowHandlers`: scene dispatch with camera control, camera reset, back to 2                             |
+|Entry state|Function|What it does|
+|-:|-|-|
+|0|`Game_NewGame (emi/etc/game/00@0x801970EC)`|clears the draw flags, sets `g_GameAreaId` to `0xFFFF`, requests the saved area with `Game_RequestAreaChange`, goes to 1|
+|1|`Game_UpdateAreaLoad (emi/etc/game/00@0x801971E8)`|loads the area through `Game_EnterArea`, applies the load flags, starts a screen effect, clears `g_GameStateIndex`, goes to 2|
+|2|`Game_UpdateField (emi/etc/game/00@0x80197378)`|the field: `Game_ScenarioUpdate`, then the per-frame update `Area_RunFrame`, then dispatch on `g_GameStateIndex`|
+|3|`Game_MenuUpdate (emi/etc/game/00@0x801975E4)`|menu: streams `STATUS`, runs the menu panels, returns to the field|
+|4|`func_801979D4`|waits for the message window to close, then returns to 2|
+|5|`Game_UpdateBattle (emi/etc/game/00@0x80197A24)`|battle: runs the eight functions of `g_GameBattleSteps`|
+|6|`Game_UpdateCameraLook`|camera look mode (D-pad orbit); back to 2 when the camera is restored|
+|7|`Game_ShopUpdate (emi/etc/game/00@0x80198234)`|runs `g_GameStateHandlers[substate]`; substate 0 streams `SHOP`, or returns to 2 at once for a shop actor of type 9|
+|8|`Game_FishingUpdate (emi/etc/game/00@0x801984AC)`|runs `g_GameSubstateHandlers[substate]`; entered from state 1 when `g_GameRequestFlags` bit 3 is set|
+|9|`Game_AbilityMenuUpdate (emi/etc/game/00@0x80198744)`|3-handler table `g_MenuAbilityOpen`: streams `BATE`, an equipment screen and a stat tally for character record 7|
+|10|`Game_ShisuUpdate (emi/etc/game/00@0x80198904)`|3-handler table `g_MenuStatusOpen`: streams `SHISU`, an item minigame that scores the items used and ranks the score 0 to 5|
+|11|`Game_SceneCameraUpdate (emi/etc/game/00@0x80198AC4)`|3-handler table `g_GameFlowHandlers`: scene dispatch with camera control, camera reset, back to 2|
 
 The field is state 2. World map, cutscenes, bosses and the fairy village have no entry state of their own; they run as area and scenario code inside it. Fishing sets state 8.
 
@@ -85,18 +85,18 @@ The field is state 2. World map, cutscenes, bosses and the fairy village have no
 
 Field code writes a request code to `g_GameStateIndex (exe/slus_004_22@0x80143BB0)`, a byte, and never sets `g_GameEntryState` directly. State 2 reads the code after the per-frame update and makes the transition.
 
-| Code | Set by                                                                                                             | State 2 then                                                                                                          |
-| ---: | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-|    0 | idle; many handlers reset it                                                                                       | does nothing                                                                                                          |
-|    1 | `func_801B2A00` and one area handler; the menu-open request `[inferred]`                                           | starts effect 2, goes to state 3 (menu)                                                                               |
-|    2 | `Message_*` and the scenario, area, `commu`, `sisyou` and fairy handlers, about a dozen                            | goes to state 4 (message window wait)                                                                                 |
-|    3 | `func_801B2B6C`                                                                                                    | zeroes the battle mode, step and sub-step, adds 1 to `g_BattleCount`, goes to state 5                                 |
-|    4 | `func_801B5884`, when a button is held and `g_GameFlags & 0x2000` is clear                                         | goes to state 6 (camera look)                                                                                         |
-|    5 | `Game_RequestAreaChange (emi/etc/game/00@0x8019FA28)` and five other field handlers                                | area change: sets the entry flag, fades the music if the selection changes, starts `g_GameEntryMode`, goes to state 1 |
-|    6 | `Party_JoinMember`, on party overflow                                                                              | goes to state 7, the shop state by its name `[inferred]`                                                              |
-|    7 | `scena06`: `func_801F97C0` (three stores) and `func_801F9DF4` (two stores)                                         | goes to state 9, the `BATE` screen ([screens](../screens/#bate-and-shisu-entry-states-9-and-10))                      |
-|    8 | `scena11`: `func_801F8B84`, two stores                                                                             | goes to state 10, the `SHISU` screen ([screens](../screens/#bate-and-shisu-entry-states-9-and-10))                    |
-|    9 | `func_801B5910`, when Start is pressed and `g_GameRequestFlags & 0x69` is clear; `func_80167428` in the executable | goes to state 11; Start-in-field is `[inferred]`                                                                      |
+|Code|Set by|State 2 then|
+|-:|-|-|
+|0|idle; many handlers reset it|does nothing|
+|1|`func_801B2A00` and one area handler; the menu-open request `[inferred]`|starts effect 2, goes to state 3 (menu)|
+|2|`Message_*` and the scenario, area, `commu`, `sisyou` and fairy handlers, about a dozen|goes to state 4 (message window wait)|
+|3|`func_801B2B6C`|zeroes the battle mode, step and sub-step, adds 1 to `g_BattleCount`, goes to state 5|
+|4|`func_801B5884`, when a button is held and `g_GameFlags & 0x2000` is clear|goes to state 6 (camera look)|
+|5|`Game_RequestAreaChange (emi/etc/game/00@0x8019FA28)` and five other field handlers|area change: sets the entry flag, fades the music if the selection changes, starts `g_GameEntryMode`, goes to state 1|
+|6|`Party_JoinMember`, on party overflow|goes to state 7, the shop state by its name `[inferred]`|
+|7|`scena06`: `func_801F97C0` (three stores) and `func_801F9DF4` (two stores)|goes to state 9, the `BATE` screen ([screens](../screens/#bate-and-shisu-entry-states-9-and-10))|
+|8|`scena11`: `func_801F8B84`, two stores|goes to state 10, the `SHISU` screen ([screens](../screens/#bate-and-shisu-entry-states-9-and-10))|
+|9|`func_801B5910`, when Start is pressed and `g_GameRequestFlags & 0x69` is clear; `func_80167428` in the executable|goes to state 11; Start-in-field is `[inferred]`|
 
 `Game_RequestAreaChange` stores the seed, position and type in `0x80143F10..0x80143F1C`, calls `func_801A02E8` and `func_801A0380`, and sets code 5. `g_GameEntryMode (exe/slus_004_22@0x80143F1E)` is the effect index that state 1 starts: 10 when the load flags have bit 0 set (the world map), 20 for area `0xBD`, otherwise 0.
 
@@ -104,38 +104,38 @@ Field code writes a request code to `g_GameStateIndex (exe/slus_004_22@0x80143BB
 
 `UI_ModeSet(m)` starts a transition effect in slot 2 and does nothing while one is running ([scheduler](../../concepts/scheduler/#local-ui-modes)). Phase code calls it at a boundary and waits for `g_UIWindowEffectBusy` to clear. The effect table has 21 entries: full-screen tints, fades, zooms and camera-angle wipes. The look of each number is `[inferred]` from the call sites:
 
-| Call                          | Where                                                      | Meaning               |
-| ----------------------------- | ---------------------------------------------------------- | --------------------- |
-| `UI_ModeSet(0)`               | title, start menu, end of New Game                         | leave-screen effect   |
-| `UI_ModeSet(2)`               | entry state 2, code 1                                      | menu-open effect      |
-| `UI_ModeSet(3)`               | `Game_LoadMenuOverlay`, after `STATUS` streams             | menu entry            |
-| `UI_ModeSet(4)`               | `Title_WaitInput (emi/etc/game/01@0x801D0F00)`             | choice-confirm effect |
-| `UI_ModeSet(g_GameEntryMode)` | area reload                                                | field entry (read)    |
-| `UI_ModeSet(0x13)`            | `Battle_StartGameOver (emi/battle/batl_ovr/00@0x801EEC40)` | game over             |
+|Call|Where|Meaning|
+|-|-|-|
+|`UI_ModeSet(0)`|title, start menu, end of New Game|leave-screen effect|
+|`UI_ModeSet(2)`|entry state 2, code 1|menu-open effect|
+|`UI_ModeSet(3)`|`Game_LoadMenuOverlay`, after `STATUS` streams|menu entry|
+|`UI_ModeSet(4)`|`Title_WaitInput (emi/etc/game/01@0x801D0F00)`|choice-confirm effect|
+|`UI_ModeSet(g_GameEntryMode)`|area reload|field entry (read)|
+|`UI_ModeSet(0x13)`|`Battle_StartGameOver (emi/battle/batl_ovr/00@0x801EEC40)`|game over|
 
 ## Phase reference
 
 The executable and the resident program `emi/etc/game/00` are in RAM in every phase. The table lists what each phase adds. Scene window `0x801D0C00` holds one overlay at a time; area program `0x801F2C00`; scenario controller `0x801F6C00`; `BMAGIC`, `BATL_END` and `BATL_OVR` code `0x801EEC00`.
 
-| Phase                                | Entered when                                                            | Code and overlay                                                                                                                                                    | Leaves by                                                                             |
-| ------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Boot                                 | console reset                                                           | `SYS_Main`, `SYS_InitRuntime`; no overlay                                                                                                                           | `SYS_StartLogo`                                                                       |
-| Logo                                 | end of init                                                             | `SYS_StartLogo`, `SYS_LoadExe`; `exe/logo` at `0x801CE000`                                                                                                          | `Exec` returns; `SYS_Main` registers `SYS_StartFrontend`                              |
-| First load                           | after the logo; soft reset; game over; some endings                     | `SYS_StartFrontend`; `FIRST`                                                                                                                                        | `CallbackRegister(1, SYS_EnterFrontend)`, `CallbackExit`                              |
-| Title                                | `SYS_EnterFrontend` streams `GAME` and calls `Title_Run`                | `Title_Run`, `Title_UpdateStartButton (emi/etc/game/01@0x801D104C)`; `game/01` at `0x801D0C00`, `DEMO`                                                              | state 4 starts the title scene; Start with the popup open leaves to the start menu    |
-| Title scene                          | title state 4, `Title_StartSelectedGame`                                | `Scene_Start(16)`, `scena16` at `0x801F6C00`, `Game_RunMain` in slot 0                                                                                              | runs until `Title_Leave` replaces slot 0                                              |
-| Start menu                           | `Title_Leave (emi/etc/game/01@0x801D1000)`                              | `Game_RunCampMenu`, `Game_LoadCampMenu`; `START` entry 8 (`emi/etc/start/08`) at `0x801D0C00`                                                                       | New Game or Load Game, by `g_GameEntrySubstate` 2 or 3                                |
-| New game                             | menu choice `D_801ED7EC != 0`                                           | `Menu_UpdateCamp`, `g_MenuCampSubFuncs`, `Menu_StartNewGame`; `start/08`, then `scena00`                                                                            | the field, first scenario                                                             |
-| Load game                            | menu choice `D_801ED7EC == 0` and a save found on either port           | `func_801E4ED4` (card probe and read), `Menu_ExitCamp (emi/etc/start/08@0x801E62A8)`                                                                                | `Game_NewGame` re-enters the saved area                                               |
-| Field                                | entry state 1 finished                                                  | state 2, `Area_RunFrame`, `Game_ScenarioUpdate`; the area program, a character-sprites container and the scenario controller                                        | `g_GameStateIndex` codes 1 to 9                                                       |
-| World map                            | load flag bit 0 (`g_GameRequestFlags & 1`)                              | state 1 sets `g_GameEntryMode` to 10; world map logic runs as area code (`emi/world*`) `[inferred]`                                                                 | area change (code 5)                                                                  |
-| Cutscene                             | a scenario entry or area script sets a request, or scenario updates run | `Game_ScenarioUpdate`, `Game_UpdateScene`; `scenaNN` at `0x801F6C00`, effect overlays `SCE10EFF`, `SCE15EF0` to `SCE15EF3` at `0x801D0C00`                          | message wait (code 2); area change                                                    |
-| Battle                               | code 3 from `func_801B2B6C`                                             | state 5, `g_GameBattleSteps`; step 5 is `Battle_Update`; `BATTLE` or `BATTLE2` or an encounter slot, `BPLU` and `BPLD`                                              | victory: steps 6 and 7 restore the field; defeat: game over                           |
-| Boss                                 | an encounter with a boss entry in `D_801EB298` of `battle/03`           | the battle chain, with a boss module at `0x800C1800`                                                                                                                | as Battle `[inferred]`                                                                |
-| Menu                                 | code 1                                                                  | state 3: `Game_LoadMenuOverlay` streams `STATUS`; `Game_UpdateMenuFrame`, `UI_PanelUpdateTasks`                                                                     | `Game_ReturnFromMenu` re-streams the character sprites, re-enters the area, goes to 2 |
-| Game over                            | defeat: `g_BattleResult & 1` and `g_BattleEncounter == 0`               | `Battle_LoadEndOverlay (emi/battle/battle/03@0x801D6A14)` picks `BATL_OVR`; `Battle_UpdateGameOver (emi/battle/batl_ovr/00@0x801EF0A8)`                             | `SND_Exit`, `CallbackReplace(SYS_StartFrontend)`: first load, then title              |
-| Ending                               | scenarios 15 to 19                                                      | `scena17` loads `ENDKANJI` (`0x260`) and `SHOP` (`0x266`); `scena15` and `scena17` call `CallbackReplace(SYS_StartFrontend)`                                        | the first load and the title; the sequence that reaches them is `[unknown]`           |
-| Shop, master, fishing, fairy village | not traced as phases                                                    | `SHOP` (`0x266`) and `SISYOU` (`0x267`) exist as overlays; fishing is entry state 8 with code in `emi/world00/area030`; the fairy village loads `COMMU00` (`0x258`) | not traced `[unknown]` for entry; flags are read                                      |
+|Phase|Entered when|Code and overlay|Leaves by|
+|-|-|-|-|
+|Boot|console reset|`SYS_Main`, `SYS_InitRuntime`; no overlay|`SYS_StartLogo`|
+|Logo|end of init|`SYS_StartLogo`, `SYS_LoadExe`; `exe/logo` at `0x801CE000`|`Exec` returns; `SYS_Main` registers `SYS_StartFrontend`|
+|First load|after the logo; soft reset; game over; some endings|`SYS_StartFrontend`; `FIRST`|`CallbackRegister(1, SYS_EnterFrontend)`, `CallbackExit`|
+|Title|`SYS_EnterFrontend` streams `GAME` and calls `Title_Run`|`Title_Run`, `Title_UpdateStartButton (emi/etc/game/01@0x801D104C)`; `game/01` at `0x801D0C00`, `DEMO`|state 4 starts the title scene; Start with the popup open leaves to the start menu|
+|Title scene|title state 4, `Title_StartSelectedGame`|`Scene_Start(16)`, `scena16` at `0x801F6C00`, `Game_RunMain` in slot 0|runs until `Title_Leave` replaces slot 0|
+|Start menu|`Title_Leave (emi/etc/game/01@0x801D1000)`|`Game_RunCampMenu`, `Game_LoadCampMenu`; `START` entry 8 (`emi/etc/start/08`) at `0x801D0C00`|New Game or Load Game, by `g_GameEntrySubstate` 2 or 3|
+|New game|menu choice `D_801ED7EC != 0`|`Menu_UpdateCamp`, `g_MenuCampSubFuncs`, `Menu_StartNewGame`; `start/08`, then `scena00`|the field, first scenario|
+|Load game|menu choice `D_801ED7EC == 0` and a save found on either port|`func_801E4ED4` (card probe and read), `Menu_ExitCamp (emi/etc/start/08@0x801E62A8)`|`Game_NewGame` re-enters the saved area|
+|Field|entry state 1 finished|state 2, `Area_RunFrame`, `Game_ScenarioUpdate`; the area program, a character-sprites container and the scenario controller|`g_GameStateIndex` codes 1 to 9|
+|World map|load flag bit 0 (`g_GameRequestFlags & 1`)|state 1 sets `g_GameEntryMode` to 10; world map logic runs as area code (`emi/world*`) `[inferred]`|area change (code 5)|
+|Cutscene|a scenario entry or area script sets a request, or scenario updates run|`Game_ScenarioUpdate`, `Game_UpdateScene`; `scenaNN` at `0x801F6C00`, effect overlays `SCE10EFF`, `SCE15EF0` to `SCE15EF3` at `0x801D0C00`|message wait (code 2); area change|
+|Battle|code 3 from `func_801B2B6C`|state 5, `g_GameBattleSteps`; step 5 is `Battle_Update`; `BATTLE` or `BATTLE2` or an encounter slot, `BPLU` and `BPLD`|victory: steps 6 and 7 restore the field; defeat: game over|
+|Boss|an encounter with a boss entry in `D_801EB298` of `battle/03`|the battle chain, with a boss module at `0x800C1800`|as Battle `[inferred]`|
+|Menu|code 1|state 3: `Game_LoadMenuOverlay` streams `STATUS`; `Game_UpdateMenuFrame`, `UI_PanelUpdateTasks`|`Game_ReturnFromMenu` re-streams the character sprites, re-enters the area, goes to 2|
+|Game over|defeat: `g_BattleResult & 1` and `g_BattleEncounter == 0`|`Battle_LoadEndOverlay (emi/battle/battle/03@0x801D6A14)` picks `BATL_OVR`; `Battle_UpdateGameOver (emi/battle/batl_ovr/00@0x801EF0A8)`|`SND_Exit`, `CallbackReplace(SYS_StartFrontend)`: first load, then title|
+|Ending|scenarios 15 to 19|`scena17` loads `ENDKANJI` (`0x260`) and `SHOP` (`0x266`); `scena15` and `scena17` call `CallbackReplace(SYS_StartFrontend)`|the first load and the title; the sequence that reaches them is `[unknown]`|
+|Shop, master, fishing, fairy village|not traced as phases|`SHOP` (`0x266`) and `SISYOU` (`0x267`) exist as overlays; fishing is entry state 8 with code in `emi/world00/area030`; the fairy village loads `COMMU00` (`0x258`)|not traced `[unknown]` for entry; flags are read|
 
 ## Story progression
 
@@ -149,30 +149,30 @@ There are 20 scenario overlays, `SCENA00` to `SCENA19`. Scenario 16 is the title
 
 Executable work variables that carry the phase state ([memory](../../concepts/memory/#the-map)). The resident game program reads and writes them.
 
-| Symbol                 | Address                      | Type       | Meaning                                                                                                               |
-| ---------------------- | ---------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| `g_GameEntryState`     | `exe/slus_004_22@0x80143B90` | u16        | index into `g_GameModes` (12 entries)                                                                                 |
-| `g_GameEntrySubstate`  | `exe/slus_004_22@0x80143B92` | u16        | handler index inside states with sub-tables; also the New or Load choice (2 or 3)                                     |
-| `g_GameStateIndex`     | `exe/slus_004_22@0x80143BB0` | u8         | request code 0 to 9                                                                                                   |
-| `g_GameEntryMode`      | `exe/slus_004_22@0x80143F1E` | u8         | field-entry effect index passed to `UI_ModeSet`                                                                       |
-| `g_GameRequestFlags`   | `exe/slus_004_22@0x80143F02` | u8         | area load flags: bit 0 world map, `0x08` fishing, `0x10` fairy village; `0x20` and `0x40` are also tested `[unknown]` |
-| `g_UIModeLocal`        | `exe/slus_004_22@0x80143C90` | u8         | current transition effect index                                                                                       |
-| `g_UIWindowEffectBusy` | `exe/slus_004_22@0x80143C40` | u8         | nonzero while an effect runs; blocks `UI_ModeSet`                                                                     |
-| `g_SceneState`         | `exe/slus_004_22@0x80146870` | SceneState | `scenario_id`, `flags_01`, `mode_02`, `state_04`, `step_05`, `timer_06`                                               |
-| `g_GameAreaId`         | `exe/slus_004_22@0x80143F00` | u16        | current area; `0xFFFF` forces a reload                                                                                |
+|Symbol|Address|Type|Meaning|
+|-|-|-|-|
+|`g_GameEntryState`|`exe/slus_004_22@0x80143B90`|u16|index into `g_GameModes` (12 entries)|
+|`g_GameEntrySubstate`|`exe/slus_004_22@0x80143B92`|u16|handler index inside states with sub-tables; also the New or Load choice (2 or 3)|
+|`g_GameStateIndex`|`exe/slus_004_22@0x80143BB0`|u8|request code 0 to 9|
+|`g_GameEntryMode`|`exe/slus_004_22@0x80143F1E`|u8|field-entry effect index passed to `UI_ModeSet`|
+|`g_GameRequestFlags`|`exe/slus_004_22@0x80143F02`|u8|area load flags: bit 0 world map, `0x08` fishing, `0x10` fairy village; `0x20` and `0x40` are also tested `[unknown]`|
+|`g_UIModeLocal`|`exe/slus_004_22@0x80143C90`|u8|current transition effect index|
+|`g_UIWindowEffectBusy`|`exe/slus_004_22@0x80143C40`|u8|nonzero while an effect runs; blocks `UI_ModeSet`|
+|`g_SceneState`|`exe/slus_004_22@0x80146870`|SceneState|`scenario_id`, `flags_01`, `mode_02`, `state_04`, `step_05`, `timer_06`|
+|`g_GameAreaId`|`exe/slus_004_22@0x80143F00`|u16|current area; `0xFFFF` forces a reload|
 
 ## Open questions
 
-| Question                                                       | What would settle it                                                             |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| The menu trigger for code 1 and Start-in-field for code 9      | Read the callers of `func_801B2A00` and `func_801B5910`                          |
-| Where name entry runs                                          | Read the `g_MenuCampSubFuncs` tables `D_801ECCF8`, `D_801ECD1C` and `D_801ED138` |
-| Entry paths of the shop, master, fishing and the fairy village | Callers of `EMI_ArchiveLoad` with `0x266`, `0x267`, `0x258` and the area flags   |
-| World map code                                                 | Read the world area overlays that load flag bit 0 selects                        |
-| Boss entry                                                     | Read the callback table `D_801EB298` of `battle/03` and its callers              |
-| What reaches the credits and the end-of-game restart           | Trace the `scena15` to `scena19` assembly and the users of `ENDKANJI`            |
-| The exit from `BATL_END` to the field                          | Read the exit calls in `batl_end/00`                                             |
-| What scenario 16 draws, and when it raises the popup request   | Read the `scena16` overlay                                                       |
+|Question|What would settle it|
+|-|-|
+|The menu trigger for code 1 and Start-in-field for code 9|Read the callers of `func_801B2A00` and `func_801B5910`|
+|Where name entry runs|Read the `g_MenuCampSubFuncs` tables `D_801ECCF8`, `D_801ECD1C` and `D_801ED138`|
+|Entry paths of the shop, master, fishing and the fairy village|Callers of `EMI_ArchiveLoad` with `0x266`, `0x267`, `0x258` and the area flags|
+|World map code|Read the world area overlays that load flag bit 0 selects|
+|Boss entry|Read the callback table `D_801EB298` of `battle/03` and its callers|
+|What reaches the credits and the end-of-game restart|Trace the `scena15` to `scena19` assembly and the users of `ENDKANJI`|
+|The exit from `BATL_END` to the field|Read the exit calls in `batl_end/00`|
+|What scenario 16 draws, and when it raises the popup request|Read the `scena16` overlay|
 
 ## Sources and confidence
 

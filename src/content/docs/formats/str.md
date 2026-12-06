@@ -21,23 +21,23 @@ The XA subheader holds `[file, channel, submode, coding]` twice. The CD hardware
 
 `LOGO.EXE` plays the movie at boot ([executables](../exe/#boot-chain)); `SND_XAStartStream` plays the three audio banks ([Audio system](../../systems/audio/)).
 
-| Path                      | Content                   |
-| ------------------------- | ------------------------- |
-| `LOGO/CAPCOM30.STR`       | MDEC video plus stereo XA |
-| `BIN/BMAG_XA/MAGIC00.STR` | multiplexed mono XA       |
-| `BIN/SCE_XA/S_XA00.STR`   | multiplexed stereo XA     |
-| `BIN/SCE_XA/VOICE.STR`    | multiplexed mono XA       |
+|Path|Content|
+|-|-|
+|`LOGO/CAPCOM30.STR`|MDEC video plus stereo XA|
+|`BIN/BMAG_XA/MAGIC00.STR`|multiplexed mono XA|
+|`BIN/SCE_XA/S_XA00.STR`|multiplexed stereo XA|
+|`BIN/SCE_XA/VOICE.STR`|multiplexed mono XA|
 
 ### Sector classes
 
 Audio sectors have submode `0x64`, or `0xE4` for the last sector of a channel.
 
-| File           | Sectors |         Audio sectors | Coding | Channels | Other sectors                                                    |
-| -------------- | ------: | --------------------: | -----: | -------: | ---------------------------------------------------------------- |
-| `S_XA00.STR`   |  40,416 |                11,302 |      1 |        8 | 29,113 Form 1 (submode 0), 1 end-of-file sector (submode `0x80`) |
-| `MAGIC00.STR`  |  15,408 |                14,856 |      0 |       16 | 552 Form 1 (submode 0)                                           |
-| `VOICE.STR`    |   3,536 |                   297 |      0 |        5 | 3,238 Form 1 (user data all zero), 1 end-of-file sector          |
-| `CAPCOM30.STR` |   1,155 | 143 stereo and 1 mono |   1, 0 |        2 | 1,010 video (submode `0x42`) and 1 last video sector (`0xC2`)    |
+|File|Sectors|Audio sectors|Coding|Channels|Other sectors|
+|-|-:|-:|-:|-:|-|
+|`S_XA00.STR`|40,416|11,302|1|8|29,113 Form 1 (submode 0), 1 end-of-file sector (submode `0x80`)|
+|`MAGIC00.STR`|15,408|14,856|0|16|552 Form 1 (submode 0)|
+|`VOICE.STR`|3,536|297|0|5|3,238 Form 1 (user data all zero), 1 end-of-file sector|
+|`CAPCOM30.STR`|1,155|143 stereo and 1 mono|1, 0|2|1,010 video (submode `0x42`) and 1 last video sector (`0xC2`)|
 
 The Form 1 sectors of `S_XA00.STR` (72.0 percent of its sectors) and `MAGIC00.STR` hold non-zero user data: about 1,400 of 2,048 bytes, and 14,227 of the 29,113 blocks in `S_XA00.STR` are distinct. The hardware filter drops them, so the game never plays them; their content is `[unknown]`. In `VOICE.STR` they are zero.
 
@@ -59,11 +59,11 @@ The resolver reads the array like this:
 
 Walking every array (a pair of zero words ends the walk) shows in all three files that every cue has `end >= start`, its first sector is an audio sector of the right channel, and every period step inside it is an audio sector of that channel (0 bad).
 
-| Stream        | Cues | Channels |   Array words scanned | Note                                                                                                                                        |
-| ------------- | ---: | -------: | --------------------: | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MAGIC00.STR` |  880 |       16 |                   896 | clean terminator                                                                                                                            |
-| `VOICE.STR`   |    5 |        5 |                    22 | clean terminator                                                                                                                            |
-| `S_XA00.STR`  |   11 |        4 | 1,024 (to next array) | no symbol bounds the array end, so the cue count is `[inferred]`. Sector channels 4 to 7 hold 340 audio sectors that no scanned cue reaches |
+|Stream|Cues|Channels|Array words scanned|Note|
+|-|-:|-:|-:|-|
+|`MAGIC00.STR`|880|16|896|clean terminator|
+|`VOICE.STR`|5|5|22|clean terminator|
+|`S_XA00.STR`|11|4|1,024 (to next array)|no symbol bounds the array end, so the cue count is `[inferred]`. Sector channels 4 to 7 hold 340 audio sectors that no scanned cue reaches|
 
 The cue values exist only in `SLUS_004.22`, at file offset `address - 0x80096000`.
 
@@ -71,19 +71,19 @@ The cue values exist only in `SLUS_004.22`, at file offset `address - 0x80096000
 
 `CAPCOM30.STR` has 1,155 sectors: 1,011 video (1,010 with submode `0x42`, the last `0xC2`), 143 stereo audio and 1 mono audio. Each video sector starts with a 32-byte STR chunk header ([psx-spx](https://psx-spx.consoledev.net/cdromformat/)) with magic `0x80010160` in all 1,011. A frame spans several video sectors, one chunk each.
 
-| Offset | Size | Type  | Name              | Meaning                                              |
-| -----: | ---: | ----- | ----------------- | ---------------------------------------------------- |
-| `0x00` |    4 | `u32` | `magic`           | `0x80010160`                                         |
-| `0x04` |    2 | `u16` | `chunk_number`    | chunk number within the frame, 0 to 4                |
-| `0x06` |    2 | `u16` | `chunk_count`     | chunks in the frame: 4 (144 frames) or 5 (87 frames) |
-| `0x08` |    4 | `u32` | `frame_number`    | 1 to 231 (231 distinct)                              |
-| `0x0C` |    4 | `u32` | `demux_size`      | varies per frame                                     |
-| `0x10` |    2 | `u16` | `width`           | 320 in 1,011 of 1,011                                |
-| `0x12` |    2 | `u16` | `height`          | 240 in 1,011 of 1,011                                |
-| `0x14` |    2 | `u16` | `mdec_words`      | varies per frame                                     |
-| `0x16` |    2 | `u16` | `id`              | `0x3800`                                             |
-| `0x18` |    2 | `u16` | `quantiser_scale` | varies                                               |
-| `0x1A` |    2 | `u16` | `version`         | 2                                                    |
+|Offset|Size|Type|Name|Meaning|
+|-:|-:|-|-|-|
+|`0x00`|4|`u32`|`magic`|`0x80010160`|
+|`0x04`|2|`u16`|`chunk_number`|chunk number within the frame, 0 to 4|
+|`0x06`|2|`u16`|`chunk_count`|chunks in the frame: 4 (144 frames) or 5 (87 frames)|
+|`0x08`|4|`u32`|`frame_number`|1 to 231 (231 distinct)|
+|`0x0C`|4|`u32`|`demux_size`|varies per frame|
+|`0x10`|2|`u16`|`width`|320 in 1,011 of 1,011|
+|`0x12`|2|`u16`|`height`|240 in 1,011 of 1,011|
+|`0x14`|2|`u16`|`mdec_words`|varies per frame|
+|`0x16`|2|`u16`|`id`|`0x3800`|
+|`0x18`|2|`u16`|`quantiser_scale`|varies|
+|`0x1A`|2|`u16`|`version`|2|
 
 `LOGO.EXE` reads the stream from LBA 186,252 ([executables](../exe/#boot-chain)).
 
@@ -101,10 +101,10 @@ The 30 frames per second and double-speed figures come from the stream's size an
 
 ## Open questions
 
-| Question                                                                        | What would settle it                                                  |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| The use of the 29,665 non-zero Form 1 sectors of `S_XA00.STR` and `MAGIC00.STR` | A reader that bypasses the hardware filter, or proof that none exists |
-| The reason for the 150-sector offset in the XA cue end bound                    | The code that stores the end bound                                    |
+|Question|What would settle it|
+|-|-|
+|The use of the 29,665 non-zero Form 1 sectors of `S_XA00.STR` and `MAGIC00.STR`|A reader that bypasses the hardware filter, or proof that none exists|
+|The reason for the 150-sector offset in the XA cue end bound|The code that stores the end bound|
 
 ## Sources and confidence
 

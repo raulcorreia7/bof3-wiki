@@ -9,28 +9,28 @@ Character sprites are one container that the game loads to `0x8003B800`. It hold
 
 141 entries are character-sprites entries: 66 whole containers (45 + 1 + 19 + 1) and 75 standalone section entries. 44 more `BPLCHAR` type-0 entries at `0x8003B800` are 16,384-byte zero fillers, classed `reserve`. The load argument tells which part of the container an entry holds ([EMI load argument](../emi/#load-argument)).
 
-| Family          | Type | Load argument | Entries | Payload                                             |
-| --------------- | ---: | ------------- | ------: | --------------------------------------------------- |
-| `BPLCHAR`       |    1 | `0x8003B800`  |      45 | whole container, LZ77                               |
-| `BPLCHAR`       |    0 | `0x8003B800`  |       1 | whole container (raw)                               |
-| `BPLCHAR`       |    0 | `0x8003B80C`  |      19 | section 0                                           |
-| `BPLCHAR`       |    0 | `0x8005680C`  |      13 | section 1 (section 0 is 110,592 bytes)              |
-| `BPLCHAR`       |    0 | `0x8005F80C`  |      17 | section 1 (section 0 is 147,456 bytes)              |
-| `BPLCHAR`       |    0 | `0x8007180C`  |      13 | section 2 (sections 0 and 1 are 110,592 bytes each) |
-| `BPLCHAR`       |    0 | `0x8007A80C`  |      13 | section 2 (section 1 is `0x24000`)                  |
-| `BPLCHAR`       |    0 | `0x8003B800`  |      44 | filler of zeros, 16,384 bytes (`reserve`)           |
-| `PLCHAR`        |    1 | `0x8003B800`  |      19 | whole container, LZ77, per-character sizes          |
-| `ETC` (`START`) |    1 | `0x8003B800`  |       1 | whole container, LZ77, per-character sizes          |
-| `PLCHAR`        |    0 | `0x801CE400`  |      19 | not sprite data: 4,676 to 9,932 bytes of MIPS code  |
+|Family|Type|Load argument|Entries|Payload|
+|-|-:|-|-:|-|
+|`BPLCHAR`|1|`0x8003B800`|45|whole container, LZ77|
+|`BPLCHAR`|0|`0x8003B800`|1|whole container (raw)|
+|`BPLCHAR`|0|`0x8003B80C`|19|section 0|
+|`BPLCHAR`|0|`0x8005680C`|13|section 1 (section 0 is 110,592 bytes)|
+|`BPLCHAR`|0|`0x8005F80C`|17|section 1 (section 0 is 147,456 bytes)|
+|`BPLCHAR`|0|`0x8007180C`|13|section 2 (sections 0 and 1 are 110,592 bytes each)|
+|`BPLCHAR`|0|`0x8007A80C`|13|section 2 (section 1 is `0x24000`)|
+|`BPLCHAR`|0|`0x8003B800`|44|filler of zeros, 16,384 bytes (`reserve`)|
+|`PLCHAR`|1|`0x8003B800`|19|whole container, LZ77, per-character sizes|
+|`ETC` (`START`)|1|`0x8003B800`|1|whole container, LZ77, per-character sizes|
+|`PLCHAR`|0|`0x801CE400`|19|not sprite data: 4,676 to 9,932 bytes of MIPS code|
 
 The five `BPLCHAR` section addresses are `0x8003B800` plus the container offsets `0x0C`, `0x1B00C`, `0x2400C`, `0x3600C` and `0x3F00C`. A `BPLCHAR` archive ships the whole container at `0x8003B800` or one section at its position. `PLCHAR` splits the container from its code: `PLxxx.EMI` holds the audio entries and the packed container, `PLPxxx.EMI` a per-character code overlay at `0x801CE400` (6,616 bytes and 27 functions for `PLP012`). The overlay's entry point is a dispatcher through its own tail table (`0x801CE404`, `0x801CFD80`). No `PLP` payload reads the bank.
 
 ## Container
 
-| Offset | Size | Type     | Name             | Meaning                                                          |
-| -----: | ---: | -------- | ---------------- | ---------------------------------------------------------------- |
-| `0x00` |   12 | `u32[3]` | `section_offset` | offsets of sections 0 to 2; `section_offset[0]` is always `0x0C` |
-| `0x0C` |    - | -        | `sections`       | section 0, then section 1, then section 2                        |
+|Offset|Size|Type|Name|Meaning|
+|-:|-:|-|-|-|
+|`0x00`|12|`u32[3]`|`section_offset`|offsets of sections 0 to 2; `section_offset[0]` is always `0x0C`|
+|`0x0C`|-|-|`sections`|section 0, then section 1, then section 2|
 
 ```c
 typedef struct CharacterSprites {
@@ -46,10 +46,10 @@ The packed-only containers (`PLCHAR` 19, `ETC/START` 1) use per-character sectio
 
 ## Section
 
-| Offset | Size | Type  | Name             | Meaning                                                                                |
-| -----: | ---: | ----- | ---------------- | -------------------------------------------------------------------------------------- |
-| `0x00` |    4 | `u32` | `unk_00`         | 16 in all 198 container sections and in the 75 standalone sections; no reader names it |
-| `0x04` |    4 | `u32` | `palette_offset` | section-relative byte offset of the palette table                                      |
+|Offset|Size|Type|Name|Meaning|
+|-:|-:|-|-|-|
+|`0x00`|4|`u32`|`unk_00`|16 in all 198 container sections and in the 75 standalone sections; no reader names it|
+|`0x04`|4|`u32`|`palette_offset`|section-relative byte offset of the palette table|
 
 ```c
 typedef struct CharacterSpritesSection {
@@ -68,14 +68,14 @@ No reader names the word that locates the 16 node offsets; `+0x04` is the palett
 
 Most nodes hold one image-shaped record behind a 16-byte prefix. Table offsets count from the start of the node.
 
-| Offset | Size | Type  | Name     | Meaning                                                                |
-| -----: | ---: | ----- | -------- | ---------------------------------------------------------------------- |
-| `0x00` |   16 | -     | `prefix` | layout unknown                                                         |
-| `0x10` |    2 | `u16` | `tag`    | `0x0080`, present in 2,476 of 3,070 nodes                              |
-| `0x12` |    2 | `u16` | `width`  | multiple of 8 in all 2,476 tagged records (8 to 80)                    |
-| `0x14` |    4 | `u32` | `count`  | 1 or 2 in all 2,476                                                    |
-| `0x18` |    4 | `u32` | `size`   | equal to `width * 0x100` in 1,507 of 1,718 records with a nonzero size |
-| `0x1C` |    - | -     | `body`   | the record body                                                        |
+|Offset|Size|Type|Name|Meaning|
+|-:|-:|-|-|-|
+|`0x00`|16|-|`prefix`|layout unknown|
+|`0x10`|2|`u16`|`tag`|`0x0080`, present in 2,476 of 3,070 nodes|
+|`0x12`|2|`u16`|`width`|multiple of 8 in all 2,476 tagged records (8 to 80)|
+|`0x14`|4|`u32`|`count`|1 or 2 in all 2,476|
+|`0x18`|4|`u32`|`size`|equal to `width * 0x100` in 1,507 of 1,718 records with a nonzero size|
+|`0x1C`|-|-|`body`|the record body|
 
 The prefix has no known layout: some nodes hold four more in-section offsets there, others packed bytes or zeros. Whether it is a child list, a per-node header or the tail of the previous record is `[unknown]`. 592 of the in-range table values show no `0x0080` halfword in the 64 bytes that follow.
 

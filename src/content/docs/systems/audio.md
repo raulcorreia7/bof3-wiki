@@ -25,11 +25,11 @@ Seven bank records (20 bytes each, at `0x8014677C`) tie a VAB id to a RAM window
 
 The active layout sets the SPU RAM partition:
 
-| Layout | Set by                                                                                                                                                              | Banks in use | When                         |
-| -----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -----------: | ---------------------------- |
-|      0 | `SYS_StartFrontend`, `Title_StartSelectedGame` and `Title_Leave` (`emi/etc/game/01`), `Battle_LoadEndOverlay` and `Battle_ReloadPartyBank` (`emi/battle/battle/03`) |            3 | Menus, field, after a battle |
-|      1 | `Battle_LoadPartySprites` (`emi/etc/game/00`)                                                                                                                       |            7 | Battle                       |
-|      2 | `Title_Begin (emi/etc/game/01@0x801D0C90)`                                                                                                                          |            2 | Title screen                 |
+|Layout|Set by|Banks in use|When|
+|-:|-|-:|-|
+|0|`SYS_StartFrontend`, `Title_StartSelectedGame` and `Title_Leave` (`emi/etc/game/01`), `Battle_LoadEndOverlay` and `Battle_ReloadPartyBank` (`emi/battle/battle/03`)|3|Menus, field, after a battle|
+|1|`Battle_LoadPartySprites` (`emi/etc/game/00`)|7|Battle|
+|2|`Title_Begin (emi/etc/game/01@0x801D0C90)`|2|Title screen|
 
 Bank 0 carries the music in every layout, with a different window size in each ([budgets](#ram-and-spu-budget-per-layout)).
 
@@ -57,13 +57,13 @@ Two tracks of one archive share the load: the second `SND_BGMRequest` returns 0 
 
 Five sources start a track:
 
-| Source                 | Code                                                                                                                                                                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Area arrival           | `Game_EnterArea` (`emi/etc/game/00`) calls `SND_BGMStart(g_GamePrevSelection, 100, 8)`. `0xFF` clears `g_SndBGMId`.                                                                                                                        |
-| Area track id          | `func_801A0380` writes `g_GamePrevSelection` from byte 6 of the area's zone rectangle at the player's cell, or through a flag-conditioned list when byte 7 is nonzero (`D_80181E40`). It keeps the active track when `g_GameFlags & 0x80`. |
-| Event script           | `func_801A96E4` (`emi/etc/game/00`) opcodes `0xB4` (`SND_BGMPlay`), `0xB5` (`SND_BGMFadeOut`) and `0xBE` (`SND_BGMStart`).                                                                                                                 |
-| Scenario and area code | Direct `SND_BGMPlay`, `SND_BGMRequest` and `SND_BGMFadeOut` calls in `scena00`, `scena16` and area overlays.                                                                                                                               |
-| Title                  | `Title_Begin` calls `SND_BGMPlay(0x8D, 100, 8)`.                                                                                                                                                                                           |
+|Source|Code|
+|-|-|
+|Area arrival|`Game_EnterArea` (`emi/etc/game/00`) calls `SND_BGMStart(g_GamePrevSelection, 100, 8)`. `0xFF` clears `g_SndBGMId`.|
+|Area track id|`func_801A0380` writes `g_GamePrevSelection` from byte 6 of the area's zone rectangle at the player's cell, or through a flag-conditioned list when byte 7 is nonzero (`D_80181E40`). It keeps the active track when `g_GameFlags & 0x80`.|
+|Event script|`func_801A96E4` (`emi/etc/game/00`) opcodes `0xB4` (`SND_BGMPlay`), `0xB5` (`SND_BGMFadeOut`) and `0xBE` (`SND_BGMStart`).|
+|Scenario and area code|Direct `SND_BGMPlay`, `SND_BGMRequest` and `SND_BGMFadeOut` calls in `scena00`, `scena16` and area overlays.|
+|Title|`Title_Begin` calls `SND_BGMPlay(0x8D, 100, 8)`.|
 
 `g_GamePrevSelection` holds the track of the area about to load: `func_801A0380` writes it and `Game_EnterArea` reads it. The zone rectangle is described in [area](../areas/#zone-list).
 
@@ -111,17 +111,17 @@ XA plays speech and long effects from three disc files, selected by a key. `SND_
 
 `SND_XAUpdate (exe/slus_004_22@0x801638B0)` runs one state of `g_SndXAStates[state]` per frame, called by `EMI_Update` while `g_EmiStreamMode == 2`, then increments a timer `g_SndXAWaitFrames`:
 
-| State | Function                  | Action                                                                                                    |
-| ----: | ------------------------- | --------------------------------------------------------------------------------------------------------- |
-|     0 | `SND_XaStateIdle`         | Clear timer and status.                                                                                   |
-|     1 | `SND_XaStateSeek`         | `CdlSetmode` double speed, real time, subheader filter (`CdlModeSpeed\|CdlModeRT\|CdlModeSF`), `CdSeekP`. |
-|     2 | `SND_XaStateSeekResult`   | A negative status retries state 1 or goes to 8. Success goes to 3.                                        |
-|     3 | `SND_XaStateRead`         | `CdlSetfilter`, `CdlReadS`.                                                                               |
-|     4 | `SND_XaStateReadProgress` | A negative status retries 3 or goes to 8. Success goes to 5.                                              |
-|     5 | `SND_XaStateReadResult`   | `CdlGetlocL` every second call. When the position reaches the stop bound, go to 6.                        |
-|     6 | `SND_XaStatePause`        | `SND_FadeCDVolume(0)`, `CdPause`.                                                                         |
-|     7 | `SND_XaStatePauseResult`  | Success: state 0, `g_EmiStreamState = 3`, clear the sync callback.                                        |
-|     8 | `SND_XaStateWaitSync`     | Wait for `CdSync`, then back to 6.                                                                        |
+|State|Function|Action|
+|-:|-|-|
+|0|`SND_XaStateIdle`|Clear timer and status.|
+|1|`SND_XaStateSeek`|`CdlSetmode` double speed, real time, subheader filter (`CdlModeSpeed\|CdlModeRT\|CdlModeSF`), `CdSeekP`.|
+|2|`SND_XaStateSeekResult`|A negative status retries state 1 or goes to 8. Success goes to 3.|
+|3|`SND_XaStateRead`|`CdlSetfilter`, `CdlReadS`.|
+|4|`SND_XaStateReadProgress`|A negative status retries 3 or goes to 8. Success goes to 5.|
+|5|`SND_XaStateReadResult`|`CdlGetlocL` every second call. When the position reaches the stop bound, go to 6.|
+|6|`SND_XaStatePause`|`SND_FadeCDVolume(0)`, `CdPause`.|
+|7|`SND_XaStatePauseResult`|Success: state 0, `g_EmiStreamState = 3`, clear the sync callback.|
+|8|`SND_XaStateWaitSync`|Wait for `CdSync`, then back to 6.|
 
 A timer above 181 ticks returns to state 1 and counts a retry. The sixth retry, or a CD error bit, sends the machine to state 8. Streaming ends by stopping at the stop bound, not by an end marker in the data. State 7 sets the loader's ready byte to 3, so `EMI_IsReady` is false for the whole stream, and none of the callers waits for it first ([loading](../../concepts/loading/#xa-audio)).
 
@@ -129,39 +129,39 @@ XA callers are the scene scripts (opcode `0x89` in `func_801AB458`, key from the
 
 ## Data and limits
 
-| Limit                     | Value                                                                                                      | Source                                          |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Track ids                 | 165, 81 archives `0xD1` to `0x121`, `sequence` 0 to 3                                                      | `g_BGMTracks`                                   |
-| Sequences per package     | 4                                                                                                          | `SsSepOpenJ(.., 4)`, `SND_VoiceTestEffectsBusy` |
-| Open SEP packages         | Seven owner slots, `SsSetTableSize(.., 2, 4)`                                                              | `g_SelectionFxVoices[7]`, `SND_Init`            |
-| Concurrent sequence limit | 2 packages by the table size `[inferred]`; the arguments' meaning is the PsyQ contract                     | `SND_Init`                                      |
-| Sequence table            | 1,376 bytes at `0x80148A50`                                                                                | `Battle_LoadBattleArchive`, `func_80197F48`     |
-| VAB banks                 | 7 (ids 0 to 6)                                                                                             | `SND_Exit`, `SND_SetBankLayout`                 |
-| SPU voices                | 24 polled, 16 reserved, effect voices 16 to 23 prepared `[inferred]`                                       | `SND_VoiceUpdateStatus`, `SND_Init`             |
-| Cue banks and records     | Bank nibble indexes 7 readers. 31 records per bank chunk (124 bytes). A disc entry has at most 24 records. | `g_SndCueReaders`                               |
-| Voices per cue            | 1 to 4 `SsUtKeyOnV` calls (layer bits)                                                                     | `SND_SEPlay`                                    |
-| XA files                  | Three: slots `0x2A9`, `0x1B2`, `0x2AA`. Keys use 12 bits of index.                                         | `D_80183230`, `SND_XAResolveStream`             |
-| XA timeout                | 181 ticks, 6 retries                                                                                       | `SND_XAUpdate`                                  |
-| Volume                    | Master `0x7F`, serial `0x6E`                                                                               | `SND_Start`                                     |
+|Limit|Value|Source|
+|-|-|-|
+|Track ids|165, 81 archives `0xD1` to `0x121`, `sequence` 0 to 3|`g_BGMTracks`|
+|Sequences per package|4|`SsSepOpenJ(.., 4)`, `SND_VoiceTestEffectsBusy`|
+|Open SEP packages|Seven owner slots, `SsSetTableSize(.., 2, 4)`|`g_SelectionFxVoices[7]`, `SND_Init`|
+|Concurrent sequence limit|2 packages by the table size `[inferred]`; the arguments' meaning is the PsyQ contract|`SND_Init`|
+|Sequence table|1,376 bytes at `0x80148A50`|`Battle_LoadBattleArchive`, `func_80197F48`|
+|VAB banks|7 (ids 0 to 6)|`SND_Exit`, `SND_SetBankLayout`|
+|SPU voices|24 polled, 16 reserved, effect voices 16 to 23 prepared `[inferred]`|`SND_VoiceUpdateStatus`, `SND_Init`|
+|Cue banks and records|Bank nibble indexes 7 readers. 31 records per bank chunk (124 bytes). A disc entry has at most 24 records.|`g_SndCueReaders`|
+|Voices per cue|1 to 4 `SsUtKeyOnV` calls (layer bits)|`SND_SEPlay`|
+|XA files|Three: slots `0x2A9`, `0x1B2`, `0x2AA`. Keys use 12 bits of index.|`D_80183230`, `SND_XAResolveStream`|
+|XA timeout|181 ticks, 6 retries|`SND_XAUpdate`|
+|Volume|Master `0x7F`, serial `0x6E`|`SND_Start`|
 
 ### RAM and SPU budget per layout
 
 Each bank has a header window and a sequence window in main RAM (sizes in bytes, from `D_8018239C` and `D_801823F0`) and an SPU start address (`D_80182348`). The SPU body of a bank may extend up to the next bank's start. The spans are that subtraction `[inferred]`.
 
-| Layout | Bank | Header window | Sequence window | SPU start | SPU span to next bank (bytes)          |
-| -----: | ---: | ------------: | --------------: | --------: | -------------------------------------- |
-|      0 |    0 |        10,784 |          50,080 |  `0x1010` | 250,000                                |
-|      0 |    1 |         4,128 |               0 | `0x3E0A0` | 70,000                                 |
-|      0 |    2 |         4,640 |           4,096 | `0x4F210` | to the end of SPU RAM, at most 200,176 |
-|      1 |    0 |         9,760 |          36,192 |  `0x1010` | 250,000                                |
-|      1 |    1 |         3,616 |               0 | `0x3E0A0` | 82,000                                 |
-|      1 |    2 |         3,104 |               0 | `0x520F0` | 36,992                                 |
-|      1 |    3 |         4,128 |               0 | `0x5B170` | 31,008                                 |
-|      1 |    4 |         4,128 |               0 | `0x62A90` | 30,992                                 |
-|      1 |    5 |         4,128 |               0 | `0x6A3A0` | 31,008                                 |
-|      1 |    6 |         6,688 |               0 | `0x71CC0` | to the end, at most 58,176             |
-|      2 |    0 |        12,320 |          54,176 |  `0x1010` | 440,000                                |
-|      2 |    1 |         4,640 |               0 | `0x6C6D0` | to the end, at most 80,176             |
+|Layout|Bank|Header window|Sequence window|SPU start|SPU span to next bank (bytes)|
+|-:|-:|-:|-:|-:|-|
+|0|0|10,784|50,080|`0x1010`|250,000|
+|0|1|4,128|0|`0x3E0A0`|70,000|
+|0|2|4,640|4,096|`0x4F210`|to the end of SPU RAM, at most 200,176|
+|1|0|9,760|36,192|`0x1010`|250,000|
+|1|1|3,616|0|`0x3E0A0`|82,000|
+|1|2|3,104|0|`0x520F0`|36,992|
+|1|3|4,128|0|`0x5B170`|31,008|
+|1|4|4,128|0|`0x62A90`|30,992|
+|1|5|4,128|0|`0x6A3A0`|31,008|
+|1|6|6,688|0|`0x71CC0`|to the end, at most 58,176|
+|2|0|12,320|54,176|`0x1010`|440,000|
+|2|1|4,640|0|`0x6C6D0`|to the end, at most 80,176|
 
 The round spans (250,000, 70,000, 82,000, 440,000) are design budgets `[inferred]`.
 

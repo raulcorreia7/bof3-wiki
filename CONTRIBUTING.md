@@ -15,17 +15,17 @@ code form is the `c` struct block, and the one repository path is its `Source:` 
 
 ## Repository layout
 
-| Path                       | Holds                                                                       |
-| -------------------------- | --------------------------------------------------------------------------- |
-| `src/content/docs/`        | The pages, one Markdown file each, in a folder per part of the wiki.        |
-| `nav.json`                 | Every page in sidebar order, grouped by part. A page not listed here fails. |
-| `redirects.json`           | Old URL to current page. Add an entry when a page moves or is renamed.      |
-| `src/styles/wiki.css`      | Typography and table styling.                                               |
-| `public/wiki.js`           | Sticky table headers, monospace data columns and copy links on headings.    |
-| `astro.config.mjs`         | Site, search, link validation, diagrams and `llms.txt` settings.            |
-| `tools/check_pages.py`     | The page template check.                                                    |
-| `tools/check_diagrams.mjs` | The diagram readability check.                                              |
-| `tools/check_links.sh`     | The offline link and anchor check (lychee).                                 |
+|Path|Holds|
+|-|-|
+|`src/content/docs/`|The pages, one Markdown file each, in a folder per part of the wiki.|
+|`nav.json`|Every page in sidebar order, grouped by part. A page not listed here fails.|
+|`redirects.json`|Old URL to current page. Add an entry when a page moves or is renamed.|
+|`src/styles/wiki.css`|Typography and table styling.|
+|`public/wiki.js`|Sticky table headers, monospace data columns and copy links on headings.|
+|`astro.config.mjs`|Site, search, link validation, diagrams and `llms.txt` settings.|
+|`tools/check_pages.py`|The page template check.|
+|`tools/check_diagrams.mjs`|The diagram readability check.|
+|`tools/check_links.sh`|The offline link and anchor check (lychee).|
 
 ## Record layouts
 
@@ -58,9 +58,9 @@ Summary paragraph. The first sentence is the fact that the page establishes.
 
 Prose first, then tables.
 
-| Offset | Size | Type  | Name      | Meaning                 |
-| -----: | ---: | ----- | --------- | ----------------------- |
-| `0x00` |    2 | `u16` | `item_id` | the item this row gives |
+|Offset|Size|Type|Name|Meaning|
+|-:|-:|-|-|-|
+|`0x00`|2|`u16`|`item_id`|the item this row gives|
 
 ## Open questions
 
@@ -76,16 +76,16 @@ Optional. One bullet per `[unknown]` claim, with what would settle it.
 - [Page title](../../formats/emi/): why the reader goes there next.
 ```
 
-| Part                   | Rule                                                                                                                              |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Front matter           | `title` in sentence case, unique across the wiki. `description` is one plain sentence of at most 240 characters.                  |
-| Title                  | The front matter title is the page's H1. The body has no H1, and the sidebar shows the title.                                     |
-| Summary                | One paragraph of two to four sentences, directly under the front matter. It states the fact, the scope and the page's limits.     |
-| Facts                  | H2 sections with unique headings, and no skipped levels. Lead with the fact. Put the table after the sentence that introduces it. |
-| Layout tables          | Columns in this order: `Offset`, `Size`, `Type`, `Name`, `Meaning`, then `Evidence`. Leave out a column that adds nothing.        |
-| Open questions         | Optional. The question list lives here; [open questions](src/content/docs/appendix/open-questions.md) indexes it.                 |
-| Sources and confidence | Required on concepts, systems, formats and data pages. `Confidence` is `high`, `medium` or `low`, then one clause of reason.      |
-| Related                | Required last section on every page except the introduction and the appendix. Each link says why.                                 |
+|Part|Rule|
+|-|-|
+|Front matter|`title` in sentence case, unique across the wiki. `description` is one plain sentence of at most 240 characters.|
+|Title|The front matter title is the page's H1. The body has no H1, and the sidebar shows the title.|
+|Summary|One paragraph of two to four sentences, directly under the front matter. It states the fact, the scope and the page's limits.|
+|Facts|H2 sections with unique headings, and no skipped levels. Lead with the fact. Put the table after the sentence that introduces it.|
+|Layout tables|Columns in this order: `Offset`, `Size`, `Type`, `Name`, `Meaning`, then `Evidence`. Leave out a column that adds nothing.|
+|Open questions|Optional. The question list lives here; [open questions](src/content/docs/appendix/open-questions.md) indexes it.|
+|Sources and confidence|Required on concepts, systems, formats and data pages. `Confidence` is `high`, `medium` or `low`, then one clause of reason.|
+|Related|Required last section on every page except the introduction and the appendix. Each link says why.|
 
 Guides follow the same shape without `Sources and confidence`. Their sections are `Where the data is`,
 `What to change`, `Limits and pitfalls`, `Check in the game` and `Related`. A guide links to the
@@ -99,11 +99,11 @@ heading's slug: lower case, spaces as hyphens, punctuation removed.
 
 ### Confidence
 
-| Level    | Meaning                                                                                  |
-| -------- | ---------------------------------------------------------------------------------------- |
-| `high`   | Every field and rule was read in the game's code or data and checked on every instance.  |
-| `medium` | The structure and the main fields are established. Some fields or instances are not.     |
-| `low`    | Most of the page is `[inferred]` or from a community source that the game does not show. |
+|Level|Meaning|
+|-|-|
+|`high`|Every field and rule was read in the game's code or data and checked on every instance.|
+|`medium`|The structure and the main fields are established. Some fields or instances are not.|
+|`low`|Most of the page is `[inferred]` or from a community source that the game does not show.|
 
 Inside a page, an untagged claim is read directly from the game. `[inferred]` marks a deduced lead
 and `[unknown]` marks a claim that is not established. The
@@ -142,17 +142,17 @@ a Chrome or Chromium binary when Google Chrome is not installed.
 
 Each fact has one page. Other pages link to it and do not copy it.
 
-| Fact                                              | Page that owns it                                                             |
-| ------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Number, type, offset and citation notation        | [Notation and conventions](src/content/docs/concepts/notation.md)             |
-| Meaning of a term                                 | [Glossary](src/content/docs/appendix/glossary.md)                             |
-| The release and disc image that pages describe    | [Game version](src/content/docs/appendix/version.md)                          |
-| Byte layout of a kind of file                     | The page in `formats/` for that file                                          |
-| Row layout, count and stride of a table in RAM    | The page in `data/` for that table                                            |
-| What the game does at run time, and in what order | The page in `systems/` or `concepts/` for that part                           |
-| A step to change something                        | The page in `guides/`, linking to the owner of each fact                      |
-| An unanswered question                            | The `Open questions` section of the page that owns the topic                  |
-| Where a claim comes from                          | [Sources](src/content/docs/appendix/sources.md) and the page's own `Evidence` |
+|Fact|Page that owns it|
+|-|-|
+|Number, type, offset and citation notation|[Notation and conventions](src/content/docs/concepts/notation.md)|
+|Meaning of a term|[Glossary](src/content/docs/appendix/glossary.md)|
+|The release and disc image that pages describe|[Game version](src/content/docs/appendix/version.md)|
+|Byte layout of a kind of file|The page in `formats/` for that file|
+|Row layout, count and stride of a table in RAM|The page in `data/` for that table|
+|What the game does at run time, and in what order|The page in `systems/` or `concepts/` for that part|
+|A step to change something|The page in `guides/`, linking to the owner of each fact|
+|An unanswered question|The `Open questions` section of the page that owns the topic|
+|Where a claim comes from|[Sources](src/content/docs/appendix/sources.md) and the page's own `Evidence`|
 
 ## Add or change a fact
 

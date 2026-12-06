@@ -46,14 +46,14 @@ Only one stream owns the CD at a time: a new request replaces the old one and no
 
 The first area, `AREA001`, is the archive for slot `0x2AB + 1`. Its table of contents lists 14 entries:
 
-| Entries |    Type | Load argument                                          | What the loader does                                                         |
-| ------- | ------: | ------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| 0, 1, 2 | 6, 8, 7 | `0x2` (bank index)                                     | sound bank header, cue table and sample body, to the bank record and SPU RAM |
-| 3, 4    |       0 | `0x800E3800`, `0x800D3800`                             | copy the scene table and the script table                                    |
-| 5, 7    |       3 | `0x0E001000`, `0x0A081000`                             | upload two graphics blocks to VRAM                                           |
-| 6, 8    |       0 | `0x80035800`, `0x80033E00`                             | copy two palette slices to the palette arena                                 |
-| 9 to 12 |       0 | `0x80032000`, `0x800E4000`, `0x80010000`, `0x80104000` | copy the area table, encounter table, text table and map bundle              |
-| 13      |       0 | `0x801F2C00`                                           | copy the area program, last                                                  |
+|Entries|Type|Load argument|What the loader does|
+|-|-:|-|-|
+|0, 1, 2|6, 8, 7|`0x2` (bank index)|sound bank header, cue table and sample body, to the bank record and SPU RAM|
+|3, 4|0|`0x800E3800`, `0x800D3800`|copy the scene table and the script table|
+|5, 7|3|`0x0E001000`, `0x0A081000`|upload two graphics blocks to VRAM|
+|6, 8|0|`0x80035800`, `0x80033E00`|copy two palette slices to the palette arena|
+|9 to 12|0|`0x80032000`, `0x800E4000`, `0x80010000`, `0x80104000`|copy the area table, encounter table, text table and map bundle|
+|13|0|`0x801F2C00`|copy the area program, last|
 
 The area program is last, so the stream is ready only once the program is in place. `[inferred]` The type-3 load arguments are packed: for `0x0E001000` the top byte holds the start column (14), the next byte the row (0) and the third byte the number of columns before the upload wraps (16). Each column is 32 pixels wide, so this block starts at VRAM x = 448.
 
@@ -67,10 +67,10 @@ A slot id names an archive. The entry slot is a different number: the index of o
 
 The fixed archives have these ids:
 
-| Slot id            | Archive                                                                                                                                                                                                                    |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0` to `8`         | `BATL_DRA`, `BATL_END`, `BATL_OVR`, `BATL_RE2`, `BATL_RET`, `BATL_SE`, `BATTLE`, `BATTLE2`, `COMN_SE`                                                                                                                      |
-| `0x254` to `0x269` | `A085SE2`, `A108SE2`, `AFLDKWA`, `BATE`, `COMMU00`, `COMMU01`, `COMMU02`, `COMMU02B`, `COMMU03`, `COMMU04`, `COMMU05`, `DEMO`, `ENDKANJI`, `FIRST`, `GAME`, `MTEST`, `RTEST`, `SHISU`, `SHOP`, `SISYOU`, `START`, `STATUS` |
+|Slot id|Archive|
+|-|-|
+|`0` to `8`|`BATL_DRA`, `BATL_END`, `BATL_OVR`, `BATL_RE2`, `BATL_RET`, `BATL_SE`, `BATTLE`, `BATTLE2`, `COMN_SE`|
+|`0x254` to `0x269`|`A085SE2`, `A108SE2`, `AFLDKWA`, `BATE`, `COMMU00`, `COMMU01`, `COMMU02`, `COMMU02B`, `COMMU03`, `COMMU04`, `COMMU05`, `DEMO`, `ENDKANJI`, `FIRST`, `GAME`, `MTEST`, `RTEST`, `SHISU`, `SHOP`, `SISYOU`, `START`, `STATUS`|
 
 `FIRST` is `0x261`, `GAME` is `0x262`, `DEMO` is `0x25F`, `START` is `0x268`, `STATUS` is `0x269` and `SHOP` is `0x266`.
 
@@ -80,17 +80,17 @@ The table `g_EmiSlotLbas` has 887 entries, one per disc file, so the slot ids ru
 
 The table of contents gives each entry a type from 0 to 10. The type selects a handler from `g_EmiEntryTypes (exe/slus_004_22@0x80183248)`. The type names below are the handler names, because the loader does not name the types. `[inferred]`
 
-|  Type | Handler              | Path                 | Effect                                            |
-| ----: | -------------------- | -------------------- | ------------------------------------------------- |
-|     0 | `EMI_LoadToRam`      | direct               | copy the sectors to the load address              |
-|  1, 2 | `EMI_LoadCompressed` | ring, states 1 and 2 | LZ77 decode to the load address                   |
-|     3 | `EMI_LoadToVram`     | ring, state 3        | upload each sector to VRAM                        |
-|     4 | `EMI_ReadToc`        | direct               | second table-of-contents state; no caller traced  |
-|     5 | `EMI_ReadToc`        | ring                 | the header sector, the first read of every stream |
-|     6 | `EMI_VabLoadHeader`  | direct               | sound bank header to the bank record              |
-|     7 | `EMI_VabLoadBody`    | ring, state 4        | sound bank body to SPU RAM                        |
-|     8 | `EMI_LoadSE`         | direct               | cue table to the bank record                      |
-| 9, 10 | `EMI_LoadSequence`   | direct               | music sequence to the bank's sequence buffer      |
+|Type|Handler|Path|Effect|
+|-:|-|-|-|
+|0|`EMI_LoadToRam`|direct|copy the sectors to the load address|
+|1, 2|`EMI_LoadCompressed`|ring, states 1 and 2|LZ77 decode to the load address|
+|3|`EMI_LoadToVram`|ring, state 3|upload each sector to VRAM|
+|4|`EMI_ReadToc`|direct|second table-of-contents state; no caller traced|
+|5|`EMI_ReadToc`|ring|the header sector, the first read of every stream|
+|6|`EMI_VabLoadHeader`|direct|sound bank header to the bank record|
+|7|`EMI_VabLoadBody`|ring, state 4|sound bank body to SPU RAM|
+|8|`EMI_LoadSE`|direct|cue table to the bank record|
+|9, 10|`EMI_LoadSequence`|direct|music sequence to the bank's sequence buffer|
 
 Direct types (0, 4, 6, 8, 9, 10) are copied at interrupt time by `EMI_CopySectorData`. Ring types (1, 2, 3, 5, 7) go through 23 ring slots of 2,048 bytes at `g_EmiRingBase + (slot << 11)`, where `g_EmiRingBase` is `0x800E4800`. The ring keeps the order. If the target ring slot is still occupied, or the first word of a sector differs from the first word that the table of contents recorded, the loader flags the read for a retry. If a stream makes no progress for about 300 frames, the loader rearms the read. The drain functions, one per ring state, are in `g_EmiRingSteps (exe/slus_004_22@0x80149C60)`: 1 `EMI_CopySectorToScratchpad`, 2 `EMI_SectorDecompress`, 3 `EMI_SectorUploadImage`, 4 `EMI_VabUploadBody`.
 
@@ -116,38 +116,38 @@ Bit `0x20` of `g_EmiStreamFlags (exe/slus_004_22@0x80146854)` shortens a load. `
 
 A swap overwrites the old overlay's code and its own variables. Only the persistent block and the executable's variables outlive it ([memory](../memory/#overlay-windows)). Every swap starts with one `EMI_ArchiveLoad` call. Code outside battle mostly waits in a `CallbackWait` loop. Battle code polls `EMI_IsReady` from a step machine and advances `g_BattleSubStep` when the stream is ready. The table lists the call sites read; unread functions are not covered.
 
-| Trigger                | Caller                                                                                                             | Slot                                                                                                                                 | Waits for                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| First start, reset     | `SYS_StartFrontend`                                                                                                | `FIRST` (`0x261`)                                                                                                                    | the `CallbackWait` loop                        |
-| Title                  | `SYS_EnterFrontend`                                                                                                | `GAME` (`0x262`)                                                                                                                     | the same loop                                  |
-| Title demo             | `Title_Begin (emi/etc/game/01@0x801D0C90)`                                                                         | `DEMO` (`0x25F`)                                                                                                                     | the same loop                                  |
-| Start menu, menus      | `Game_LoadCampMenu`, `Game_LoadMenuOverlay`, `Game_ShopLoadOverlay`, `Game_LoadAbilityMenu`, `Game_LoadStatusMenu` | `START` `0x268`, `STATUS` `0x269`, `SHOP` `0x266`, `BATE` `0x257`, `SHISU` `0x265`; `SISYOU` `0x267` from `UI_PanelOpenMaster`       | the same loop; `UI_PanelOpenMaster` polls      |
-| Dialogue               | `Game_ReturnFromMenu`, `Game_ReturnFromShop`; `emi/etc/commu00/00`                                                 | `COMMU00` (`0x258`); `COMMU01` to `COMMU05` (`0x259` to `0x25E`)                                                                     | `COMMU00`: the loop; the rest: the event step  |
-| Scenario               | `Scene_Start` to `Scene_LoadOverlay`                                                                               | `SCENA` + scenario id (`0x295 + id`)                                                                                                 | the same loop                                  |
-| Area change            | `Game_EnterArea (emi/etc/game/00@0x8019FAA0)`                                                                      | `AREA` + area seed (`0x2AB + seed`)                                                                                                  | the same loop                                  |
-| Audio-only area reload | `Battle_ReloadAreaAudio`                                                                                           | `AREA` + `g_GameAreaId`, with flag bit `0x20`                                                                                        | battle step machine                            |
-| Inside battle          | `battle/03`, `battle/15`                                                                                           | `BATL_SE`, `BATL_RET`, `BATL_END`, `BATL_OVR`, `BATL_DRA`, `BATL_RE2`, `COMN_SE`, `ENEMY` + area, `AFLDKWA`, `BPLD`, `BPLU`, `MAGIC` | battle step machines                           |
-| Battle entry           | `Battle_LoadPartySprites`, `Battle_LoadBattleArchive`                                                              | `BPLD` or `BPLU` by scroll direction, then `BATTLE` (6), `BATTLE2` (7) or a `BOSS` archive from `g_BossArchiveSlots`                 | the same loop                                  |
-| Music                  | `SND_BGMRequest (exe/slus_004_22@0x80161BBC)`                                                                      | the slot in `g_BGMTracks[request]` (`BGM`, `0xD1` to `0x121`)                                                                        | the caller                                     |
-| Character graphics     | `EMI_ArchiveLoadFamily`                                                                                            | `PL` `0x26A`, `BPLD` `0x1DB`, `BPLU` `0x1EE`, `PLP` `0x27D`, plus the party combination                                              | `EMI_LoadPartyArchives` waits; the others poll |
+|Trigger|Caller|Slot|Waits for|
+|-|-|-|-|
+|First start, reset|`SYS_StartFrontend`|`FIRST` (`0x261`)|the `CallbackWait` loop|
+|Title|`SYS_EnterFrontend`|`GAME` (`0x262`)|the same loop|
+|Title demo|`Title_Begin (emi/etc/game/01@0x801D0C90)`|`DEMO` (`0x25F`)|the same loop|
+|Start menu, menus|`Game_LoadCampMenu`, `Game_LoadMenuOverlay`, `Game_ShopLoadOverlay`, `Game_LoadAbilityMenu`, `Game_LoadStatusMenu`|`START` `0x268`, `STATUS` `0x269`, `SHOP` `0x266`, `BATE` `0x257`, `SHISU` `0x265`; `SISYOU` `0x267` from `UI_PanelOpenMaster`|the same loop; `UI_PanelOpenMaster` polls|
+|Dialogue|`Game_ReturnFromMenu`, `Game_ReturnFromShop`; `emi/etc/commu00/00`|`COMMU00` (`0x258`); `COMMU01` to `COMMU05` (`0x259` to `0x25E`)|`COMMU00`: the loop; the rest: the event step|
+|Scenario|`Scene_Start` to `Scene_LoadOverlay`|`SCENA` + scenario id (`0x295 + id`)|the same loop|
+|Area change|`Game_EnterArea (emi/etc/game/00@0x8019FAA0)`|`AREA` + area seed (`0x2AB + seed`)|the same loop|
+|Audio-only area reload|`Battle_ReloadAreaAudio`|`AREA` + `g_GameAreaId`, with flag bit `0x20`|battle step machine|
+|Inside battle|`battle/03`, `battle/15`|`BATL_SE`, `BATL_RET`, `BATL_END`, `BATL_OVR`, `BATL_DRA`, `BATL_RE2`, `COMN_SE`, `ENEMY` + area, `AFLDKWA`, `BPLD`, `BPLU`, `MAGIC`|battle step machines|
+|Battle entry|`Battle_LoadPartySprites`, `Battle_LoadBattleArchive`|`BPLD` or `BPLU` by scroll direction, then `BATTLE` (6), `BATTLE2` (7) or a `BOSS` archive from `g_BossArchiveSlots`|the same loop|
+|Music|`SND_BGMRequest (exe/slus_004_22@0x80161BBC)`|the slot in `g_BGMTracks[request]` (`BGM`, `0xD1` to `0x121`)|the caller|
+|Character graphics|`EMI_ArchiveLoadFamily`|`PL` `0x26A`, `BPLD` `0x1DB`, `BPLU` `0x1EE`, `PLP` `0x27D`, plus the party combination|`EMI_LoadPartyArchives` waits; the others poll|
 
 ## Load paths
 
-| Path                                        | Request function                                                                                                   | Archive                                         | Lands                                                                   | Read by                                      |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------- |
-| [Boot](#title-and-boot)                     | `SYS_StartFrontend`, `SYS_EnterFrontend`, `Title_Begin`                                                            | `FIRST`, `GAME`, `DEMO`                         | SPU banks 0 and 1, VRAM, RAM                                            | `func_801D0C04`, the title states            |
-| [Area](#area)                               | `Game_EnterArea`                                                                                                   | `AREA` + area id                                | SPU bank 2, RAM, VRAM, the area program at `0x801F2C00`                 | `g_AreaLoads`, the area program              |
-| [Scenario](#scenario)                       | `Scene_LoadOverlay`                                                                                                | `SCENA` + scenario id                           | RAM `0x801F6C00`                                                        | `Game_ScenarioUpdate`                        |
-| [Party](#characters-and-the-party)          | `EMI_LoadPartyArchives`, `EMI_ArchiveLoadFamily`                                                                   | `PLP`, `PL`, `BPLD`, `BPLU` + combination       | RAM `0x801CE400`, `0x8003B800`, SPU bank 1, 3, 4 or 5                   | `Party_MemberLoadSprite`, `Script_Begin`     |
-| [Menus](#menus-shop-and-save)               | `Game_LoadCampMenu`, `Game_LoadMenuOverlay`, `Game_LoadAbilityMenu`, `Game_LoadStatusMenu`, `Game_ShopLoadOverlay` | `START`, `STATUS`, `BATE`, `SHISU`, `SHOP`      | RAM `0x801D0C00` and `0x801EEC00`, VRAM, SPU bank 1                     | the state handlers in `g_GameModes`          |
-| [Master](#menus-shop-and-save)              | `UI_PanelOpenMaster`                                                                                               | `SISYOU`                                        | RAM `0x801D0C00`, VRAM, SPU bank 1                                      | `Menu_ResetMasterPanel`, `Menu_UpdateMaster` |
-| [Fairy Village](#fairy-village)             | `Game_ReturnFromMenu`, `Game_ReturnFromShop`, `emi/etc/commu00/00` event steps                                     | `COMMU00` to `COMMU05`                          | RAM `0x801EEC00` (`COMMU00`), `0x801D0C00` (the rest), VRAM, SPU bank 1 | `func_801F03D0`, the village event steps     |
-| [Battle](#battle)                           | `Battle_LoadPartySprites`, `Battle_LoadBattleArchive`, `func_801D1228`                                             | `BATTLE`/`BATTLE2`, `BOSS`, `ENEMY` + area      | RAM `0x801D0C00`, `0x80096800`, `0x800F0800`, SPU banks 1, 2 and 6      | `Battle_Update`                              |
-| [Battle effects](#battle-magic-and-effects) | `Battle_LoadSelectionEffect`, `func_800AE2D4`                                                                      | `MAGIC`, `BMAGIC` + selection id                | RAM `0x801EEC00`, `0x80036C00`, `0x800C3800`, VRAM, SPU bank 1          | the selection's handler word                 |
-| [Battle end](#after-a-battle)               | `Battle_LoadEndOverlay`, `Battle_ReloadFieldText`, `Battle_ReloadAreaAudio`, `Battle_ReloadPartyBank`              | `BATL_END`, `BATL_OVR`, `AFLDKWA`, `AREA`, `PL` | RAM `0x801EEC00`, `0x8001A000`, SPU banks 1 and 2                       | the battle step machine                      |
-| [Music](#music)                             | `SND_BGMRequest`, `SND_BGMStart`                                                                                   | `BGM` + track                                   | SPU bank 0                                                              | `SND_PlayBGM`                                |
-| [XA audio](#xa-audio)                       | `SND_XAStartStream`                                                                                                | `BMAG_XA`, `SCE_XA`                             | SPU, straight from the disc                                             | `SND_XAUpdate`                               |
-| [Executable](#executable-load)              | `SYS_LoadExe`                                                                                                      | `LOGO.EXE`                                      | RAM                                                                     | the BIOS jump in `SYS_StartLogo`             |
+|Path|Request function|Archive|Lands|Read by|
+|-|-|-|-|-|
+|[Boot](#title-and-boot)|`SYS_StartFrontend`, `SYS_EnterFrontend`, `Title_Begin`|`FIRST`, `GAME`, `DEMO`|SPU banks 0 and 1, VRAM, RAM|`func_801D0C04`, the title states|
+|[Area](#area)|`Game_EnterArea`|`AREA` + area id|SPU bank 2, RAM, VRAM, the area program at `0x801F2C00`|`g_AreaLoads`, the area program|
+|[Scenario](#scenario)|`Scene_LoadOverlay`|`SCENA` + scenario id|RAM `0x801F6C00`|`Game_ScenarioUpdate`|
+|[Party](#characters-and-the-party)|`EMI_LoadPartyArchives`, `EMI_ArchiveLoadFamily`|`PLP`, `PL`, `BPLD`, `BPLU` + combination|RAM `0x801CE400`, `0x8003B800`, SPU bank 1, 3, 4 or 5|`Party_MemberLoadSprite`, `Script_Begin`|
+|[Menus](#menus-shop-and-save)|`Game_LoadCampMenu`, `Game_LoadMenuOverlay`, `Game_LoadAbilityMenu`, `Game_LoadStatusMenu`, `Game_ShopLoadOverlay`|`START`, `STATUS`, `BATE`, `SHISU`, `SHOP`|RAM `0x801D0C00` and `0x801EEC00`, VRAM, SPU bank 1|the state handlers in `g_GameModes`|
+|[Master](#menus-shop-and-save)|`UI_PanelOpenMaster`|`SISYOU`|RAM `0x801D0C00`, VRAM, SPU bank 1|`Menu_ResetMasterPanel`, `Menu_UpdateMaster`|
+|[Fairy Village](#fairy-village)|`Game_ReturnFromMenu`, `Game_ReturnFromShop`, `emi/etc/commu00/00` event steps|`COMMU00` to `COMMU05`|RAM `0x801EEC00` (`COMMU00`), `0x801D0C00` (the rest), VRAM, SPU bank 1|`func_801F03D0`, the village event steps|
+|[Battle](#battle)|`Battle_LoadPartySprites`, `Battle_LoadBattleArchive`, `func_801D1228`|`BATTLE`/`BATTLE2`, `BOSS`, `ENEMY` + area|RAM `0x801D0C00`, `0x80096800`, `0x800F0800`, SPU banks 1, 2 and 6|`Battle_Update`|
+|[Battle effects](#battle-magic-and-effects)|`Battle_LoadSelectionEffect`, `func_800AE2D4`|`MAGIC`, `BMAGIC` + selection id|RAM `0x801EEC00`, `0x80036C00`, `0x800C3800`, VRAM, SPU bank 1|the selection's handler word|
+|[Battle end](#after-a-battle)|`Battle_LoadEndOverlay`, `Battle_ReloadFieldText`, `Battle_ReloadAreaAudio`, `Battle_ReloadPartyBank`|`BATL_END`, `BATL_OVR`, `AFLDKWA`, `AREA`, `PL`|RAM `0x801EEC00`, `0x8001A000`, SPU banks 1 and 2|the battle step machine|
+|[Music](#music)|`SND_BGMRequest`, `SND_BGMStart`|`BGM` + track|SPU bank 0|`SND_PlayBGM`|
+|[XA audio](#xa-audio)|`SND_XAStartStream`|`BMAG_XA`, `SCE_XA`|SPU, straight from the disc|`SND_XAUpdate`|
+|[Executable](#executable-load)|`SYS_LoadExe`|`LOGO.EXE`|RAM|the BIOS jump in `SYS_StartLogo`|
 
 ### Title and boot
 
@@ -169,18 +169,18 @@ Scenario programs change the party with `EMI_LoadPartyArchives` (about 50 sites 
 
 A character archive set is named for the three characters it holds: `PL012` holds characters 0, 1 and 2 (young Ryu, young Nina, Garr). The set of 19 combinations is the table `D_80181B34 (exe/slus_004_22@0x80181B34)`, one row of three character ids per combination, in archive order. The row number is the **party combination** that every family uses as its index. `g_EmiLoadedCharacterIndex (exe/slus_004_22@0x80145024)` holds the combination that is loaded; `0xFF` means none.
 
-| Row | Characters | Archive suffix | Row | Characters | Archive suffix |
-| --: | ---------- | -------------- | --: | ---------- | -------------- |
-|   0 | 0, 1, 2    | `012`          |  10 | 2, 7, 8    | `278`          |
-|   1 | 0, 1, 5    | `015`          |  11 | 2, 7, 10   | `27A`          |
-|   2 | 0, 1, 6    | `016`          |  12 | 3, 4, 9    | `349`          |
-|   3 | 0, 2, 5    | `025`          |  13 | 4, 5, 7    | `457`          |
-|   4 | 0, 2, 6    | `026`          |  14 | 4, 6, 7    | `467`          |
-|   5 | 0, 3, 4    | `034`          |  15 | 4, 7, 8    | `478`          |
-|   6 | 0, 5, 6    | `056`          |  16 | 5, 6, 7    | `567`          |
-|   7 | 2, 4, 7    | `247`          |  17 | 5, 7, 8    | `578`          |
-|   8 | 2, 5, 7    | `257`          |  18 | 6, 7, 8    | `678`          |
-|   9 | 2, 6, 7    | `267`          |  19 | 0, 0, 0    | end marker     |
+|Row|Characters|Archive suffix|Row|Characters|Archive suffix|
+|-:|-|-|-:|-|-|
+|0|0, 1, 2|`012`|10|2, 7, 8|`278`|
+|1|0, 1, 5|`015`|11|2, 7, 10|`27A`|
+|2|0, 1, 6|`016`|12|3, 4, 9|`349`|
+|3|0, 2, 5|`025`|13|4, 5, 7|`457`|
+|4|0, 2, 6|`026`|14|4, 6, 7|`467`|
+|5|0, 3, 4|`034`|15|4, 7, 8|`478`|
+|6|0, 5, 6|`056`|16|5, 6, 7|`567`|
+|7|2, 4, 7|`247`|17|5, 7, 8|`578`|
+|8|2, 5, 7|`257`|18|6, 7, 8|`678`|
+|9|2, 6, 7|`267`|19|0, 0, 0|end marker|
 
 The character ids are `CHAR_ID_*`: 0 young Ryu, 1 young Nina, 2 Garr, 3 Teepo, 4 Rei, 5 Momo, 6 Peco, 7 adult Ryu, 8 adult Nina, 9 Ryu in pajamas, 10 Whelp.
 
@@ -201,13 +201,13 @@ The character ids are `CHAR_ID_*`: 0 young Ryu, 1 young Nina, 2 Garr, 3 Teepo, 4
 
 The game state table `g_GameModes` has one handler per state. A menu state has three sub-handlers: open (stream the overlay), run (the overlay's own code) and close (restore what the overlay overwrote).
 
-| State handler            | Open                   | Archive            | Close                        |
-| ------------------------ | ---------------------- | ------------------ | ---------------------------- |
-| `Game_MenuUpdate`        | `Game_LoadMenuOverlay` | `STATUS` (`0x269`) | `Game_ReturnFromMenu`        |
-| `Game_ShopUpdate`        | `Game_ShopLoadOverlay` | `SHOP` (`0x266`)   | `Game_ReturnFromShop`        |
-| `Game_AbilityMenuUpdate` | `Game_LoadAbilityMenu` | `BATE` (`0x257`)   | `Game_ReturnFromAbilityMenu` |
-| `Game_ShisuUpdate`       | `Game_LoadStatusMenu`  | `SHISU` (`0x265`)  | `Game_ReturnFromStatusMenu`  |
-| `Game_RunCampMenu`       | `Game_LoadCampMenu`    | `START` (`0x268`)  | `func_801E1680` `[inferred]` |
+|State handler|Open|Archive|Close|
+|-|-|-|-|
+|`Game_MenuUpdate`|`Game_LoadMenuOverlay`|`STATUS` (`0x269`)|`Game_ReturnFromMenu`|
+|`Game_ShopUpdate`|`Game_ShopLoadOverlay`|`SHOP` (`0x266`)|`Game_ReturnFromShop`|
+|`Game_AbilityMenuUpdate`|`Game_LoadAbilityMenu`|`BATE` (`0x257`)|`Game_ReturnFromAbilityMenu`|
+|`Game_ShisuUpdate`|`Game_LoadStatusMenu`|`SHISU` (`0x265`)|`Game_ReturnFromStatusMenu`|
+|`Game_RunCampMenu`|`Game_LoadCampMenu`|`START` (`0x268`)|`func_801E1680` `[inferred]`|
 
 Every open handler streams the archive, waits, copies the palette (`GFX_PaletteCopy`), raises `g_GfxPalettePending` and advances the entry substate. Each archive writes its code to `0x801D0C00`, graphics to two VRAM blocks, and a sound bank to SPU bank 1 (`START` also has an LZ77 bank at `0x8003B800` and `SHOP` more code at `0x801EEC00`).
 
@@ -222,13 +222,13 @@ Every open handler streams the archive, waits, copies the palette (`GFX_PaletteC
 
 The village events stream `COMMU01` to `COMMU05` from `emi/etc/commu00/00`, one event step each, and every one blocks the walk (`AREA_WALK_BUSY_ALL`):
 
-| Function            | Archive                                     | Condition                                    |
-| ------------------- | ------------------------------------------- | -------------------------------------------- |
-| `Fairy_LoadCommu01` | `COMMU01` (`0x259`)                         | none                                         |
-| `Fairy_LoadCommu02` | `COMMU02B` (`0x25B`) or `COMMU02` (`0x25A`) | `COMMU02B` when `g_SceneEventSelection` is 3 |
-| `Fairy_LoadCommu03` | `COMMU03` (`0x25C`)                         | none                                         |
-| `Fairy_LoadCommu04` | `COMMU04` (`0x25D`)                         | the game is not showing a message            |
-| `Fairy_LoadCommu05` | `COMMU05` (`0x25E`)                         | fairies are pending or being updated         |
+|Function|Archive|Condition|
+|-|-|-|
+|`Fairy_LoadCommu01`|`COMMU01` (`0x259`)|none|
+|`Fairy_LoadCommu02`|`COMMU02B` (`0x25B`) or `COMMU02` (`0x25A`)|`COMMU02B` when `g_SceneEventSelection` is 3|
+|`Fairy_LoadCommu03`|`COMMU03` (`0x25C`)|none|
+|`Fairy_LoadCommu04`|`COMMU04` (`0x25D`)|the game is not showing a message|
+|`Fairy_LoadCommu05`|`COMMU05` (`0x25E`)|fairies are pending or being updated|
 
 Each archive writes the event code to `0x801D0C00`, graphics to VRAM, two RAM blocks at `0x80033A00` and `0x80033C00` and a sound bank to SPU bank 1. `Fairy_ReloadPartyBank` restores the `PL` character sprites when the event ends. What each of the five events is in the village is `[unknown]`.
 
@@ -296,14 +296,14 @@ XA audio plays straight from the disc to the SPU and never passes through main R
 
 `SND_XAUpdate (exe/slus_004_22@0x801638B0)` runs one state per frame from `g_SndXAStates (exe/slus_004_22@0x80183274)`: 0 idle, 1 seek, 2 seek result, 3 set filter and start reading, 4 progress, 5 read the position until it reaches the end bound, 6 pause with a CD volume fade, 7 pause result, 8 wait for sync. A timeout of 181 ticks allows up to 6 retries. `SND_XAStartStream` clears the state byte, so `EMI_IsReady` is false until state 7. The callers are:
 
-| Caller                                                      | Key                       | When                               |
-| ----------------------------------------------------------- | ------------------------- | ---------------------------------- |
-| `Scene_RunInn`, `ClearImage`, `func_801D65A0` (`menu/shop`) | `0`                       | inn and save events                |
-| `Scene_RunGeneFound` (`emi/etc/game/00`)                    | `9`                       | a field event                      |
-| `func_801AB458` (`emi/etc/game/00`)                         | the `u16` in the script   | actor script op `0x89`             |
-| `func_801F23A4` (`commu00`)                                 | `8` or `10`               | a Fairy Village event              |
-| `func_801DDF50` (`battle/03`)                               | `0x1000 +` an entry value | a battle cue; the `BMAG_XA` stream |
-| `scena03` (`278.c`), `scena17` (`B1C.c`)                    | `2`, `8`                  | scenario events                    |
+|Caller|Key|When|
+|-|-|-|
+|`Scene_RunInn`, `ClearImage`, `func_801D65A0` (`menu/shop`)|`0`|inn and save events|
+|`Scene_RunGeneFound` (`emi/etc/game/00`)|`9`|a field event|
+|`func_801AB458` (`emi/etc/game/00`)|the `u16` in the script|actor script op `0x89`|
+|`func_801F23A4` (`commu00`)|`8` or `10`|a Fairy Village event|
+|`func_801DDF50` (`battle/03`)|`0x1000 +` an entry value|a battle cue; the `BMAG_XA` stream|
+|`scena03` (`278.c`), `scena17` (`B1C.c`)|`2`, `8`|scenario events|
 
 None of these callers polls `EMI_IsReady`.
 
@@ -317,36 +317,36 @@ The only movie code is in `LOGO.EXE`, which [boot](../../systems/boot/#the-logo-
 
 ## Data and limits
 
-| Data                        | Type                  | Address                      | Role                                                                          |
-| --------------------------- | --------------------- | ---------------------------- | ----------------------------------------------------------------------------- |
-| `g_EmiSlotLbas`             | `u32[]`               | `exe/slus_004_22@0x80182444` | slot id to LBA                                                                |
-| `g_EmiEntryTypes`           | `u32[11]`             | `exe/slus_004_22@0x80183248` | entry type to handler                                                         |
-| `g_CdStateHandlers`         | `u32[]`               | `exe/slus_004_22@0x80149C3C` | CD step functions                                                             |
-| `g_EmiRingSteps`            | `SystemDispatchFuncs` | `exe/slus_004_22@0x80149C60` | ring slot state to drain function                                             |
-| `g_EmiStreamMode`           | `u8`                  | `exe/slus_004_22@0x80146840` | CD owner: 0 idle, 1 EMI, 2 XA                                                 |
-| `g_EmiStreamState`          | `u8`                  | `exe/slus_004_22@0x80146494` | stream state byte; 3 means ready                                              |
-| `g_EmiLoadedCharacterIndex` | `u8`                  | `exe/slus_004_22@0x80145024` | loaded party combination; bit 7 marks the `PL` character sprites; `0xFF` none |
-| `D_80181B34`                | `u8[20][3]`           | `exe/slus_004_22@0x80181B34` | characters of each party combination                                          |
-| `g_BGMTracks`               | `BGMTrack[165]`       | `exe/slus_004_22@0x80181EB8` | track to `BGM` slot, SEP package, sequence                                    |
-| `g_BossArchiveSlots`        | `u16[42]`             | `emi/etc/game/00@0x801CD86C` | battle archive: `BATTLE` (6) or a `BOSS` slot                                 |
-| `g_EmiStreamFlags`          | `u8`                  | `exe/slus_004_22@0x80146854` | stream flags; bit `0x20` loads only leading audio entries                     |
-| `g_EmiRingBase`             | `u32`                 | `exe/slus_004_22@0x80146464` | ring base, `0x800E4800`                                                       |
-| `g_SndXAStates`             | `u32[55]`             | `exe/slus_004_22@0x80183274` | XA state table                                                                |
-| `g_GameBattleSubstates`     | `Callback[8]`         | `emi/etc/game/00@0x801C7B54` | battle entry functions                                                        |
-| `g_ScenarioHandlers`        | `void*[20]`           | `emi/etc/game/00@0x801C8454` | the 20 scenario controller pointers                                           |
+|Data|Type|Address|Role|
+|-|-|-|-|
+|`g_EmiSlotLbas`|`u32[]`|`exe/slus_004_22@0x80182444`|slot id to LBA|
+|`g_EmiEntryTypes`|`u32[11]`|`exe/slus_004_22@0x80183248`|entry type to handler|
+|`g_CdStateHandlers`|`u32[]`|`exe/slus_004_22@0x80149C3C`|CD step functions|
+|`g_EmiRingSteps`|`SystemDispatchFuncs`|`exe/slus_004_22@0x80149C60`|ring slot state to drain function|
+|`g_EmiStreamMode`|`u8`|`exe/slus_004_22@0x80146840`|CD owner: 0 idle, 1 EMI, 2 XA|
+|`g_EmiStreamState`|`u8`|`exe/slus_004_22@0x80146494`|stream state byte; 3 means ready|
+|`g_EmiLoadedCharacterIndex`|`u8`|`exe/slus_004_22@0x80145024`|loaded party combination; bit 7 marks the `PL` character sprites; `0xFF` none|
+|`D_80181B34`|`u8[20][3]`|`exe/slus_004_22@0x80181B34`|characters of each party combination|
+|`g_BGMTracks`|`BGMTrack[165]`|`exe/slus_004_22@0x80181EB8`|track to `BGM` slot, SEP package, sequence|
+|`g_BossArchiveSlots`|`u16[42]`|`emi/etc/game/00@0x801CD86C`|battle archive: `BATTLE` (6) or a `BOSS` slot|
+|`g_EmiStreamFlags`|`u8`|`exe/slus_004_22@0x80146854`|stream flags; bit `0x20` loads only leading audio entries|
+|`g_EmiRingBase`|`u32`|`exe/slus_004_22@0x80146464`|ring base, `0x800E4800`|
+|`g_SndXAStates`|`u32[55]`|`exe/slus_004_22@0x80183274`|XA state table|
+|`g_GameBattleSubstates`|`Callback[8]`|`emi/etc/game/00@0x801C7B54`|battle entry functions|
+|`g_ScenarioHandlers`|`void*[20]`|`emi/etc/game/00@0x801C8454`|the 20 scenario controller pointers|
 
 ## Open questions
 
-| Question                                                                                               | What would settle it                                                                                     |
-| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| What restores the non-audio data after a battle                                                        | `Battle_ReloadAreaAudio` reloads only area audio, and `BATTLE.EMI` writes the text table at `0x8001A000` |
-| Whether anything awaits the completion of a `LoadImage`                                                | Read the draw and loader code for a `DrawSync` after the upload                                          |
-| Whether a wider game state keeps `SND_XAStartStream` from starting during an EMI stream                | No check exists in its callers; trace a run that plays XA during a load                                  |
-| Callers of `0x263` (`MTEST`) and `0x264` (`RTEST`)                                                     | No constant or table holds them; they may be unused test archives                                        |
-| Where `COMMU00` first loads on entry to the Fairy Village                                              | The menu close handlers reload it; the first load is in no caller read                                   |
-| What `COMMU01` to `COMMU05` are in the village                                                         | Read the event code at `0x801D0C00` in each archive                                                      |
-| Which pointer table picks each battle form archive (`D_800B4A64`, `D_800B4A68`) and what the forms are | Find where the two pointers are set, and read the `BRT`, `CRYU`, `DRG`, `PAPY`, `RT` and `RYU` archives  |
-| The conditions in `Game_EnterArea` that choose a world or area change                                  | The function branches on state values not yet traced                                                     |
+|Question|What would settle it|
+|-|-|
+|What restores the non-audio data after a battle|`Battle_ReloadAreaAudio` reloads only area audio, and `BATTLE.EMI` writes the text table at `0x8001A000`|
+|Whether anything awaits the completion of a `LoadImage`|Read the draw and loader code for a `DrawSync` after the upload|
+|Whether a wider game state keeps `SND_XAStartStream` from starting during an EMI stream|No check exists in its callers; trace a run that plays XA during a load|
+|Callers of `0x263` (`MTEST`) and `0x264` (`RTEST`)|No constant or table holds them; they may be unused test archives|
+|Where `COMMU00` first loads on entry to the Fairy Village|The menu close handlers reload it; the first load is in no caller read|
+|What `COMMU01` to `COMMU05` are in the village|Read the event code at `0x801D0C00` in each archive|
+|Which pointer table picks each battle form archive (`D_800B4A64`, `D_800B4A68`) and what the forms are|Find where the two pointers are set, and read the `BRT`, `CRYU`, `DRG`, `PAPY`, `RT` and `RYU` archives|
+|The conditions in `Game_EnterArea` that choose a world or area change|The function branches on state values not yet traced|
 
 ## Sources and confidence
 

@@ -7,13 +7,13 @@ Every string in the game is a byte string in one custom encoding. Dialogue sits 
 
 ## Where the data is
 
-| What                                             | Where                                                                                                                                                                               |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Area dialogue                                    | the entry that loads at `0x80010000` in each `WORLDn/AREAnnn.EMI`: entry 11 in 162 of the 165 text tables ([area message table](../../formats/area/#0x80010000-area-message-table)) |
-| Shared strings                                   | the 44 entries that load at `0x8001A000`: `BOSS#11`, `BOSS#8`, `BATTLE#11`, `FIRST.EMI#11` and `AFLDKWA.EMI#0` ([references](../../data/text/#references))                          |
-| Item, weapon, armor, accessory and ability names | the name field of each row of the [`GAME.EMI` tables](../../data/records/#gameemi-fixed-tables)                                                                                     |
-| Enemy and fairy names                            | the 1,160-byte encounter block of each area archive ([name tables](../../data/text/#fixed-width-name-tables))                                                                       |
-| Character and master names                       | the first five bytes of each character record in `START.EMI#8` and `STATUS.EMI#0`; master names in `AFLDKWA.EMI#0` and `FIRST.EMI#11`                                               |
+|What|Where|
+|-|-|
+|Area dialogue|the entry that loads at `0x80010000` in each `WORLDn/AREAnnn.EMI`: entry 11 in 162 of the 165 text tables ([area message table](../../formats/area/#0x80010000-area-message-table))|
+|Shared strings|the 44 entries that load at `0x8001A000`: `BOSS#11`, `BOSS#8`, `BATTLE#11`, `FIRST.EMI#11` and `AFLDKWA.EMI#0` ([references](../../data/text/#references))|
+|Item, weapon, armor, accessory and ability names|the name field of each row of the [`GAME.EMI` tables](../../data/records/#gameemi-fixed-tables)|
+|Enemy and fairy names|the 1,160-byte encounter block of each area archive ([name tables](../../data/text/#fixed-width-name-tables))|
+|Character and master names|the first five bytes of each character record in `START.EMI#8` and `STATUS.EMI#0`; master names in `AFLDKWA.EMI#0` and `FIRST.EMI#11`|
 
 ## What to change
 

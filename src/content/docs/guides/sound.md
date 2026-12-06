@@ -7,12 +7,12 @@ The game plays sound by two routes: the SPU synthesizes music and effects from s
 
 ## Where the data is
 
-| Task                        | Where                                                                                                                                                                                                                                                                                                                                                |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sound effects               | An effect bank is a pair of VAB entries (types 6 and 7) plus a cue table (type 8). Banks sit in `BATTLE/COMN_SE.EMI`, `BATTLE/BATL_SE.EMI`, `ETC/A085SE2.EMI`, `ETC/A108SE2.EMI`, the 200 `BENEMY` enemy archives, the `BMAGIC` spell archives and the area archives. The disc holds 904 cue tables ([entry types](../../formats/emi/#entry-types)). |
-| Music                       | A SEP package (type 10) beside its bank in `BIN/BGM/BGMxxx.EMI`. The disc holds 119 packages: 81 in `BGM`, 35 in `BOSS`, 2 in `BATTLE` and 1 in `ETC`. Each holds 4 sequences.                                                                                                                                                                       |
-| Sound banks                 | Every audio-bearing archive holds a VAB as two entries: a header (VH, type 6) and a body (VB, type 7). The disc holds 1,020 pairs.                                                                                                                                                                                                                   |
-| Streamed voices and effects | XA audio sits in three files: `BIN/SCE_XA/S_XA00.STR`, `BIN/SCE_XA/VOICE.STR` and `BIN/BMAG_XA/MAGIC00.STR`. Each is a stream of 2,336-byte sectors that interleaves several channels. `LOGO/CAPCOM30.STR` is the Capcom logo movie ([files](../../formats/str/#files)).                                                                             |
+|Task|Where|
+|-|-|
+|Sound effects|An effect bank is a pair of VAB entries (types 6 and 7) plus a cue table (type 8). Banks sit in `BATTLE/COMN_SE.EMI`, `BATTLE/BATL_SE.EMI`, `ETC/A085SE2.EMI`, `ETC/A108SE2.EMI`, the 200 `BENEMY` enemy archives, the `BMAGIC` spell archives and the area archives. The disc holds 904 cue tables ([entry types](../../formats/emi/#entry-types)).|
+|Music|A SEP package (type 10) beside its bank in `BIN/BGM/BGMxxx.EMI`. The disc holds 119 packages: 81 in `BGM`, 35 in `BOSS`, 2 in `BATTLE` and 1 in `ETC`. Each holds 4 sequences.|
+|Sound banks|Every audio-bearing archive holds a VAB as two entries: a header (VH, type 6) and a body (VB, type 7). The disc holds 1,020 pairs.|
+|Streamed voices and effects|XA audio sits in three files: `BIN/SCE_XA/S_XA00.STR`, `BIN/SCE_XA/VOICE.STR` and `BIN/BMAG_XA/MAGIC00.STR`. Each is a stream of 2,336-byte sectors that interleaves several channels. `LOGO/CAPCOM30.STR` is the Capcom logo movie ([files](../../formats/str/#files)).|
 
 ## What to change
 

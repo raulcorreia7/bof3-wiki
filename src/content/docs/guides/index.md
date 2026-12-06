@@ -9,15 +9,15 @@ Every change to the *Breath of Fire III* disc follows one cycle: find the entry,
 
 *In place* means the guide lists the fields to edit. *Partly* means some data is editable only as raw bytes.
 
-| Task                                       | Write path         | Not yet known                                                           |
-| ------------------------------------------ | ------------------ | ----------------------------------------------------------------------- |
-| [Edit text and dialogue](text/)            | in place (strings) | glyph-less bytes, window layout, a map from a text id to its string     |
-| [Edit items, skills and shops](items/)     | partly             | the shop and master-skill fields, some unnamed bytes, ability flag bits |
-| [Edit characters and enemies](characters/) | in place           | the unnamed spans of the character and enemy records                    |
-| [Edit sound and music](sound/)             | partly             | the area-to-music map, the SPU memory budget, an encoder for XA audio   |
-| [Edit maps and scripts](maps/)             | partly             | script opcodes, the meaning of cell values                              |
-| [Edit graphics and textures](graphics/)    | partly             | depth and palette of 348 of 593 textures, the pixel format of sprites   |
-| [Edit saves](saves/)                       | partly             | the unnamed payload bytes                                               |
+|Task|Write path|Not yet known|
+|-|-|-|
+|[Edit text and dialogue](text/)|in place (strings)|glyph-less bytes, window layout, a map from a text id to its string|
+|[Edit items, skills and shops](items/)|partly|the shop and master-skill fields, some unnamed bytes, ability flag bits|
+|[Edit characters and enemies](characters/)|in place|the unnamed spans of the character and enemy records|
+|[Edit sound and music](sound/)|partly|the area-to-music map, the SPU memory budget, an encoder for XA audio|
+|[Edit maps and scripts](maps/)|partly|script opcodes, the meaning of cell values|
+|[Edit graphics and textures](graphics/)|partly|depth and palette of 348 of 593 textures, the pixel format of sprites|
+|[Edit saves](saves/)|partly|the unnamed payload bytes|
 
 ## The editing cycle
 

@@ -7,35 +7,35 @@ A save is one file on a PlayStation memory card: a 512-byte standard save frame 
 
 ## File summary
 
-| Fact                   | Value                                                                     |
-| ---------------------- | ------------------------------------------------------------------------- |
-| File name              | `BASLUS-00422BOF3` followed by a two-digit slot number (`%02d`)           |
-| Listing prefix         | the first 16 characters of the name, `SAVE_ScanDirectory(..., 0x10)`      |
-| Blocks per save        | 1 (8 KiB); the file is created with block count 1                         |
-| Bytes written and read | 4,784 from file offset 0, rounded up to 4,864                             |
-| RAM image              | `0x800C1800`; file offset `n` is at `0x800C1800 + n`                      |
-| Slots in the save menu | 3 (the listing keeps names whose last digit is 0 to 2)                    |
-| Card capacity check    | 15 blocks: `total + (blocks << 13) > 0x1E000` fails with a capacity event |
+|Fact|Value|
+|-|-|
+|File name|`BASLUS-00422BOF3` followed by a two-digit slot number (`%02d`)|
+|Listing prefix|the first 16 characters of the name, `SAVE_ScanDirectory(..., 0x10)`|
+|Blocks per save|1 (8 KiB); the file is created with block count 1|
+|Bytes written and read|4,784 from file offset 0, rounded up to 4,864|
+|RAM image|`0x800C1800`; file offset `n` is at `0x800C1800 + n`|
+|Slots in the save menu|3 (the listing keeps names whose last digit is 0 to 2)|
+|Card capacity check|15 blocks: `total + (blocks << 13) > 0x1E000` fails with a capacity event|
 
 `SAVE_TransferFile` rounds the size up to a multiple of 128, giving 4,864 bytes. The rest of the 8 KiB block holds whatever file creation left; no reader looks at it (`[inferred]`).
 
 ## Layout
 
-| Offset   |  Size | Type       | Name           | Meaning                                                             |
-| -------- | ----: | ---------- | -------------- | ------------------------------------------------------------------- |
-| `0x0000` |     2 | `char[2]`  | `magic`        | ASCII `SC`                                                          |
-| `0x0002` |     1 | `u8`       | `icon_flag`    | icon display flag: `0x11`, `0x12` or `0x13` (1, 2 or 3 icon frames) |
-| `0x0003` |     1 | `u8`       | `block_count`  | block count (the game passes 1)                                     |
-| `0x0004` |    64 | `u8[64]`   | `title`        | Shift-JIS, zero padded                                              |
-| `0x0044` |    28 | `u8[28]`   | unnamed        | zero                                                                |
-| `0x0060` |    32 | `u16[16]`  | `icon_palette` | 16 colors                                                           |
-| `0x0080` |   128 | `u8[128]`  | `icon_frame0`  | 16x16 pixels, 4 bits per pixel                                      |
-| `0x0100` |   128 | `u8[128]`  | `icon_frame1`  | same format                                                         |
-| `0x0180` |   128 | `u8[128]`  | `icon_frame2`  | same format                                                         |
-| `0x0200` | 4,272 | `u8[4272]` | `payload`      | a copy of the game state from RAM `0x801448D8` to `0x80145987`      |
-| `0x0270` |     2 | `u16`      | `checksum`     | inside the payload (payload offset `0x70`)                          |
-| `0x12B0` |    80 | `u8[80]`   | `transfer_pad` | zero pad written by the transfer                                    |
-| `0x1300` | 3,328 |            | unnamed        | not written by the game                                             |
+|Offset|Size|Type|Name|Meaning|
+|-|-:|-|-|-|
+|`0x0000`|2|`char[2]`|`magic`|ASCII `SC`|
+|`0x0002`|1|`u8`|`icon_flag`|icon display flag: `0x11`, `0x12` or `0x13` (1, 2 or 3 icon frames)|
+|`0x0003`|1|`u8`|`block_count`|block count (the game passes 1)|
+|`0x0004`|64|`u8[64]`|`title`|Shift-JIS, zero padded|
+|`0x0044`|28|`u8[28]`|unnamed|zero|
+|`0x0060`|32|`u16[16]`|`icon_palette`|16 colors|
+|`0x0080`|128|`u8[128]`|`icon_frame0`|16x16 pixels, 4 bits per pixel|
+|`0x0100`|128|`u8[128]`|`icon_frame1`|same format|
+|`0x0180`|128|`u8[128]`|`icon_frame2`|same format|
+|`0x0200`|4,272|`u8[4272]`|`payload`|a copy of the game state from RAM `0x801448D8` to `0x80145987`|
+|`0x0270`|2|`u16`|`checksum`|inside the payload (payload offset `0x70`)|
+|`0x12B0`|80|`u8[80]`|`transfer_pad`|zero pad written by the transfer|
+|`0x1300`|3,328||unnamed|not written by the game|
 
 `SAVE_BuildFileHeader (emi/etc/start/09@0x801EF27C)` writes bytes `0x00` to `0x1FF`. The call `SAVE_BuildSlotImage (emi/etc/shop/00@0x801D69E0)` passes block count 1 and flag `0x13`.
 
@@ -45,19 +45,19 @@ The payload is the save work block, 4,272 bytes of live game state from `0x80144
 
 The BIOS card menu shows one to three 16x16 icon frames, copied from three records in the game's own overlay. Each record is 192 bytes in Sony TIM layout:
 
-| Part        | Size | Content                                                 |
-| ----------- | ---: | ------------------------------------------------------- |
-| TIM header  |    8 | magic `0x10`, flags `8` (4 bits per pixel, with a CLUT) |
-| CLUT block  |   44 | 16 colors, VRAM position (256, 480)                     |
-| image block |  140 | 4 by 16 words                                           |
+|Part|Size|Content|
+|-|-:|-|
+|TIM header|8|magic `0x10`, flags `8` (4 bits per pixel, with a CLUT)|
+|CLUT block|44|16 colors, VRAM position (256, 480)|
+|image block|140|4 by 16 words|
 
 `SAVE_BuildFileHeader` copies the 32-byte CLUT of icon 0 to file offset `0x60` and a 128-byte pixel block to each of `0x80`, `0x100` and `0x180`. The flag byte at `0x02` decides which icon feeds which frame:
 
-|   Flag | Frame 0 | Frame 1 | Frame 2 |
-| -----: | ------: | ------: | ------: |
-| `0x11` |  icon 0 |  icon 0 |  icon 0 |
-| `0x12` |  icon 0 |  icon 1 |  icon 1 |
-| `0x13` |  icon 0 |  icon 1 |  icon 2 |
+|Flag|Frame 0|Frame 1|Frame 2|
+|-:|-:|-:|-:|
+|`0x11`|icon 0|icon 0|icon 0|
+|`0x12`|icon 0|icon 1|icon 1|
+|`0x13`|icon 0|icon 1|icon 2|
 
 The game always saves with `0x13`. Only the CLUT of icon 0 is used, so the icons share one palette. Nothing reads the TIM headers or uploads them to VRAM.
 
@@ -90,13 +90,13 @@ To patch a save, change bytes in `0x200..0x12B0`, set the halfword at `0x270` to
 
 The overlay `etc/start/09` holds the card routines; the save menu and shop overlay carry copies of some.
 
-| Function (all `emi/etc/start/09`)    | Role                                                                                                                                                                                       |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `SAVE_AccessFile (@0x801EEC30)`      | waits for the card, opens the file and transfers it. Modes: 0 probe, 1 read, 2 write, `0x200` create then reopen to write. Its first parameter is the block count, not a port              |
-| `SAVE_OpenFile (@0x801EF96C)`        | builds the path with prefix `bu00:` or `bu10:` from `g_SaveCardPort`, then `open`. The creation flag is the block count shifted left 16 bits, ORed with `0x200`. It retries for 120 frames |
-| `SAVE_TransferFile (@0x801EFB44)`    | `lseek`, then `read` or `write` at `0x800C1800 + offset`. The size rounds up and the offset rounds down to a multiple of 128                                                               |
-| `SAVE_ScanDirectory (@0x801EFCA8)`   | `firstfile` and `nextfile` over the `BASLUS-00422BOF3` pattern into `D_8018E990` (24-byte entries: name 20, size 4)                                                                        |
-| `SAVE_BuildFileHeader (@0x801EF27C)` | writes bytes 0 to 3, the title, the palette and the frames                                                                                                                                 |
+|Function (all `emi/etc/start/09`)|Role|
+|-|-|
+|`SAVE_AccessFile (@0x801EEC30)`|waits for the card, opens the file and transfers it. Modes: 0 probe, 1 read, 2 write, `0x200` create then reopen to write. Its first parameter is the block count, not a port|
+|`SAVE_OpenFile (@0x801EF96C)`|builds the path with prefix `bu00:` or `bu10:` from `g_SaveCardPort`, then `open`. The creation flag is the block count shifted left 16 bits, ORed with `0x200`. It retries for 120 frames|
+|`SAVE_TransferFile (@0x801EFB44)`|`lseek`, then `read` or `write` at `0x800C1800 + offset`. The size rounds up and the offset rounds down to a multiple of 128|
+|`SAVE_ScanDirectory (@0x801EFCA8)`|`firstfile` and `nextfile` over the `BASLUS-00422BOF3` pattern into `D_8018E990` (24-byte entries: name 20, size 4)|
+|`SAVE_BuildFileHeader (@0x801EF27C)`|writes bytes 0 to 3, the title, the palette and the frames|
 
 The save menu reads 28 bytes at file offset `0xEA0`; the transfer rounds the offset down to `0xE80` and the size up to 128, fetching `0xE80` to `0xEFF`. That span holds the save name (`+0xEA0`), portrait ids (`+0xEA5`), level (`+0xEA8`), timer (`+0xEAC`) and fairy job (`+0xEF0`). The BIOS owns the card directory (block 0 and its 128-byte frames); the game never writes it. Raw 128 KiB emulator images and DexDrive headers wrap this format outside the game.
 
