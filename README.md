@@ -23,14 +23,24 @@ The wiki needs no game data and no disc image.
 ```sh
 git clone https://github.com/raulcorreia7/bof3-wiki.git
 cd bof3-wiki
-npm ci
+make setup
 ```
 
-## Build
+## Commands
 
-```sh
-npm run build    # writes dist/ (pages, search index, llms.txt, sitemap) and validates links
-```
+`make help` lists them; each runs the `npm run` script of the same purpose.
+
+| Command          | Does                                                                            |
+| ---------------- | ------------------------------------------------------------------------------- |
+| `make help`      | List the targets (default).                                                     |
+| `make setup`     | Install the locked npm dependencies.                                            |
+| `make doctor`    | List the host tools the targets need and which are missing.                     |
+| `make build`     | Build `dist/`: pages, search index, `llms.txt`, sitemap; validates links.       |
+| `make format`    | Format with dprint; `CHECK=1` only verifies.                                    |
+| `make lint`      | Check that every page follows the template.                                     |
+| `make check`     | The full gate: format, page template, build, diagrams (needs Chrome) and links. |
+| `make clean`     | Remove the built `dist/`.                                                       |
+| `make distclean` | Also remove `node_modules`.                                                     |
 
 ## Run
 
@@ -38,13 +48,7 @@ npm run build    # writes dist/ (pages, search index, llms.txt, sitemap) and val
 npm run dev      # live preview at http://localhost:4321/bof3-wiki/
 ```
 
-## Check
-
-```sh
-npm run check                 # format, page template, build, diagrams (needs Chrome) and links
-npx dprint fmt                # fix the format
-python3 tools/check_sources.py ../bof3-decomp  # every Source: link; needs a decompilation checkout
-```
+Check every `Source:` link with `python3 tools/check_sources.py ../bof3-decomp` (needs a decompilation checkout).
 
 ## Next
 
