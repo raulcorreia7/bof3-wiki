@@ -9,29 +9,29 @@ Besides the field, the game runs full-screen modes. Most stream their code from 
 
 The [glossary](../../appendix/glossary/) defines request code and entry state.
 
-| Term            | Meaning                                                                                                                                                                      |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Entry substate  | `g_GameEntrySubstate`: index into the 3 or 4 entry handler table that the state owns.                                                                                        |
-| Menu step bytes | `D_80148650`, `D_80148651`, `D_80148652`: the step and sub-steps that STATUS, SHOP, BATE and SHISU dispatch on.                                                              |
-| Scene event     | An entry of `g_SceneEvents[64]` (`0x801C84BC`), selected by `D_801448EB` and stepped by `D_801448EC`. It runs inside the field state ([scenario](../scenario/#event-stage)). |
+|Term|Meaning|
+|-|-|
+|Entry substate|`g_GameEntrySubstate`: index into the 3 or 4 entry handler table that the state owns.|
+|Menu step bytes|`D_80148650`, `D_80148651`, `D_80148652`: the step and sub-steps that STATUS, SHOP, BATE and SHISU dispatch on.|
+|Scene event|An entry of `g_SceneEvents[64]` (`0x801C84BC`), selected by `D_801448EB` and stepped by `D_801448EC`. It runs inside the field state ([scenario](../scenario/#event-stage)).|
 
 ## From request to screen
 
 `Game_UpdateField (emi/etc/game/00@0x80197378)` is entry state 2. Each frame it maps the request code to the next entry state ([phases](../phases/) covers codes 2 to 5).
 
-| Request or trigger                                                 | Entry state | Overlay (slot)                   | Screen                                                          |
-| ------------------------------------------------------------------ | ----------: | -------------------------------- | --------------------------------------------------------------- |
-| Code 1, written by `func_801B2A00` (actor step table `D_801CD110`) |           3 | STATUS (`0x269`), start/08       | The in-game menu. The button that triggers it is `[unknown]`.   |
-| Code 6, written by `Party_JoinMember` when the party is full       |           7 | SHOP (`0x266`)                   | Step 6 (`Menu_RunPartySwap`), a party-swap screen.              |
-| Actor of type 5 (`func_801A18C8`)                                  |           7 | SHOP                             | Step = actor field `+0x18` plus 2.                              |
-| Scene event 10 (inn), cases 6 and 23 (`Scene_RunInn`)              |           7 | SHOP                             | Step = `D_80148698` plus 2. Step 3 is the inn.                  |
-| Code 7, written by `scena06` (`func_801F97C0`, `func_801F9DF4`)    |           9 | BATE (`0x257`)                   | Equipment screen or stat tally for record 7, by `D_8018E244`.   |
-| Code 8, written by `scena11` (`func_801F8B84`)                     |          10 | SHISU (`0x265`)                  | Item minigame with a score and a rank from 0 to 5.              |
-| Code 9, Start in the field (`func_801B5910`, `func_80167428`)      |          11 | none (field overlay)             | Scene dispatch with camera control. `[inferred]` Start meaning. |
-| Area load flag `0x08` (`g_GameRequestFlags & 8`)                   |           8 | `area030/04` at `0x801D0C00`     | The fishing pond.                                               |
-| Scene event 4 (`g_SceneEvents[4]`)                                 |   2 (stays) | SISYOU (`0x267`)                 | The master menu. The trigger is `[unknown]`.                    |
-| Area load flag `0x10`                                              |   2 (stays) | COMMU00 (`0x258`), COMMU01 to 05 | The fairy village.                                              |
-| Area load flag `0x01`                                              |  2, mode 10 | World area overlay               | The world map. The map code is `[inferred]`.                    |
+|Request or trigger|Entry state|Overlay (slot)|Screen|
+|-|-:|-|-|
+|Code 1, written by `func_801B2A00` (actor step table `D_801CD110`)|3|STATUS (`0x269`), start/08|The in-game menu. The button that triggers it is `[unknown]`.|
+|Code 6, written by `Party_JoinMember` when the party is full|7|SHOP (`0x266`)|Step 6 (`Menu_RunPartySwap`), a party-swap screen.|
+|Actor of type 5 (`func_801A18C8`)|7|SHOP|Step = actor field `+0x18` plus 2.|
+|Scene event 10 (inn), cases 6 and 23 (`Scene_RunInn`)|7|SHOP|Step = `D_80148698` plus 2. Step 3 is the inn.|
+|Code 7, written by `scena06` (`func_801F97C0`, `func_801F9DF4`)|9|BATE (`0x257`)|Equipment screen or stat tally for record 7, by `D_8018E244`.|
+|Code 8, written by `scena11` (`func_801F8B84`)|10|SHISU (`0x265`)|Item minigame with a score and a rank from 0 to 5.|
+|Code 9, Start in the field (`func_801B5910`, `func_80167428`)|11|none (field overlay)|Scene dispatch with camera control. `[inferred]` Start meaning.|
+|Area load flag `0x08` (`g_GameRequestFlags & 8`)|8|`area030/04` at `0x801D0C00`|The fishing pond.|
+|Scene event 4 (`g_SceneEvents[4]`)|2 (stays)|SISYOU (`0x267`)|The master menu. The trigger is `[unknown]`.|
+|Area load flag `0x10`|2 (stays)|COMMU00 (`0x258`), COMMU01 to 05|The fairy village.|
+|Area load flag `0x01`|2, mode 10|World area overlay|The world map. The map code is `[inferred]`.|
 
 Every screen state has three substates: 0 starts the overlay stream and waits for `EMI_IsReady`; the middle one runs one screen frame and `UI_PanelUpdateTasks`; the last re-streams the character sprites (`EMI_ArchiveLoadFamily`, `PL` family) and returns to state 2 with `g_GameEntrySubstate = 0` and `g_GameStateIndex = 0`. Return calls: `Game_ReturnFromMenu` (state 3), `Game_ReturnFromShop` (7), `GameRunMapLoadHandshake` (9, 10), `func_801985C8` (8, back to state 1); code 9 returns by code 0.
 
@@ -41,22 +41,22 @@ The state functions are `Game_MenuUpdate (emi/etc/game/00@0x801975E4)` (state 3)
 
 Code 1 calls `UI_ModeSet(2)` and `func_80198BC4(0)`, then sets state 3, substate 0. The substates are `g_GameEntryHandlers` (`0x801C7B44`):
 
-| Substate | Function (`emi/etc/game/00`) | Work                                                                                         |
-| -------: | ---------------------------- | -------------------------------------------------------------------------------------------- |
-|        0 | `Game_LoadMenuOverlay`       | Stream STATUS, copy palettes 1 and 2, `D_80148650 = 0`, `UI_ModeSet(3)`, `func_80198C38(1)`. |
-|        1 | `Game_UpdateMenuFrame`       | `Game_ScenarioUpdate`, `Menu_DispatchStep`, `UI_PanelUpdateTasks`.                           |
-|        2 | `Game_ReturnFromMenu`        | Leave: restore the character sprites, reload the fairy village, re-enter the area, state 2.  |
+|Substate|Function (`emi/etc/game/00`)|Work|
+|-:|-|-|
+|0|`Game_LoadMenuOverlay`|Stream STATUS, copy palettes 1 and 2, `D_80148650 = 0`, `UI_ModeSet(3)`, `func_80198C38(1)`.|
+|1|`Game_UpdateMenuFrame`|`Game_ScenarioUpdate`, `Menu_DispatchStep`, `UI_PanelUpdateTasks`.|
+|2|`Game_ReturnFromMenu`|Leave: restore the character sprites, reload the fairy village, re-enter the area, state 2.|
 
 `Menu_DispatchStep (emi/etc/start/08@0x801D1740)` runs `D_801EC35C[D_80148650]`, nine step functions. The program is STATUS entry 0. The start menu (New Game, Load Game) runs the same bytes from `START.EMI` entry 8, a copy of `BIN/ETC/STATUS.EMI` entry 0. The roles of the nine steps are `[unknown]`. The load-game steps are in [saving](../saving/).
 
 `Game_ReturnFromMenu` leaves in one of four ways, by the conditions in the table:
 
-| Condition                                                              | Result                                                                                      |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `D_8014869C != 0`, `D_8014504A == 0`, and the world map or area `0xBD` | Save the party position and area in `D_80145040..D_80145048`, request the staged area.      |
-| `D_8014869C != 0`, any other case                                      | Clear the flag bytes at `D_8014504A - 0x122`, request the saved area `D_80145048` (type 4). |
-| `D_8014869C == 0`, `D_8014869D != 0`                                   | `Game_RequestAreaChange(D_8014869D, 0x430000, 0x160000, 4)`: jump to that area.             |
-| Both zero                                                              | `g_GameStateIndex = 0`. The field resumes.                                                  |
+|Condition|Result|
+|-|-|
+|`D_8014869C != 0`, `D_8014504A == 0`, and the world map or area `0xBD`|Save the party position and area in `D_80145040..D_80145048`, request the staged area.|
+|`D_8014869C != 0`, any other case|Clear the flag bytes at `D_8014504A - 0x122`, request the saved area `D_80145048` (type 4).|
+|`D_8014869C == 0`, `D_8014869D != 0`|`Game_RequestAreaChange(D_8014869D, 0x430000, 0x160000, 4)`: jump to that area.|
+|Both zero|`g_GameStateIndex = 0`. The field resumes.|
 
 The writers of `D_8014869C` and `D_8014869D` are not traced, so their meaning is `[unknown]`.
 
@@ -64,11 +64,11 @@ The writers of `D_8014869C` and `D_8014869D` are not traced, so their meaning is
 
 State 7 runs `g_GameStateHandlers` (`0x801C7B7C`):
 
-| Substate | Function (`emi/etc/game/00`) | Work                                                                                                                          |
-| -------: | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-|        0 | `Game_ShopLoadOverlay`       | If a shop actor is selected and its `+0x18` is 9, return to state 2 at once. Otherwise stream SHOP and copy palettes 1 and 2. |
-|        1 | `func_80199398`              | Field frame, `Area_UpdateParty`, panels, `Menu_DispatchScreen`.                                                               |
-|        2 | `Game_ReturnFromShop`        | Restore the character sprites, stream COMMU00 when the area has flag `0x10`, return to state 2.                               |
+|Substate|Function (`emi/etc/game/00`)|Work|
+|-:|-|-|
+|0|`Game_ShopLoadOverlay`|If a shop actor is selected and its `+0x18` is 9, return to state 2 at once. Otherwise stream SHOP and copy palettes 1 and 2.|
+|1|`func_80199398`|Field frame, `Area_UpdateParty`, panels, `Menu_DispatchScreen`.|
+|2|`Game_ReturnFromShop`|Restore the character sprites, stream COMMU00 when the area has flag `0x10`, return to state 2.|
 
 `Menu_DispatchScreen (emi/etc/shop/00@0x801D0EA0)` runs `D_801E5144[11]` by `D_80148650`. Entry 0, `Menu_SelectScreen`, is the selector. It reads `D_8014865C`. A negative value (a script or code origin) sets the step to `D_80148698 + 2`. A shop-actor index copies the actor row's `+0x18` and adds 2, and copies `+0x1C` to `D_80148699`. Actor type 9 never reaches the screen (`Game_ShopLoadOverlay`). The other ten entries are the screens. Steps 2,3,5,6,7: buy/sell, inn ([saving](../saving/)), inoculation, party swap, Skill Ink; 8 to 10 are `[unknown]`.
 
@@ -82,12 +82,12 @@ Each overlay starts with an `OverlayHeader`, then a step entry that dispatches a
 
 BATE works on `g_Characters[7]` (`0x80144DE4`), the eighth [character record](../../data/records/#character-and-master-data). `func_801D0D9C (emi/etc/bate/00@0x801D0D9C)` runs the four-step table `D_801D86E0[D_80148650]`:
 
-| Step | Function           | Work                                                                                    |
-| ---: | ------------------ | --------------------------------------------------------------------------------------- |
-|    0 | `func_801D0DD8`    | Selector. Sets the step to `D_8018E244 + 2` and clears both sub-steps.                  |
-|    1 | `Menu_ResetPanels` | Leave. `Menu_ResetPanelTasks`, then `g_GameEntrySubstate` plus 1.                       |
-|    2 | `func_801D0E38`    | The equipment screen: open, run and close, by `D_801D8700[D_80148651]`. Ends in step 1. |
-|    3 | `func_801D2070`    | The stat tally: open, count and close, by `D_801D8764[D_80148651]`. Ends in step 1.     |
+|Step|Function|Work|
+|-:|-|-|
+|0|`func_801D0DD8`|Selector. Sets the step to `D_8018E244 + 2` and clears both sub-steps.|
+|1|`Menu_ResetPanels`|Leave. `Menu_ResetPanelTasks`, then `g_GameEntrySubstate` plus 1.|
+|2|`func_801D0E38`|The equipment screen: open, run and close, by `D_801D8700[D_80148651]`. Ends in step 1.|
+|3|`func_801D2070`|The stat tally: open, count and close, by `D_801D8764[D_80148651]`. Ends in step 1.|
 
 `scena06` picks the step. `func_801F97C0` stores 0 to `D_8018E244` with each of its three writes of code 7. `func_801F9DF4` stores 1 with one write and 0 with the other. Value 0 opens the equipment screen and value 1 the tally.
 
@@ -100,13 +100,13 @@ The equipment screen:
 
 The tally draws its window with `func_801D2304(0x37, 0x37)`. When the open effect ends, `func_801D211C` calls `func_801D259C (emi/etc/bate/00@0x801D259C)` once. That function clears six shown counters at `0x801D8F00` and sets six targets at `0x801D8EE8` from three values in the `scena06` image:
 
-|  Target | Value                                                                              |
-| ------: | ---------------------------------------------------------------------------------- |
-| 0 and 3 | the byte at `0x801FE4EF`                                                           |
-|       1 | the word at `0x801FE4E8`                                                           |
-|       2 | the word at `0x801FE4F0`                                                           |
-|       4 | the word at `0x801FE4E8` divided by 20                                             |
-|       5 | 2 when the word at `0x801FE4F0` is below `0x32`, 4 when it is below `0x50`, else 6 |
+|Target|Value|
+|-:|-|
+|0 and 3|the byte at `0x801FE4EF`|
+|1|the word at `0x801FE4E8`|
+|2|the word at `0x801FE4F0`|
+|4|the word at `0x801FE4E8` divided by 20|
+|5|2 when the word at `0x801FE4F0` is below `0x32`, 4 when it is below `0x50`, else 6|
 
 It then raises the record's stats at once. Target 3 goes to defense and base defense (`Char_AddStat`), target 4 to max HP and base max HP (`Char_AddCappedStat`, capped at 999), and target 5 to power and base power (`Char_AddStat`). What the three `scena06` values count is `[unknown]`.
 
@@ -114,13 +114,13 @@ It then raises the record's stats at once. Target 3 goes to defense and base def
 
 `func_801D0D80 (emi/etc/shisu/00@0x801D0D80)` runs the five-step table `D_801D96DC[D_80148650]`:
 
-| Step | Function        | Work                                                                                                      |
-| ---: | --------------- | --------------------------------------------------------------------------------------------------------- |
-|    0 | `func_801D0DBC` | Counts four held items into `g_MenuStatusItems.held`, clears `used` and `unk_08`-`unk_0A`, sets `unk_0B`. |
-|    1 | `func_801D0E4C` | Open: `UI_ModeSet(3)`, then wait for the effect.                                                          |
-|    2 | `func_801D11A4` | The play, by `D_801D9700[D_80148651]`.                                                                    |
-|    3 | `func_801D0F24` | Close: `UI_ModeSet(2)`, then wait for the effect.                                                         |
-|    4 | `func_801D1018` | Use the items, score, rank and leave (`Menu_ResetPanelTasks`, then `g_GameEntrySubstate` plus 1).         |
+|Step|Function|Work|
+|-:|-|-|
+|0|`func_801D0DBC`|Counts four held items into `g_MenuStatusItems.held`, clears `used` and `unk_08`-`unk_0A`, sets `unk_0B`.|
+|1|`func_801D0E4C`|Open: `UI_ModeSet(3)`, then wait for the effect.|
+|2|`func_801D11A4`|The play, by `D_801D9700[D_80148651]`.|
+|3|`func_801D0F24`|Close: `UI_ModeSet(2)`, then wait for the effect.|
+|4|`func_801D1018`|Use the items, score, rank and leave (`Menu_ResetPanelTasks`, then `g_GameEntrySubstate` plus 1).|
 
 The four items are `0x4D`, `0x23`, `0x24` and `0x56` (`ITEM_MACKEREL`, `ITEM_SHALY_SEED`, `ITEM_VINEGAR`, `ITEM_HORSERADISH`). The play moves one item at a time from `held[i]` to `used[i]` (`func_801D14C0`). `used[0]` stops at 1 and `used[1]` stops at 20. `func_801D11F4` adds 1 to `unk_08`, the round count.
 
@@ -128,24 +128,24 @@ The four items are `0x4D`, `0x23`, `0x24` and `0x56` (`ITEM_MACKEREL`, `ITEM_SHA
 
 When `unk_08` is 0, step 4 leaves the items as they are and sets `D_80146875` to 5. Otherwise it removes the `used` counts (`Item_Remove`), sets `D_80146875` to `0x14`, scores with `func_801D1EE8`, and ranks the score `D_801DA044`:
 
-| Score          | `g_ScriptVars[3]` (`0x80146867`) | Rank (`D_80144E5E`) |
-| -------------- | -------------------------------: | ------------------: |
-| `0x32` or less |                                1 |           unchanged |
-| `0x33`-`0x59`  |                                2 |                   0 |
-| `0x5A`-`0x77`  |                                2 |                   1 |
-| `0x78`-`0x95`  |                                2 |                   2 |
-| `0x96`-`0xA9`  |                                2 |                   3 |
-| `0xAA`-`0xB3`  |                                2 |                   4 |
-| `0xB4` or more |                                2 |                   5 |
+|Score|`g_ScriptVars[3]` (`0x80146867`)|Rank (`D_80144E5E`)|
+|-|-:|-:|
+|`0x32` or less|1|unchanged|
+|`0x33`-`0x59`|2|0|
+|`0x5A`-`0x77`|2|1|
+|`0x78`-`0x95`|2|2|
+|`0x96`-`0xA9`|2|3|
+|`0xAA`-`0xB3`|2|4|
+|`0xB4` or more|2|5|
 
 `func_801D1EE8 (emi/etc/shisu/00@0x801D1EE8)` reads `used[1]`, `used[2]`, `used[3]`, the round count `r` (`unk_08`) and the index `k` (`unk_0B`). `used[0]` does not enter the score. Let `match(b, a)` be 0 when `a` is 0, `100 * b / a` when `b < a`, and `200 - 100 * b / a` otherwise, so that a term peaks at 100 when `b` equals `a`. A term below 0 becomes 0, and each division truncates.
 
-| Term | Address      | Value                                                  |
-| ---- | ------------ | ------------------------------------------------------ |
-| `t0` | `0x801DA034` | `match(5 * (used[1] - r), 4 * k)`                      |
-| `t1` | `0x801DA038` | `match(4 * used[2], used[1])`                          |
-| `t2` | `0x801DA03C` | `50 + 25 * r` when `r` is below 2, else `150 - 25 * r` |
-| `t3` | `0x801DA040` | `match(used[1] - r + used[3], k + used[2])`            |
+|Term|Address|Value|
+|-|-|-|
+|`t0`|`0x801DA034`|`match(5 * (used[1] - r), 4 * k)`|
+|`t1`|`0x801DA038`|`match(4 * used[2], used[1])`|
+|`t2`|`0x801DA03C`|`50 + 25 * r` when `r` is below 2, else `150 - 25 * r`|
+|`t3`|`0x801DA040`|`match(used[1] - r + used[3], k + used[2])`|
 
 The score is `(10 * k * t0 + used[1] * (t1 * t2 / 100) + 16 * t3) / 100`. Which prize each rank gives is `[unknown]`: `scena11` does not read `D_80144E5E`.
 
@@ -153,12 +153,12 @@ The score is `(10 * k * t0 + used[1] * (t1 * t2 / 100) + 16 * t3) / 100`. Which 
 
 `Game_UpdateAreaLoad` (state 1) sets `g_GameEntryState = 8` right after `Game_EnterArea` when `g_GameRequestFlags & 8`; bit 3 of the area record's `flag_32` marks a fishing area ([area](../areas/)). The substates are `g_GameSubstateHandlers[4]` (`0x801C7B88`):
 
-| Substate | Function                                   | Work                                                                                         |
-| -------: | ------------------------------------------ | -------------------------------------------------------------------------------------------- |
-|        0 | `func_801984E8` (`emi/etc/game/00`)        | `UI_ModeSet(1)`, redraw, copy a framebuffer strip, call substate 1 once, clear `D_80143F22`. |
-|        1 | `func_801E0BD0` (`emi/world00/area030/04`) | The pond frame: `func_801E09B4` and the field draw.                                          |
-|        2 | `func_801985C8` (`emi/etc/game/00`)        | Restore the character sprites, fade, `Game_RequestAreaChange(D_80143F04, ..., 4)`, state 1.  |
-|        3 | `func_801E0C20` (`emi/world00/area030/04`) | `func_800F500C`. The caller of this substate is not found.                                   |
+|Substate|Function|Work|
+|-:|-|-|
+|0|`func_801984E8` (`emi/etc/game/00`)|`UI_ModeSet(1)`, redraw, copy a framebuffer strip, call substate 1 once, clear `D_80143F22`.|
+|1|`func_801E0BD0` (`emi/world00/area030/04`)|The pond frame: `func_801E09B4` and the field draw.|
+|2|`func_801985C8` (`emi/etc/game/00`)|Restore the character sprites, fade, `Game_RequestAreaChange(D_80143F04, ..., 4)`, state 1.|
+|3|`func_801E0C20` (`emi/world00/area030/04`)|`func_800F500C`. The caller of this substate is not found.|
 
 The fishing program is part of the pond area's own image. `world00/area030/04` has `D_801D0C00 = 22` at its head (the code-overlay id convention), and its functions start at `0x801D0C90`, in the window the other overlays use. States 1 and 8 stream no separate screen slot `[inferred]`. Substates 1 and 3 resolve to addresses that exist only in this image, which is why `emi/etc/game/00` references them as undefined symbols. Substate 2 returns through the area load (state 1), not directly to the field. The rod and lure row layouts are in [field](../../data/field/#fairy-village-and-fishing).
 
@@ -166,13 +166,13 @@ The fishing program is part of the pond area's own image. `world00/area030/04` h
 
 The master menu is not an entry state. `g_SceneEvents[4]` is `UI_PanelOpenMaster (emi/etc/game/00@0x801A7CF0)`, stepped by `D_801448EC`.
 
-| Step | Work                                                                                             |
-| ---: | ------------------------------------------------------------------------------------------------ |
-|    0 | Set bits 0 to 2 (`0x7`) of `g_AreaWalkFlags` and stream SISYOU (`0x267`).                        |
-|    1 | When ready, copy palette 2 and call `Menu_ResetMasterPanel` (overlay init).                      |
-|    2 | `Menu_UpdateMaster`: one frame of the menu, every frame.                                         |
-|    3 | Stream the character sprites (the `PL` family).                                                  |
-|    4 | When ready, clear bits 0 to 2 of `g_AreaWalkFlags` and reset the scene event (`D_801448EB = 0`). |
+|Step|Work|
+|-:|-|
+|0|Set bits 0 to 2 (`0x7`) of `g_AreaWalkFlags` and stream SISYOU (`0x267`).|
+|1|When ready, copy palette 2 and call `Menu_ResetMasterPanel` (overlay init).|
+|2|`Menu_UpdateMaster`: one frame of the menu, every frame.|
+|3|Stream the character sprites (the `PL` family).|
+|4|When ready, clear bits 0 to 2 of `g_AreaWalkFlags` and reset the scene event (`D_801448EB = 0`).|
 
 `Menu_UpdateMaster (emi/etc/sisyou/00@0x801D25D8)` indexes `g_MasterMenuFuncs[7]` by `g_MenuMasterStep`. The last step function is `Menu_ApplyMasterMode`. The script that selects scene event 4 (`D_801448EB = 4`) is `[unknown]`. The menu is `[inferred]` to be where a character takes a master and its skills.
 
@@ -200,30 +200,30 @@ The world-map code is in the `world*` area overlays `[unknown]`.
 
 Counts of entry states, request codes, battle substates, scene events and panel tasks are in [phases](../phases/), [battle flow](../battle/), [scenario](../scenario/) and [scheduler](../../concepts/scheduler/).
 
-| Limit                           | Value                                                                                                                                                         | Source                                                                 |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Menu, shop, fishing substates   | 3, 3, 4                                                                                                                                                       | `g_GameEntryHandlers`, `g_GameStateHandlers`, `g_GameSubstateHandlers` |
-| BATE, SHISU, state 11 substates | 3 each                                                                                                                                                        | `g_MenuAbilityOpen`, `g_MenuStatusOpen`, `g_GameFlowHandlers`          |
-| SHOP actor types                | 0 to 8 select a screen (`+0x18` plus 2 must stay at 10 or less). Type 9 skips it. `[inferred]`                                                                | `Menu_SelectScreen`, `Game_ShopLoadOverlay`                            |
-| BATE, SHISU step tables         | 4 and 5 entries. Two five-byte names follow BATE's table, at `0x801D86F0` and `0x801D86F8`.                                                                   | `D_801D86E0`; `D_801D96DC`                                             |
-| Fishing rod rows                | The code does not bound the selector: it indexes `sel * 10`. [Field](../../data/field/#fairy-village-and-fishing) owns the rod and lure rows and their count. | `Fishing_SelectGear (emi/world00/area030/04@0x801DDE2C)`               |
-| Screen overlay slots            | BATE `0x257`, SHISU `0x265`, SHOP `0x266`, SISYOU `0x267`, START `0x268`, STATUS `0x269`                                                                      | [disc slot ids](../../formats/emi/#disc-slot-ids)                      |
+|Limit|Value|Source|
+|-|-|-|
+|Menu, shop, fishing substates|3, 3, 4|`g_GameEntryHandlers`, `g_GameStateHandlers`, `g_GameSubstateHandlers`|
+|BATE, SHISU, state 11 substates|3 each|`g_MenuAbilityOpen`, `g_MenuStatusOpen`, `g_GameFlowHandlers`|
+|SHOP actor types|0 to 8 select a screen (`+0x18` plus 2 must stay at 10 or less). Type 9 skips it. `[inferred]`|`Menu_SelectScreen`, `Game_ShopLoadOverlay`|
+|BATE, SHISU step tables|4 and 5 entries. Two five-byte names follow BATE's table, at `0x801D86F0` and `0x801D86F8`.|`D_801D86E0`; `D_801D96DC`|
+|Fishing rod rows|The code does not bound the selector: it indexes `sel * 10`. [Field](../../data/field/#fairy-village-and-fishing) owns the rod and lure rows and their count.|`Fishing_SelectGear (emi/world00/area030/04@0x801DDE2C)`|
+|Screen overlay slots|BATE `0x257`, SHISU `0x265`, SHOP `0x266`, SISYOU `0x267`, START `0x268`, STATUS `0x269`|[disc slot ids](../../formats/emi/#disc-slot-ids)|
 
 The dispatch indexes the step byte into the owning overlay's table with no bound check, so an edited screen must keep the byte inside the table. A shop actor type above 8 reads past `D_801E5144` `[inferred]` from the 11-entry table and the `+2` in `Menu_SelectScreen`.
 
 ## Open questions
 
-| Question                                                                    | What would settle it                                                                            |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Button that writes request code 1 (menu open)                               | Read the callers of the actor step table `D_801CD110`.                                          |
-| Names of the 9 STATUS steps and the 10 SHOP screens                         | Read each step function after `D_801EC35C` and `D_801E5144`.                                    |
-| What the BATE tally counts                                                  | Find the writers of `0x801FE4E8`, `0x801FE4EF` and `0x801FE4F0` in the `scena06` image.         |
-| Which prize each SHISU rank gives                                           | Find the readers of `D_80144E5E`, and of `g_ScriptVars[3]` after code 8.                        |
-| Which script selects scene event 4 (master) and scene events for COMMU01-05 | Search the area setup streams and scenarios for `D_801448EB` stores.                            |
-| Caller of fishing substate 3 (`func_801E0C20`)                              | Search `area030` for stores to `g_GameEntrySubstate` (only `func_801DDC54` stores 3).           |
-| World-map code                                                              | Read the world area overlays selected by flag `0x01`.                                           |
-| Ending and credits screens                                                  | `scena17` loads `ENDKANJI` (`0x260`) at `0x801F8554`; read `scena17` to `scena19` `[inferred]`. |
-| `D_8014869C` and `D_8014869D`, set by the menu overlay                      | Find their writers in `emi/etc/start/08`.                                                       |
+|Question|What would settle it|
+|-|-|
+|Button that writes request code 1 (menu open)|Read the callers of the actor step table `D_801CD110`.|
+|Names of the 9 STATUS steps and the 10 SHOP screens|Read each step function after `D_801EC35C` and `D_801E5144`.|
+|What the BATE tally counts|Find the writers of `0x801FE4E8`, `0x801FE4EF` and `0x801FE4F0` in the `scena06` image.|
+|Which prize each SHISU rank gives|Find the readers of `D_80144E5E`, and of `g_ScriptVars[3]` after code 8.|
+|Which script selects scene event 4 (master) and scene events for COMMU01-05|Search the area setup streams and scenarios for `D_801448EB` stores.|
+|Caller of fishing substate 3 (`func_801E0C20`)|Search `area030` for stores to `g_GameEntrySubstate` (only `func_801DDC54` stores 3).|
+|World-map code|Read the world area overlays selected by flag `0x01`.|
+|Ending and credits screens|`scena17` loads `ENDKANJI` (`0x260`) at `0x801F8554`; read `scena17` to `scena19` `[inferred]`.|
+|`D_8014869C` and `D_8014869D`, set by the menu overlay|Find their writers in `emi/etc/start/08`.|
 
 ## Sources and confidence
 

@@ -7,13 +7,13 @@ Two PS-X executables, `SLUS_004.22` and `LOGO/LOGO.EXE`, and the boot file `SYST
 
 ## Files
 
-| Path                |        Size (bytes) |     LBA | Type                                   | Read by                                |
-| ------------------- | ------------------: | ------: | -------------------------------------- | -------------------------------------- |
-| `SYSTEM.CNF`        |                  70 | 187,467 | text, 4 `KEY = value` lines            | the BIOS (boot)                        |
-| `SLUS_004.22`       |           1,445,888 | 187,468 | PS-X EXE, resident game                | the BIOS, from `BOOT`                  |
-| `LOGO/LOGO.EXE`     |             122,880 | 187,407 | PS-X EXE, Capcom logo                  | `SYS_StartLogo`, through `SYS_LoadExe` |
-| `LOGO/CAPCOM30.STR` |           2,365,440 | 186,252 | MDEC video and XA, see [STR](../str/)  | `LOGO.EXE`, by a fixed sector number   |
-| license sectors     | 28,032 (12 x 2,336) |    0-11 | license text and logo, outside ISO9660 | the BIOS only                          |
+|Path|Size (bytes)|LBA|Type|Read by|
+|-|-:|-:|-|-|
+|`SYSTEM.CNF`|70|187,467|text, 4 `KEY = value` lines|the BIOS (boot)|
+|`SLUS_004.22`|1,445,888|187,468|PS-X EXE, resident game|the BIOS, from `BOOT`|
+|`LOGO/LOGO.EXE`|122,880|187,407|PS-X EXE, Capcom logo|`SYS_StartLogo`, through `SYS_LoadExe`|
+|`LOGO/CAPCOM30.STR`|2,365,440|186,252|MDEC video and XA, see [STR](../str/)|`LOGO.EXE`, by a fixed sector number|
+|license sectors|28,032 (12 x 2,336)|0-11|license text and logo, outside ISO9660|the BIOS only|
 
 The disc also has one CDDA track (track 2, 37,044,044 bytes), all zero samples. No function read issues `CdlPlay`; that no code plays it is `[inferred]`.
 
@@ -21,16 +21,16 @@ The disc also has one CDDA track (track 2, 37,044,044 bytes), all zero samples. 
 
 Both executables begin with the standard 2,048-byte PS-X EXE header: the `PS-X EXE` magic at offset 0 and `u32` fields from `0x10` ([psx-spx](https://psx-spx.consoledev.net/cdromformat/)). The BIOS copies `t_size` bytes from sector 1 of the file to `t_addr`, then jumps to `pc`.
 
-| Offset | Type                  | Name                           |   `SLUS_004.22` |   `LOGO.EXE` |
-| -----: | --------------------- | ------------------------------ | --------------: | -----------: |
-| `0x10` | `u32`                 | `pc`                           |    `0x8014AA0C` | `0x801CE724` |
-| `0x14` | `u32`                 | `gp`                           |             `0` |          `0` |
-| `0x18` | `u32`                 | `t_addr`                       |    `0x80096800` | `0x801CE000` |
-| `0x1C` | `u32`                 | `t_size`                       |      `0x160800` |    `0x1D800` |
-| `0x20` | `u32[4]`              | `d_addr` to `b_size` (4 words) |             `0` |          `0` |
-| `0x30` | `u32`                 | `s_addr`                       |    `0x801FFFF0` | `0x801FFFF0` |
-| `0x34` | `u32`                 | `s_size`                       |             `0` |          `0` |
-| `0x4C` | `char[]` `[inferred]` | region marker                  | "North America" |      "Japan" |
+|Offset|Type|Name|`SLUS_004.22`|`LOGO.EXE`|
+|-:|-|-|-:|-:|
+|`0x10`|`u32`|`pc`|`0x8014AA0C`|`0x801CE724`|
+|`0x14`|`u32`|`gp`|`0`|`0`|
+|`0x18`|`u32`|`t_addr`|`0x80096800`|`0x801CE000`|
+|`0x1C`|`u32`|`t_size`|`0x160800`|`0x1D800`|
+|`0x20`|`u32[4]`|`d_addr` to `b_size` (4 words)|`0`|`0`|
+|`0x30`|`u32`|`s_addr`|`0x801FFFF0`|`0x801FFFF0`|
+|`0x34`|`u32`|`s_size`|`0`|`0`|
+|`0x4C`|`char[]` `[inferred]`|region marker|"North America"|"Japan"|
 
 - The file size equals `0x800 + t_size` (1,445,888 and 122,880 bytes).
 - Header bytes `0x83` to `0x7FF` are zero.
@@ -40,12 +40,12 @@ Both executables begin with the standard 2,048-byte PS-X EXE header: the `PS-X E
 
 ## SYSTEM.CNF
 
-| Key     | Value                  |
-| ------- | ---------------------- |
-| `BOOT`  | `cdrom:\SLUS_004.22;1` |
-| `TCB`   | `4`                    |
-| `EVENT` | `16`                   |
-| `STACK` | `0x801FFF00`           |
+|Key|Value|
+|-|-|
+|`BOOT`|`cdrom:\SLUS_004.22;1`|
+|`TCB`|`4`|
+|`EVENT`|`16`|
+|`STACK`|`0x801FFF00`|
 
 Only the BIOS reads the file. `TCB` and `EVENT` size the kernel's thread control block and event tables. `STACK` is the initial stack pointer (`[inferred]` from the PsyQ boot convention).
 
@@ -59,14 +59,14 @@ The BIOS loads `SLUS_004.22` at `0x80096800`. `SYS_StartLogo` (`0x8014AEE0`) cal
 
 `g_EmiSlotLbas` in `SLUS_004.22` is an array of 887 `u32` start sectors, one per disc file. `EMI_ArchiveGetSector (exe/slus_004_22@0x80162160)` returns `g_EmiSlotLbas[slot_id]`. Every EMI and XA read goes through it ([EMI slot ids](../emi/#disc-slot-ids)); it is the only place the game learns where a file starts.
 
-| Property                                               | Value                                                   |
-| ------------------------------------------------------ | ------------------------------------------------------- |
-| File offset of slot 0                                  | `0xEC444` (the address minus `0x80096000`)              |
-| Entries                                                | 887, 4 bytes each, 3,548 bytes                          |
-| Order                                                  | ascending LBA                                           |
-| The set of values equals the LBAs of the ISO9660 files | yes, 887 of 887                                         |
-| Slots 0-882                                            | the 883 files under `BIN/`                              |
-| Slots 883-886                                          | `CAPCOM30.STR`, `LOGO.EXE`, `SYSTEM.CNF`, `SLUS_004.22` |
+|Property|Value|
+|-|-|
+|File offset of slot 0|`0xEC444` (the address minus `0x80096000`)|
+|Entries|887, 4 bytes each, 3,548 bytes|
+|Order|ascending LBA|
+|The set of values equals the LBAs of the ISO9660 files|yes, 887 of 887|
+|Slots 0-882|the 883 files under `BIN/`|
+|Slots 883-886|`CAPCOM30.STR`, `LOGO.EXE`, `SYSTEM.CNF`, `SLUS_004.22`|
 
 The table follows on-disc order, not directory-record order: the directory lists `SLUS_004.22` before `SYSTEM.CNF`, the table the other way. The `u32` after the last slot (`0x0002E03A`) is the LBA of no file.
 
@@ -76,13 +76,13 @@ A file may shrink in place. A file that moves or grows needs its ISO9660 directo
 
 Data that editors look for in the main executable:
 
-| Data                           | Address                                                         | Shape                                                        | Reader or page                                     |
-| ------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------- |
-| XA stream slot ids             | `D_80183230` = `{0x2A9, 0x1B2, 0x2AA}` (S_XA00, MAGIC00, VOICE) | 3 `u32` slot ids                                             | `SND_XAResolveStream (exe/slus_004_22@0x80163744)` |
-| XA cue-array pointers          | `D_8018323C` = `{0x801839C4, 0x801832C4, 0x80183298}`           | 3 pointers to `u16` arrays, see [STR](../str/#xa-cue-tables) | -                                                  |
-| BGM id to slot table           | `g_BGMTracks[id]`                                               | slot ids `0xD1`-`0x121`                                      | [EMI](../emi/#disc-slot-ids)                       |
-| Item, ability and level data   | not here: `ETC/GAME.EMI` entry 0                                | [game records](../../data/records/)                          | -                                                  |
-| Save frame, checksum constants | not here                                                        | [save format](../save/)                                      | -                                                  |
+|Data|Address|Shape|Reader or page|
+|-|-|-|-|
+|XA stream slot ids|`D_80183230` = `{0x2A9, 0x1B2, 0x2AA}` (S_XA00, MAGIC00, VOICE)|3 `u32` slot ids|`SND_XAResolveStream (exe/slus_004_22@0x80163744)`|
+|XA cue-array pointers|`D_8018323C` = `{0x801839C4, 0x801832C4, 0x80183298}`|3 pointers to `u16` arrays, see [STR](../str/#xa-cue-tables)|-|
+|BGM id to slot table|`g_BGMTracks[id]`|slot ids `0xD1`-`0x121`|[EMI](../emi/#disc-slot-ids)|
+|Item, ability and level data|not here: `ETC/GAME.EMI` entry 0|[game records](../../data/records/)|-|
+|Save frame, checksum constants|not here|[save format](../save/)|-|
 
 ## Sources and confidence
 

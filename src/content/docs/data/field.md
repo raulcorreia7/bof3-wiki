@@ -11,22 +11,22 @@ Evidence cells name the reader as `name (image@address)`; the executable image i
 
 Several objects are the same data seen from different overlays, so a reader may be an overlay function.
 
-| Object                    |      Address | Size | Count | Readers                                                                                                             |
-| ------------------------- | -----------: | ---: | ----: | ------------------------------------------------------------------------------------------------------------------- |
-| actor rows                | `0x80146888` |  152 |    30 | `func_801A06D8 (emi/etc/game/00@0x801A06D8)`, area, plchar and scenario overlays                                    |
-| published actor pointer   | `0x80146884` |    4 |     1 | `Area_UpdateParty (exe/slus_004_22@0x8015A758)`, `func_8015A7E8 (exe/slus_004_22@0x8015A7E8)`                       |
-| `g_Self` (running record) | `0x1F800044` |    4 |     1 | every field, plchar, world and scenario overlay                                                                     |
-| field slots               | `0x80143FC8` |  116 |    20 | `Actor_FindFreeSpawned (emi/etc/game/00@0x8019601C)`, scene overlays and the setup stream's type-`E` record         |
-| party records             | `0x80144968` |  164 |     8 | see [records](../records/#character-and-master-data)                                                                |
-| inventory ids             | `0x8014504C` |  512 | 4x128 | `Item_Count (exe/slus_004_22@0x8016628C)`, item menu                                                                |
-| inventory counts          | `0x8014524C` |  512 | 4x128 | item menu, `func_801D8364 (emi/world00/area030/04@0x801D8364)`                                                      |
-| vital items               | `0x8014544C` |   32 |    32 | `Item_VitalHas (exe/slus_004_22@0x80166140)`, `Item_VitalAdd (exe/slus_004_22@0x80166180)`                          |
-| zenny                     | `0x80144F50` |    4 |     1 | `Party_SpendZenny (exe/slus_004_22@0x8016663C)`, `Party_AddZenny (exe/slus_004_22@0x8016666C)`, every shop          |
-| play clock                | `0x80144FC0` |    4 |     1 | `Game_UpdateClock (emi/etc/game/00@0x80198CAC)`, status, save and shop panels                                       |
-| fairy jobs                | `0x801455C8` |    8 |    60 | `Fairy_JoinVillage (emi/etc/commu00/00@0x801F00D4)`, `func_801F01F4 (emi/etc/commu00/00@0x801F01F4)`                |
-| best catches              | `0x80144FE4` |    1 |    32 | `Fishing_CatchRecord (emi/world00/area030/04@0x801DB554)`, `Fishing_TotalScore (emi/world00/area030/04@0x801E0B6C)` |
-| fishing rod table         | `0x801E2748` |   10 |     - | `Fishing_SelectGear (emi/world00/area030/04@0x801DDE2C)`                                                            |
-| fishing lure table        | `0x801E2720` |   20 |     - | `Fishing_SelectGear (emi/world00/area030/04@0x801DDE2C)`                                                            |
+|Object|Address|Size|Count|Readers|
+|-|-:|-:|-:|-|
+|actor rows|`0x80146888`|152|30|`func_801A06D8 (emi/etc/game/00@0x801A06D8)`, area, plchar and scenario overlays|
+|published actor pointer|`0x80146884`|4|1|`Area_UpdateParty (exe/slus_004_22@0x8015A758)`, `func_8015A7E8 (exe/slus_004_22@0x8015A7E8)`|
+|`g_Self` (running record)|`0x1F800044`|4|1|every field, plchar, world and scenario overlay|
+|field slots|`0x80143FC8`|116|20|`Actor_FindFreeSpawned (emi/etc/game/00@0x8019601C)`, scene overlays and the setup stream's type-`E` record|
+|party records|`0x80144968`|164|8|see [records](../records/#character-and-master-data)|
+|inventory ids|`0x8014504C`|512|4x128|`Item_Count (exe/slus_004_22@0x8016628C)`, item menu|
+|inventory counts|`0x8014524C`|512|4x128|item menu, `func_801D8364 (emi/world00/area030/04@0x801D8364)`|
+|vital items|`0x8014544C`|32|32|`Item_VitalHas (exe/slus_004_22@0x80166140)`, `Item_VitalAdd (exe/slus_004_22@0x80166180)`|
+|zenny|`0x80144F50`|4|1|`Party_SpendZenny (exe/slus_004_22@0x8016663C)`, `Party_AddZenny (exe/slus_004_22@0x8016666C)`, every shop|
+|play clock|`0x80144FC0`|4|1|`Game_UpdateClock (emi/etc/game/00@0x80198CAC)`, status, save and shop panels|
+|fairy jobs|`0x801455C8`|8|60|`Fairy_JoinVillage (emi/etc/commu00/00@0x801F00D4)`, `func_801F01F4 (emi/etc/commu00/00@0x801F01F4)`|
+|best catches|`0x80144FE4`|1|32|`Fishing_CatchRecord (emi/world00/area030/04@0x801DB554)`, `Fishing_TotalScore (emi/world00/area030/04@0x801E0B6C)`|
+|fishing rod table|`0x801E2748`|10|-|`Fishing_SelectGear (emi/world00/area030/04@0x801DDE2C)`|
+|fishing lure table|`0x801E2720`|20|-|`Fishing_SelectGear (emi/world00/area030/04@0x801DDE2C)`|
 
 ## Actor rows
 
@@ -41,36 +41,36 @@ entities.
 
 The code reads some offsets at several widths and signs: `+0x5D`, for example, is read as a signed and as an unsigned byte. The table lists the width of the most frequent reader.
 
-| Offset | Type             | Meaning                                                                                                                                                    | Evidence                                                                                                                                                                                                                  |
-| -----: | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0x00` | `u8`             | `header.flags`, the row state; bits in the flag table below                                                                                                | `Area_DrawObjectSprite (exe/slus_004_22@0x8014C4D4)`; `func_801A06D8`                                                                                                                                                     |
-| `0x01` | `u8`             | `header.mode`, the per-type dispatch index; the communication minigame calls it the task mode                                                              | `func_801A06D8` indexes `g_ActorModes`                                                                                                                                                                                    |
-| `0x02` | `u8`             | `header.step`, the task state                                                                                                                              | `func_801D11C0 (emi/world00/area030/04@0x801D11C0)`                                                                                                                                                                       |
-| `0x05` | `u8`             | region or scene index; scales the script copy's staging offset; cleared at scene init                                                                      | `Script_CopyRecord (exe/slus_004_22@0x8014D54C)`; `Area_SceneInit (exe/slus_004_22@0x801673AC)`                                                                                                                           |
-| `0x06` | `u8`             | live flag; 9 gates the draw-mode stamp, 10 calls `func_8015A944`                                                                                           | `func_80167E00 (exe/slus_004_22@0x80167E00)`; `func_8015A944 (exe/slus_004_22@0x8015A944)`                                                                                                                                |
-| `0x07` | `u8`             | spawn options; bits in the flag table below                                                                                                                | `func_801A06D8`                                                                                                                                                                                                           |
-| `0x08` | `u8`             | facing direction 0-7; selects the velocity row and the script                                                                                              | `func_801A06D8`                                                                                                                                                                                                           |
-| `0x09` | `u8`             | `timer`, counted up or down by the area step handlers                                                                                                      | `func_801A06D8`                                                                                                                                                                                                           |
-| `0x0C` | `s32`            | `vx`; area 032 adds it to x as the x step                                                                                                                  | `emi/world00/area032/13`                                                                                                                                                                                                  |
-| `0x14` | `s32`            | `vz`, signed vertical speed                                                                                                                                | none found                                                                                                                                                                                                                |
-| `0x20` | `s32`            | `gravity`, added to the vertical speed each step                                                                                                           | none found                                                                                                                                                                                                                |
-| `0x24` | `u8`             | `active_flags`; bit 6 marks the record active                                                                                                              | `func_8014DE78 (exe/slus_004_22@0x8014DE78)`                                                                                                                                                                              |
-| `0x2E` | `u16`            | `screen_x`; the draw reads it signed and culls outside `-0x40` to `0x180`                                                                                  | `Area_DrawObjectSprite`                                                                                                                                                                                                   |
-| `0x30` | `u16`            | `screen_y`, read signed by the draw                                                                                                                        | `Area_DrawObjectSprite`                                                                                                                                                                                                   |
-| `0x34` | `s32` (16.16)    | `pos.x`, world x                                                                                                                                           | `func_8014DE78`; `PlChar_SpawnActor (emi/plchar/plp012/00@0x801CEF14)`                                                                                                                                                    |
-| `0x38` | `s32` (16.16)    | `pos.y`, world y                                                                                                                                           | `func_8014DE78`; `PlChar_SpawnActor`                                                                                                                                                                                      |
-| `0x3C` | `s32` (16.16)    | `pos.z`, elevation; readers use the high half `+0x3E` as the ground height                                                                                 | `func_8014DE78`; `PlChar_SpawnActor`                                                                                                                                                                                      |
-| `0x4B` | `u8`             | script-table record index                                                                                                                                  | `Script_Begin (exe/slus_004_22@0x8014D6DC)` reads `work + 0x4B` ([area](../../formats/area/#0x800d3800-area-script-table))                                                                                                |
-| `0x50` | `u8*`            | `script`, cursor into the area script stream                                                                                                               | `Script_CopyRecord`; `Script_Seek (exe/slus_004_22@0x8014D910)`; `Script_AnimStepOnce (exe/slus_004_22@0x8014DAEC)`                                                                                                       |
-| `0x54` | `ActorRange`     | range record pointer, also read as an integer; byte 2 is the reach, byte 3 bit `0x10` blocks                                                               | `func_8014DE78`                                                                                                                                                                                                           |
-| `0x5C` | `u8[4]`          | a flags byte, then three tint bytes (`+0x5D` to `+0x5F`); read whole as a packed tint, as unsigned bytes and as the signed steps a fade adds toward `0xC0` | `func_801F3728 (emi/world00/area032/13@0x801F3728)`; `func_801F3920 (emi/world00/area032/13@0x801F3920)`                                                                                                                  |
-| `0x70` | `ActorStateWord` | the state word; its low byte is the scene flag-table byte and packed voice numbers sit above it                                                            | written by `Area_SceneSelectRecord (exe/slus_004_22@0x8014DD3C)`; voice numbers OR'd above it by `SND_SEQueueSelection (exe/slus_004_22@0x8015D71C)`; read as an argument by `func_801B8A9C (emi/etc/game/00@0x801B8A9C)` |
-| `0x74` | `u8`             | `interaction_flags`, the interaction state; bits in the flag table below                                                                                   | `func_801A06D8`                                                                                                                                                                                                           |
-| `0x7A` | `u8`             | scenario callback table index; `0xFF` is none                                                                                                              | `func_801F8358 (emi/scenario/scena16/00@0x801F8358)`; `Scene_DispatchActor (emi/scenario/scena00/00@0x801FC7D0)` and the other scenario overlays index their table                                                        |
-| `0x8C` | `s16`            | `ext.fishing.stamina_max`, the fishing gauge maximum                                                                                                       | `Fishing_FishStaminaAdd (emi/world00/area030/04@0x801E026C)`                                                                                                                                                              |
-| `0x8E` | `u16`            | `ext.fishing.stamina`, the fishing gauge; a signed delta is added and the result is clamped into `[0, gauge maximum]`                                      | `Fishing_FishStaminaAdd`                                                                                                                                                                                                  |
-| `0x90` | `u16`            | compared with `0x1F` by the update: the idle path runs when it is `>= 0x1F` and `+0x09` is 0                                                               | `func_801A06D8`                                                                                                                                                                                                           |
-| `0x92` | `u8`             | the fishing code writes `rand() & 3` into it; it is a lane or position selector, not a turn                                                                | `Fishing_FishAppear (emi/world00/area030/04@0x801DE5EC)`                                                                                                                                                                  |
+|Offset|Type|Meaning|Evidence|
+|-:|-|-|-|
+|`0x00`|`u8`|`header.flags`, the row state; bits in the flag table below|`Area_DrawObjectSprite (exe/slus_004_22@0x8014C4D4)`; `func_801A06D8`|
+|`0x01`|`u8`|`header.mode`, the per-type dispatch index; the communication minigame calls it the task mode|`func_801A06D8` indexes `g_ActorModes`|
+|`0x02`|`u8`|`header.step`, the task state|`func_801D11C0 (emi/world00/area030/04@0x801D11C0)`|
+|`0x05`|`u8`|region or scene index; scales the script copy's staging offset; cleared at scene init|`Script_CopyRecord (exe/slus_004_22@0x8014D54C)`; `Area_SceneInit (exe/slus_004_22@0x801673AC)`|
+|`0x06`|`u8`|live flag; 9 gates the draw-mode stamp, 10 calls `func_8015A944`|`func_80167E00 (exe/slus_004_22@0x80167E00)`; `func_8015A944 (exe/slus_004_22@0x8015A944)`|
+|`0x07`|`u8`|spawn options; bits in the flag table below|`func_801A06D8`|
+|`0x08`|`u8`|facing direction 0-7; selects the velocity row and the script|`func_801A06D8`|
+|`0x09`|`u8`|`timer`, counted up or down by the area step handlers|`func_801A06D8`|
+|`0x0C`|`s32`|`vx`; area 032 adds it to x as the x step|`emi/world00/area032/13`|
+|`0x14`|`s32`|`vz`, signed vertical speed|none found|
+|`0x20`|`s32`|`gravity`, added to the vertical speed each step|none found|
+|`0x24`|`u8`|`active_flags`; bit 6 marks the record active|`func_8014DE78 (exe/slus_004_22@0x8014DE78)`|
+|`0x2E`|`u16`|`screen_x`; the draw reads it signed and culls outside `-0x40` to `0x180`|`Area_DrawObjectSprite`|
+|`0x30`|`u16`|`screen_y`, read signed by the draw|`Area_DrawObjectSprite`|
+|`0x34`|`s32` (16.16)|`pos.x`, world x|`func_8014DE78`; `PlChar_SpawnActor (emi/plchar/plp012/00@0x801CEF14)`|
+|`0x38`|`s32` (16.16)|`pos.y`, world y|`func_8014DE78`; `PlChar_SpawnActor`|
+|`0x3C`|`s32` (16.16)|`pos.z`, elevation; readers use the high half `+0x3E` as the ground height|`func_8014DE78`; `PlChar_SpawnActor`|
+|`0x4B`|`u8`|script-table record index|`Script_Begin (exe/slus_004_22@0x8014D6DC)` reads `work + 0x4B` ([area](../../formats/area/#0x800d3800-area-script-table))|
+|`0x50`|`u8*`|`script`, cursor into the area script stream|`Script_CopyRecord`; `Script_Seek (exe/slus_004_22@0x8014D910)`; `Script_AnimStepOnce (exe/slus_004_22@0x8014DAEC)`|
+|`0x54`|`ActorRange`|range record pointer, also read as an integer; byte 2 is the reach, byte 3 bit `0x10` blocks|`func_8014DE78`|
+|`0x5C`|`u8[4]`|a flags byte, then three tint bytes (`+0x5D` to `+0x5F`); read whole as a packed tint, as unsigned bytes and as the signed steps a fade adds toward `0xC0`|`func_801F3728 (emi/world00/area032/13@0x801F3728)`; `func_801F3920 (emi/world00/area032/13@0x801F3920)`|
+|`0x70`|`ActorStateWord`|the state word; its low byte is the scene flag-table byte and packed voice numbers sit above it|written by `Area_SceneSelectRecord (exe/slus_004_22@0x8014DD3C)`; voice numbers OR'd above it by `SND_SEQueueSelection (exe/slus_004_22@0x8015D71C)`; read as an argument by `func_801B8A9C (emi/etc/game/00@0x801B8A9C)`|
+|`0x74`|`u8`|`interaction_flags`, the interaction state; bits in the flag table below|`func_801A06D8`|
+|`0x7A`|`u8`|scenario callback table index; `0xFF` is none|`func_801F8358 (emi/scenario/scena16/00@0x801F8358)`; `Scene_DispatchActor (emi/scenario/scena00/00@0x801FC7D0)` and the other scenario overlays index their table|
+|`0x8C`|`s16`|`ext.fishing.stamina_max`, the fishing gauge maximum|`Fishing_FishStaminaAdd (emi/world00/area030/04@0x801E026C)`|
+|`0x8E`|`u16`|`ext.fishing.stamina`, the fishing gauge; a signed delta is added and the result is clamped into `[0, gauge maximum]`|`Fishing_FishStaminaAdd`|
+|`0x90`|`u16`|compared with `0x1F` by the update: the idle path runs when it is `>= 0x1F` and `+0x09` is 0|`func_801A06D8`|
+|`0x92`|`u8`|the fishing code writes `rand() & 3` into it; it is a lane or position selector, not a turn|`Fishing_FishAppear (emi/world00/area030/04@0x801DE5EC)`|
 
 ```c
 typedef struct Actor {
@@ -116,27 +116,27 @@ names describe one overlay and are `[inferred]` for the others.
 Three bytes of an actor row carry flags. The update `func_801A06D8` reads `+0x74` and the spawn
 options, `Area_DrawObjectSprite` reads `+0x00`, and `func_8014DE78` reads `+0x24`.
 
-| Byte    |    Bit | Name                | Effect                                                                                                          |
-| ------- | -----: | ------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `+0x00` | `0x01` | in use              | the update and draw walk the row                                                                                |
-| `+0x00` | `0x02` | skip palette stage  | skips queuing the row's palette pair                                                                            |
-| `+0x00` | `0x10` | step move           | takes the advance-stream tail after the step deltas                                                             |
-| `+0x00` | `0x20` | semi transparent    | marks the row's primitives semi-transparent                                                                     |
-| `+0x00` | `0x40` | hidden              | the draw returns before queuing sprite cells; also hides the row from the walkability and entity-lookup paths   |
-| `+0x00` | `0x80` | offscreen           | culled outside the window; treated as arrived                                                                   |
-| `+0x24` | `0x40` | active              | the record is active                                                                                            |
-| `+0x74` | `0x01` | interaction pending | runs the area interaction handler                                                                               |
-| `+0x74` | `0x02` | fade white          | selects the white fade handler                                                                                  |
-| `+0x74` | `0x04` | fade black          | selects the black fade handler                                                                                  |
-| `+0x74` | `0x08` | moving              | a path or movement step is in progress; set when a move starts, cleared on arrival; the route needs re-applying |
-| `+0x74` | `0x10` | script request      | starts the map or message request                                                                               |
-| `+0x74` | `0x20` | script pending      | dispatches the scenario record                                                                                  |
-| `+0x07` | `0x01` | hidden on spawn     | sets bit `0x40` of `+0x00` at spawn                                                                             |
-| `+0x07` | `0x02` | keep facing         | keeps the row's own facing instead of the opposite one                                                          |
-| `+0x07` | `0x04` | no script start     | drops the script arm                                                                                            |
-| `+0x07` | `0x08` | route locked        | skips re-applying the route                                                                                     |
-| `+0x07` | `0x20` | wait for stream     | skips the animation-stream advance                                                                              |
-| `+0x07` | `0x80` | no target           | skips the walkability and target test and the entity lookup                                                     |
+|Byte|Bit|Name|Effect|
+|-|-:|-|-|
+|`+0x00`|`0x01`|in use|the update and draw walk the row|
+|`+0x00`|`0x02`|skip palette stage|skips queuing the row's palette pair|
+|`+0x00`|`0x10`|step move|takes the advance-stream tail after the step deltas|
+|`+0x00`|`0x20`|semi transparent|marks the row's primitives semi-transparent|
+|`+0x00`|`0x40`|hidden|the draw returns before queuing sprite cells; also hides the row from the walkability and entity-lookup paths|
+|`+0x00`|`0x80`|offscreen|culled outside the window; treated as arrived|
+|`+0x24`|`0x40`|active|the record is active|
+|`+0x74`|`0x01`|interaction pending|runs the area interaction handler|
+|`+0x74`|`0x02`|fade white|selects the white fade handler|
+|`+0x74`|`0x04`|fade black|selects the black fade handler|
+|`+0x74`|`0x08`|moving|a path or movement step is in progress; set when a move starts, cleared on arrival; the route needs re-applying|
+|`+0x74`|`0x10`|script request|starts the map or message request|
+|`+0x74`|`0x20`|script pending|dispatches the scenario record|
+|`+0x07`|`0x01`|hidden on spawn|sets bit `0x40` of `+0x00` at spawn|
+|`+0x07`|`0x02`|keep facing|keeps the row's own facing instead of the opposite one|
+|`+0x07`|`0x04`|no script start|drops the script arm|
+|`+0x07`|`0x08`|route locked|skips re-applying the route|
+|`+0x07`|`0x20`|wait for stream|skips the animation-stream advance|
+|`+0x07`|`0x80`|no target|skips the walkability and target test and the entity lookup|
 
 ### The per-frame update
 
@@ -166,23 +166,23 @@ A field slot belongs to the scene. The scene and frontend code claim, fill and c
 actor rows are the live map objects. There are twenty slots of 116 bytes at `0x80143FC8`
 (`g_ActorSlots`).
 
-| Offset | Type          | Meaning                                                                                                                                         | Evidence                                                                                                                                                         |
-| -----: | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0x00` | `u8`          | `header.flags`; set to 1 when the slot is claimed                                                                                               | `Actor_FindFreeSpawned (emi/etc/game/00@0x8019601C)`                                                                                                             |
-| `0x01` | `u8`          | `header.mode`, the type passed to `PlChar_SpawnActor`                                                                                           | `PlChar_SpawnActor (emi/plchar/plp012/00@0x801CEF14)`                                                                                                            |
-| `0x05` | `u8`          | actor type and handler index; seen values `0x0F`, `0x10`, `0x1E`, `0x32`, `0x69`; `0x34` for a character spawn; also read as an accessory count | `PlChar_SpawnActor`                                                                                                                                              |
-| `0x06` | `u8`          | area id in area 030; slot index in the game overlay                                                                                             | none found                                                                                                                                                       |
-| `0x09` | `u8`          | `layer`; seen values `0x20`, `0x40`, `0x60`, `0x90`, `0xFF`                                                                                     | no reader named                                                                                                                                                  |
-| `0x0B` | `u8`          | `link`, the index of the linked slot                                                                                                            | `PlChar_SpawnActor`                                                                                                                                              |
-| `0x0C` | `s32`         | `scene_step`, the scenario step                                                                                                                 | scene readers                                                                                                                                                    |
-| `0x10` | `s32`         | `selection`, the frontend selection                                                                                                             | frontend readers                                                                                                                                                 |
-| `0x18` | `s32`         | counter                                                                                                                                         | writer `func_801F92DC (emi/scenario/scena00/00@0x801F92DC)`; also written by `func_801F2C04`, `func_801F2CD4` and `func_801F5A44` as slot cells; no reader found |
-| `0x1C` | `s32`         | counter                                                                                                                                         | same writers as `+0x18`; no reader found                                                                                                                         |
-| `0x29` | `u8`          | cleared when the slot is rebuilt                                                                                                                | none found                                                                                                                                                       |
-| `0x34` | `s32` (16.16) | `pos.x`; `Area_HeightSample` argument                                                                                                           | `PlChar_SpawnActor`                                                                                                                                              |
-| `0x38` | `s32` (16.16) | `pos.y`; `Area_HeightSample` argument                                                                                                           | `PlChar_SpawnActor`                                                                                                                                              |
-| `0x3C` | `s32` (16.16) | `pos.z`; `Area_HeightSample` of x and y in the integer half (`+0x3E`); the call passes the shifted 16.16 values                                 | `PlChar_SpawnActor`                                                                                                                                              |
-| `0x64` | `Point3DL`    | `camera_angle`, the scene origin plus offset                                                                                                    | scene readers                                                                                                                                                    |
+|Offset|Type|Meaning|Evidence|
+|-:|-|-|-|
+|`0x00`|`u8`|`header.flags`; set to 1 when the slot is claimed|`Actor_FindFreeSpawned (emi/etc/game/00@0x8019601C)`|
+|`0x01`|`u8`|`header.mode`, the type passed to `PlChar_SpawnActor`|`PlChar_SpawnActor (emi/plchar/plp012/00@0x801CEF14)`|
+|`0x05`|`u8`|actor type and handler index; seen values `0x0F`, `0x10`, `0x1E`, `0x32`, `0x69`; `0x34` for a character spawn; also read as an accessory count|`PlChar_SpawnActor`|
+|`0x06`|`u8`|area id in area 030; slot index in the game overlay|none found|
+|`0x09`|`u8`|`layer`; seen values `0x20`, `0x40`, `0x60`, `0x90`, `0xFF`|no reader named|
+|`0x0B`|`u8`|`link`, the index of the linked slot|`PlChar_SpawnActor`|
+|`0x0C`|`s32`|`scene_step`, the scenario step|scene readers|
+|`0x10`|`s32`|`selection`, the frontend selection|frontend readers|
+|`0x18`|`s32`|counter|writer `func_801F92DC (emi/scenario/scena00/00@0x801F92DC)`; also written by `func_801F2C04`, `func_801F2CD4` and `func_801F5A44` as slot cells; no reader found|
+|`0x1C`|`s32`|counter|same writers as `+0x18`; no reader found|
+|`0x29`|`u8`|cleared when the slot is rebuilt|none found|
+|`0x34`|`s32` (16.16)|`pos.x`; `Area_HeightSample` argument|`PlChar_SpawnActor`|
+|`0x38`|`s32` (16.16)|`pos.y`; `Area_HeightSample` argument|`PlChar_SpawnActor`|
+|`0x3C`|`s32` (16.16)|`pos.z`; `Area_HeightSample` of x and y in the integer half (`+0x3E`); the call passes the shifted 16.16 values|`PlChar_SpawnActor`|
+|`0x64`|`Point3DL`|`camera_angle`, the scene origin plus offset|scene readers|
 
 ```c
 typedef struct ActorSlot {
@@ -228,13 +228,13 @@ bundle and returns the ground height as `s16`. It is a height, not a distance
 
 The inventory is four parallel rows of 128 id bytes and four rows of 128 count bytes, plus a 32-byte vital-item row. The category index follows the item category ([value ranges](../records/#masks-and-value-ranges)). The table adds the retail menu label of each.
 
-| Index | Category   | Retail menu label |
-| ----: | ---------- | ----------------- |
-|   `0` | item       | item              |
-|   `1` | weapon     | weapon            |
-|   `2` | armor      | armor             |
-|   `3` | accessory  | accessory         |
-|   `4` | vital item | `VITAL`           |
+|Index|Category|Retail menu label|
+|-:|-|-|
+|`0`|item|item|
+|`1`|weapon|weapon|
+|`2`|armor|armor|
+|`3`|accessory|accessory|
+|`4`|vital item|`VITAL`|
 
 The arrays are flat. The pointer tables `D_801C893C` (ids) and `D_801C8950` (counts) hold their bases in
 category order, with five slots each. The vital-item row is the fifth id pointer, and the fifth count
@@ -243,12 +243,12 @@ and category 4. A count is the stack size, and `0x63` (99) is the cap that the c
 
 Zenny is a `u32` that `Party_AddZenny` clamps at 9,999,999. A shop subtracts only when the balance covers the price. The play clock is four bytes.
 
-| Offset | Type | Name         | Meaning              |
-| -----: | ---- | ------------ | -------------------- |
-| `0x00` | `u8` | `hours`      | stops at `0x63` (99) |
-| `0x01` | `u8` | `minutes`    | rolls at 60          |
-| `0x02` | `u8` | `seconds`    | rolls at 60          |
-| `0x03` | `u8` | `thirtieths` | rolls at 30          |
+|Offset|Type|Name|Meaning|
+|-:|-|-|-|
+|`0x00`|`u8`|`hours`|stops at `0x63` (99)|
+|`0x01`|`u8`|`minutes`|rolls at 60|
+|`0x02`|`u8`|`seconds`|rolls at 60|
+|`0x03`|`u8`|`thirtieths`|rolls at 30|
 
 ```c
 typedef struct GameClock {
@@ -271,13 +271,13 @@ The shop, `commu00` and `emi/etc/game/01` overlays format the same bytes for dis
 A fairy job row records one job in the village. There are 60 rows of 8 bytes at `0x801455C8`
 (`g_FairyJobs`).
 
-| Offset | Type  | Meaning                                     |
-| -----: | ----- | ------------------------------------------- |
-| `0x00` | `u8`  | the slot is live while set                  |
-| `0x01` | `u8`  | the job being worked                        |
-| `0x02` | `u8`  | record state                                |
-| `0x03` | `u8`  | `[unknown]`                                 |
-| `0x04` | `u32` | the battle count when the job last advanced |
+|Offset|Type|Meaning|
+|-:|-|-|
+|`0x00`|`u8`|the slot is live while set|
+|`0x01`|`u8`|the job being worked|
+|`0x02`|`u8`|record state|
+|`0x03`|`u8`|`[unknown]`|
+|`0x04`|`u32`|the battle count when the job last advanced|
 
 ```c
 typedef struct FairyJob {
@@ -295,12 +295,12 @@ The 720-fairy roster and its reward tables stay in the archives ([records](../re
 
 Fishing keeps three state bytes, 10-byte rod rows, 20-byte lure rows and 32 best-catch bytes.
 
-| Address      | Type     | Meaning                                                                                            |
-| ------------ | -------- | -------------------------------------------------------------------------------------------------- |
-| `0x80145026` | `u8`     | selected lure                                                                                      |
-| `0x80145027` | `u8`     | lure quantity; `Item_Count` adds it to the lure's item count                                       |
-| `0x80145028` | `u8`     | selected rod                                                                                       |
-| `0x80144FE4` | `u8[32]` | best catch, one byte per fish, in the index order of the count table; saved at save offset `0x90C` |
+|Address|Type|Meaning|
+|-|-|-|
+|`0x80145026`|`u8`|selected lure|
+|`0x80145027`|`u8`|lure quantity; `Item_Count` adds it to the lure's item count|
+|`0x80145028`|`u8`|selected rod|
+|`0x80144FE4`|`u8[32]`|best catch, one byte per fish, in the index order of the count table; saved at save offset `0x90C`|
 
 The rod row is `rod_table + rod * 10` and the lure row is `lure_table + lure * 20`
 (`Fishing_SelectGear`). Nothing bounds either selector, so the code fixes no row count. Both selectors are
@@ -312,28 +312,28 @@ through the same actor table: the gauge at `+0x8E` is clamped into `[0, +0x8C]`,
 
 Each rod row is 10 bytes, one byte per cell.
 
-| Offset | Type | Meaning                                                                                          |
-| -----: | ---- | ------------------------------------------------------------------------------------------------ |
-| `0x00` | `u8` | cast power and speed                                                                             |
-| `0x01` | `u8` | cast sweep direction: 0 linear bidirectional, 1 linear unidirectional, 2 quadratic bidirectional |
-| `0x02` | `u8` | maximum distance, half the value in metres                                                       |
-| `0x03` | `u8` | reel cursor size                                                                                 |
-| `0x04` | `s8` | cursor return speed                                                                              |
-| `0x05` | `s8` | cursor left speed                                                                                |
-| `0x06` | `s8` | cursor right speed                                                                               |
-| `0x07` | `u8` | `[unknown]`                                                                                      |
-| `0x08` | `u8` | snap left tension                                                                                |
-| `0x09` | `u8` | snap right tension                                                                               |
+|Offset|Type|Meaning|
+|-:|-|-|
+|`0x00`|`u8`|cast power and speed|
+|`0x01`|`u8`|cast sweep direction: 0 linear bidirectional, 1 linear unidirectional, 2 quadratic bidirectional|
+|`0x02`|`u8`|maximum distance, half the value in metres|
+|`0x03`|`u8`|reel cursor size|
+|`0x04`|`s8`|cursor return speed|
+|`0x05`|`s8`|cursor left speed|
+|`0x06`|`s8`|cursor right speed|
+|`0x07`|`u8`|`[unknown]`|
+|`0x08`|`u8`|snap left tension|
+|`0x09`|`u8`|snap right tension|
 
 Each lure row is 20 bytes.
 
-| Offset | Type    | Meaning             |
-| -----: | ------- | ------------------- |
-| `0x00` | `u8`    | `[unknown]`         |
-| `0x01` | `u8[3]` | idle float rate     |
-| `0x04` | `u8[4]` | reeling float rate  |
-| `0x08` | `u8[4]` | sideways float rate |
-| `0x0C` | `u8[8]` | `[unknown]`         |
+|Offset|Type|Meaning|
+|-:|-|-|
+|`0x00`|`u8`|`[unknown]`|
+|`0x01`|`u8[3]`|idle float rate|
+|`0x04`|`u8[4]`|reeling float rate|
+|`0x08`|`u8[4]`|sideways float rate|
+|`0x0C`|`u8[8]`|`[unknown]`|
 
 The community notes call each float group a 16-bit value but give the byte spans `+1..3`, `+4..7` and
 `+8..11`. The group widths are unresolved.

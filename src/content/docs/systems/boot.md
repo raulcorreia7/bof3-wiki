@@ -17,11 +17,11 @@ The payload is far larger than the resident code; the rest is zero fill that res
 
 Three stubs prepare the CPU and start the game. The header's start address is `stup2`.
 
-| Stub                                 | What it does                                                                                                         |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `stup2 (exe/slus_004_22@0x8014AA0C)` | zero-fills `0x8018B2B8..0x80190C60`, the BSS ([memory map](../../concepts/memory/#the-map)), then falls into `stup1` |
-| `stup1 (exe/slus_004_22@0x8014AA30)` | sets `sp` to `0x80200000`, `gp` to `0x8018B2B4`, copies `sp` to `fp`, calls `InitHeap(0x80190C64, 0x673A0)`          |
-| `stup0 (exe/slus_004_22@0x8014AAAC)` | `jal SYS_Main`, followed by a `break` that is never reached                                                          |
+|Stub|What it does|
+|-|-|
+|`stup2 (exe/slus_004_22@0x8014AA0C)`|zero-fills `0x8018B2B8..0x80190C60`, the BSS ([memory map](../../concepts/memory/#the-map)), then falls into `stup1`|
+|`stup1 (exe/slus_004_22@0x8014AA30)`|sets `sp` to `0x80200000`, `gp` to `0x8018B2B4`, copies `sp` to `fp`, calls `InitHeap(0x80190C64, 0x673A0)`|
+|`stup0 (exe/slus_004_22@0x8014AAAC)`|`jal SYS_Main`, followed by a `break` that is never reached|
 
 `stup1` sets the stack top to `0x80200000` (top of RAM) and ends the heap 32,768 bytes below it, at `0x801F8004`. The heap range overlaps the resident game program at `0x80195800` and the overlay arena at `0x801CE000`. The executable has no `malloc`, `free`, `calloc` or `realloc`, so the heap is declared and never used. `[inferred]` `__main (exe/slus_004_22@0x8014AA04)` is a bare `jr $ra`.
 
@@ -104,12 +104,12 @@ The first frame with the title drawn and input enabled is the first playable fra
 
 ## Open questions
 
-| Question                                                     | What would settle it                                                   |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| How the BIOS loads the executable and returns from `Exec`    | A trace of a run, or the BIOS source; the game files do not show it    |
-| Whether PsyQ library code uses the `InitHeap` memory         | Search the linked PsyQ objects for heap users                          |
-| Other readers of `D_80143EFC`, the `DrawSync` callback value | `Area_EncounterCanStart` is the only reader found; search the overlays |
-| Why the soft reset waits for `EMI_IsReady`                   | Read the loader state machine in [loading](../../concepts/loading/)    |
+|Question|What would settle it|
+|-|-|
+|How the BIOS loads the executable and returns from `Exec`|A trace of a run, or the BIOS source; the game files do not show it|
+|Whether PsyQ library code uses the `InitHeap` memory|Search the linked PsyQ objects for heap users|
+|Other readers of `D_80143EFC`, the `DrawSync` callback value|`Area_EncounterCanStart` is the only reader found; search the overlays|
+|Why the soft reset waits for `EMI_IsReady`|Read the loader state machine in [loading](../../concepts/loading/)|
 
 ## Sources and confidence
 

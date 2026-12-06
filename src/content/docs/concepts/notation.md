@@ -40,17 +40,17 @@ A few fields are big-endian because they come from other formats, such as the MI
 
 ## Field types
 
-| Type          | Meaning                                                                                                     |
-| ------------- | ----------------------------------------------------------------------------------------------------------- |
-| `u8`          | unsigned 8-bit integer (one byte)                                                                           |
-| `u16`         | unsigned 16-bit integer                                                                                     |
-| `u32`         | unsigned 32-bit integer                                                                                     |
-| `s8`          | signed 8-bit integer, two's complement                                                                      |
-| `s16`         | signed 16-bit integer                                                                                       |
-| `s32`         | signed 32-bit integer                                                                                       |
-| `T[n]`        | an array of `n` values of type `T`, for example `u8[8]`                                                     |
-| `char[n]`     | `n` bytes of text; the game's own byte encoding ([text](../../data/text/)) unless the page says ASCII       |
-| `s32 (16.16)` | fixed point: the high 16 bits are the integer part and the low 16 bits the fraction, so `0x00018000` is 1.5 |
+|Type|Meaning|
+|-|-|
+|`u8`|unsigned 8-bit integer (one byte)|
+|`u16`|unsigned 16-bit integer|
+|`u32`|unsigned 32-bit integer|
+|`s8`|signed 8-bit integer, two's complement|
+|`s16`|signed 16-bit integer|
+|`s32`|signed 32-bit integer|
+|`T[n]`|an array of `n` values of type `T`, for example `u8[8]`|
+|`char[n]`|`n` bytes of text; the game's own byte encoding ([text](../../data/text/)) unless the page says ASCII|
+|`s32 (16.16)`|fixed point: the high 16 bits are the integer part and the low 16 bits the fraction, so `0x00018000` is 1.5|
 
 A field that holds a RAM address is written `T*`, where `T` is the type it points to: `u16*`, `void*` or a
 record name such as `Enemy*`. A run of bytes with no known structure is `u8[n]`. A field type that no
@@ -64,13 +64,13 @@ for fields, so one field type has one name on every page.
 
 Four types of position appear. Each page says which one a number is.
 
-| Type           | Counted from                                                      | Written as                                 |
-| -------------- | ----------------------------------------------------------------- | ------------------------------------------ |
-| RAM address    | the start of the console's address space                          | `0x80195800` (eight digits)                |
-| file offset    | byte 0 of a file, such as an executable or a save file            | `0x270`                                    |
-| archive offset | byte 0 of an `.EMI` file, which starts with its table of contents | `0x33964`                                  |
-| payload offset | the first byte of one entry's payload                             | `0x33164`                                  |
-| record offset  | the first byte of one record in a table                           | `0x1C` in a table, `+0x1C` in running text |
+|Type|Counted from|Written as|
+|-|-|-|
+|RAM address|the start of the console's address space|`0x80195800` (eight digits)|
+|file offset|byte 0 of a file, such as an executable or a save file|`0x270`|
+|archive offset|byte 0 of an `.EMI` file, which starts with its table of contents|`0x33964`|
+|payload offset|the first byte of one entry's payload|`0x33164`|
+|record offset|the first byte of one record in a table|`0x1C` in a table, `+0x1C` in running text|
 
 The archive offset of a payload byte is the payload offset plus the offset at which the payload starts in the
 file. For the first entry of an archive, that start is `0x800`. A code entry loads at the RAM address in its
@@ -84,11 +84,11 @@ A fixed-address RAM table is named by its address, for example `0x801448D8`.
 
 An **image** is one program that the game loads. Its id is a path, written in lower case.
 
-| Image id                    | What it is                                                                                                              |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `exe/slus_004_22`           | the main executable, `SLUS_004.22`, resident from boot to power-off                                                     |
-| `exe/logo`                  | the logo program, `LOGO/LOGO.EXE`                                                                                       |
-| `emi/<folder>/<archive>/NN` | the code in entry `NN` of an EMI archive, for example `emi/world02/area078/13` is entry 13 of `BIN/WORLD02/AREA078.EMI` |
+|Image id|What it is|
+|-|-|
+|`exe/slus_004_22`|the main executable, `SLUS_004.22`, resident from boot to power-off|
+|`exe/logo`|the logo program, `LOGO/LOGO.EXE`|
+|`emi/<folder>/<archive>/NN`|the code in entry `NN` of an EMI archive, for example `emi/world02/area078/13` is entry 13 of `BIN/WORLD02/AREA078.EMI`|
 
 A claim about the game's code names the function and its image in one code span: `Name (image@0xADDR)`.
 For example, `SYS_Main (exe/slus_004_22@0x8014AAC8)` is the function `SYS_Main` at address `0x8014AAC8` in the
@@ -106,10 +106,10 @@ The name is a label from this research, not a name that the game stores.
 
 A claim with no tag was read in the retail code or data. Two tags mark the exceptions.
 
-| Tag          | Meaning                                                                                                                 |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `[inferred]` | deduced from several reads or from a community source; treat it as a lead                                               |
-| `[unknown]`  | not established; the page says what would settle it, and [open questions](../../appendix/open-questions/) collects them |
+|Tag|Meaning|
+|-|-|
+|`[inferred]`|deduced from several reads or from a community source; treat it as a lead|
+|`[unknown]`|not established; the page says what would settle it, and [open questions](../../appendix/open-questions/) collects them|
 
 ## Reading a record layout table
 
@@ -117,11 +117,11 @@ A record is a fixed-size row of a table. A layout table lists its fields in the 
 in the file, with the columns `Offset`, `Size`, `Type`, `Name`, `Meaning` and `Evidence` in that order. A page
 leaves out `Size`, `Name` or `Evidence` when the column adds nothing. `Type` stays.
 
-| Offset | Size | Type  | Name      | Meaning                 |
-| -----: | ---: | ----- | --------- | ----------------------- |
-| `0x00` |    2 | `u16` | `item_id` | the item this row gives |
-| `0x02` |    1 | `u8`  | `count`   | how many; 0 means one   |
-| `0x03` |    1 | `u8`  | unused    | always zero             |
+|Offset|Size|Type|Name|Meaning|
+|-:|-:|-|-|-|
+|`0x00`|2|`u16`|`item_id`|the item this row gives|
+|`0x02`|1|`u8`|`count`|how many; 0 means one|
+|`0x03`|1|`u8`|unused|always zero|
 
 Columns:
 

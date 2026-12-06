@@ -10,11 +10,11 @@ The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages ar
 
 ## Requirements
 
-| Tool                               | Version              | Get it                                                       |
-| ---------------------------------- | -------------------- | ------------------------------------------------------------ |
-| Node.js                            | 24 (`.node-version`) | <https://nodejs.org/en/download>                             |
-| Python                             | 3.11+                | <https://www.python.org/downloads/>                          |
-| Chrome or Chromium (diagram check) | any                  | your package manager; set `CHROMIUM` to the binary if needed |
+|Tool|Version|Get it|
+|-|-|-|
+|Node.js|24 (`.node-version`)|<https://nodejs.org/en/download>|
+|Python|3.11+|<https://www.python.org/downloads/>|
+|Chrome or Chromium (diagram check)|any|your package manager; set `CHROMIUM` to the binary if needed|
 
 The wiki needs no game data and no disc image.
 
@@ -30,17 +30,17 @@ make setup
 
 `make help` lists them; each runs the `npm run` script of the same purpose.
 
-| Command          | Does                                                                            |
-| ---------------- | ------------------------------------------------------------------------------- |
-| `make help`      | List the targets (default).                                                     |
-| `make setup`     | Install the locked npm dependencies.                                            |
-| `make doctor`    | List the host tools the targets need and which are missing.                     |
-| `make build`     | Build `dist/`: pages, search index, `llms.txt`, sitemap; validates links.       |
-| `make format`    | Format with dprint; `CHECK=1` only verifies.                                    |
-| `make lint`      | Check that every page follows the template.                                     |
-| `make check`     | The full gate: format, page template, build, diagrams (needs Chrome) and links. |
-| `make clean`     | Remove the built `dist/`.                                                       |
-| `make distclean` | Also remove `node_modules`.                                                     |
+|Command|Does|
+|-|-|
+|`make help`|List the targets (default).|
+|`make setup`|Install the locked npm dependencies.|
+|`make doctor`|List the host tools the targets need and which are missing.|
+|`make build`|Build `dist/`: pages, search index, `llms.txt`, sitemap; validates links.|
+|`make format`|Format with dprint; `CHECK=1` only verifies.|
+|`make lint`|Check that every page follows the template.|
+|`make check`|The full gate: format, page template, build, diagrams (needs Chrome) and links.|
+|`make clean`|Remove the built `dist/`.|
+|`make distclean`|Also remove `node_modules`.|
 
 ## Run
 

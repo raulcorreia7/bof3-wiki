@@ -13,31 +13,31 @@ The block lies in the executable's work-variable range, so an overlay swap never
 
 Offsets in the table are block-relative. The save-file frame adds `0x200` ([game records](../../data/records/#save-layout) uses the frame).
 
-| Offset   | Address      |  Size | Type                 | Name                        | Meaning                                                      |
-| -------- | ------------ | ----: | -------------------- | --------------------------- | ------------------------------------------------------------ |
-| `+0x00`  | `0x801448D8` |    16 | `SceneState`         | -                           | copy of `g_SceneState` (scenario id, step, timer)            |
-| `+0x13`  | `0x801448EB` |     3 | `u8[3]`              | `D_801448EB`, `EC`, `ED`    | scene-event state bytes                                      |
-| `+0x20`  | `0x801448F8` |     4 | `u8[4]`              | -                           | four script variable bytes from `0x80146864` to `0x80146867` |
-| `+0x24`  | `0x801448FC` |     2 | `u16`                | -                           | area id, copied from `g_GameAreaId`                          |
-| `+0x27`  | `0x801448FF` |     1 | `u8` `[inferred]`    | -                           | entry type byte, from `D_80145E98` `[inferred]`              |
-| `+0x28`  | `0x80144900` |     8 | `s32[2]`             | -                           | two position words, from `D_80145EC4` and `D_80145EC8`       |
-| `+0x79`  | `0x80144951` |     1 | `u8`                 | -                           | stereo or mono sound flag, read by `SAVE_RunLoadVerify`      |
-| `+0x7A`  | `0x80144952` |     2 | `u8[2]` `[inferred]` | `D_80144952`, `53`          | window style and palette bytes `[inferred]`                  |
-| `+0x90`  | `0x80144968` | 1,312 | `Character[8]`       | `g_Characters`              | 8 records of 164 bytes                                       |
-| `+0x5B0` | `0x80144E88` |   160 | `u8[160]`            | `g_SceneFlagRows`           | 20 scenario flag rows of 8 bytes                             |
-| `+0x650` | `0x80144F28` |    40 | `u8[40]`             | `g_SceneEventFlags`         | event flag bits                                              |
-| `+0x678` | `0x80144F50` |     4 | `u32`                | `g_Zenny`                   | the party's money                                            |
-| `+0x682` | `0x80144F5A` | 3 + 3 | `u8[3]` each         | `D_80144F5A`, `D_80144F5D`  | field order, then battle order                               |
-| `+0x6E8` | `0x80144FC0` |     4 | `GameClock`          | `g_PlayClock`               | hours, minutes, seconds, thirtieths                          |
-| `+0x70C` | `0x80144FE4` |    32 | `u8[32]`             | `g_FishingBestCatch`        | best catch per fish                                          |
-| `+0x74C` | `0x80145024` |     1 | `u8`                 | `g_EmiLoadedCharacterIndex` | the loaded character archive                                 |
-| `+0x74D` | `0x80145025` |     1 | `u8`                 | -                           | low byte of `g_GameFlags`                                    |
-| `+0x774` | `0x8014504C` |   512 | `u8[4][128]`         | `g_InventoryIds`            | 4 categories of 128 id bytes                                 |
-| `+0x974` | `0x8014524C` |   512 | `u8[4][128]`         | `g_InventoryCounts`         | matching quantities                                          |
-| `+0xB74` | `0x8014544C` |    32 | `u8[32]`             | `g_VitalItemIds`            | vital item ids                                               |
-| `+0xCA0` | `0x80145578` |    28 | `u8[28]`             | -                           | slot summary: name, party portraits, level, clock            |
-| `+0xCBC` | `0x80145594` |    18 | `u16[9]`             | -                           | nine button mask halfwords (`g_InputMasks` copy)             |
-| `+0xCF0` | `0x801455C8` |   480 | `FairyJob[60]`       | `g_FairyJobs`               | 60 rows of 8 bytes                                           |
+|Offset|Address|Size|Type|Name|Meaning|
+|-|-|-:|-|-|-|
+|`+0x00`|`0x801448D8`|16|`SceneState`|-|copy of `g_SceneState` (scenario id, step, timer)|
+|`+0x13`|`0x801448EB`|3|`u8[3]`|`D_801448EB`, `EC`, `ED`|scene-event state bytes|
+|`+0x20`|`0x801448F8`|4|`u8[4]`|-|four script variable bytes from `0x80146864` to `0x80146867`|
+|`+0x24`|`0x801448FC`|2|`u16`|-|area id, copied from `g_GameAreaId`|
+|`+0x27`|`0x801448FF`|1|`u8` `[inferred]`|-|entry type byte, from `D_80145E98` `[inferred]`|
+|`+0x28`|`0x80144900`|8|`s32[2]`|-|two position words, from `D_80145EC4` and `D_80145EC8`|
+|`+0x79`|`0x80144951`|1|`u8`|-|stereo or mono sound flag, read by `SAVE_RunLoadVerify`|
+|`+0x7A`|`0x80144952`|2|`u8[2]` `[inferred]`|`D_80144952`, `53`|window style and palette bytes `[inferred]`|
+|`+0x90`|`0x80144968`|1,312|`Character[8]`|`g_Characters`|8 records of 164 bytes|
+|`+0x5B0`|`0x80144E88`|160|`u8[160]`|`g_SceneFlagRows`|20 scenario flag rows of 8 bytes|
+|`+0x650`|`0x80144F28`|40|`u8[40]`|`g_SceneEventFlags`|event flag bits|
+|`+0x678`|`0x80144F50`|4|`u32`|`g_Zenny`|the party's money|
+|`+0x682`|`0x80144F5A`|3 + 3|`u8[3]` each|`D_80144F5A`, `D_80144F5D`|field order, then battle order|
+|`+0x6E8`|`0x80144FC0`|4|`GameClock`|`g_PlayClock`|hours, minutes, seconds, thirtieths|
+|`+0x70C`|`0x80144FE4`|32|`u8[32]`|`g_FishingBestCatch`|best catch per fish|
+|`+0x74C`|`0x80145024`|1|`u8`|`g_EmiLoadedCharacterIndex`|the loaded character archive|
+|`+0x74D`|`0x80145025`|1|`u8`|-|low byte of `g_GameFlags`|
+|`+0x774`|`0x8014504C`|512|`u8[4][128]`|`g_InventoryIds`|4 categories of 128 id bytes|
+|`+0x974`|`0x8014524C`|512|`u8[4][128]`|`g_InventoryCounts`|matching quantities|
+|`+0xB74`|`0x8014544C`|32|`u8[32]`|`g_VitalItemIds`|vital item ids|
+|`+0xCA0`|`0x80145578`|28|`u8[28]`|-|slot summary: name, party portraits, level, clock|
+|`+0xCBC`|`0x80145594`|18|`u16[9]`|-|nine button mask halfwords (`g_InputMasks` copy)|
+|`+0xCF0`|`0x801455C8`|480|`FairyJob[60]`|`g_FairyJobs`|60 rows of 8 bytes|
 
 The block also holds records this table does not split: the dragon genes at `0x80145548`, the masters at `0x8014554C`, the fairy village rooms at `0x801457A8` and the two countdown timers at `0x80145554` and `0x80145558` ([clock](../../data/field/#inventory-money-and-time)), per [game records](../../data/records/#save-layout). The code that fills the genes, masters and rooms is not traced `[inferred]`.
 
@@ -52,15 +52,15 @@ Notes on the table:
 
 The game rebuilds or resets each of these.
 
-| Address                    | Type             | Name                                      | Meaning                                                           |
-| -------------------------- | ---------------- | ----------------------------------------- | ----------------------------------------------------------------- |
-| `0x80146250`               | `PartyMember*`   | `g_GameState`                             | pointer into `g_BattlePartyBattlers` rows, set per mode           |
-| `0x80145E90`               | `PartyMember[3]` | `g_BattlePartyBattlers`                   | per-party work rows of 320 bytes, rebuilt from `g_Characters`     |
-| `0x80143BB0`               | `u8`             | `g_GameStateIndex`                        | request code for the next field step, reset on entry              |
-| `0x80143B90`, `0x80143B92` | `u16` each       | `g_GameEntryState`, `g_GameEntrySubstate` | menu and main-loop step selectors                                 |
-| `0x8014625A`               | `u16`            | `g_AreaWalkFlags`                         | outside the block; `Game_NewGame` sets the entry bits             |
-| `0x80146254`               | `u8`             | `g_PartySize`                             | party size, recomputed from the order array by `Party_CountOrder` |
-| overlay windows            | -                | area, scene and actor tables              | reloaded with the area and scenario overlays `[inferred]`         |
+|Address|Type|Name|Meaning|
+|-|-|-|-|
+|`0x80146250`|`PartyMember*`|`g_GameState`|pointer into `g_BattlePartyBattlers` rows, set per mode|
+|`0x80145E90`|`PartyMember[3]`|`g_BattlePartyBattlers`|per-party work rows of 320 bytes, rebuilt from `g_Characters`|
+|`0x80143BB0`|`u8`|`g_GameStateIndex`|request code for the next field step, reset on entry|
+|`0x80143B90`, `0x80143B92`|`u16` each|`g_GameEntryState`, `g_GameEntrySubstate`|menu and main-loop step selectors|
+|`0x8014625A`|`u16`|`g_AreaWalkFlags`|outside the block; `Game_NewGame` sets the entry bits|
+|`0x80146254`|`u8`|`g_PartySize`|party size, recomputed from the order array by `Party_CountOrder`|
+|overlay windows|-|area, scene and actor tables|reloaded with the area and scenario overlays `[inferred]`|
 
 `g_GameState` is not game progress. `func_801E3EC4 (emi/etc/start/08@0x801E3EC4)` points it at a `g_BattlePartyBattlers` row for the camp menu, and `Party_BattlersBuild (emi/etc/game/00@0x801C1400)` points it at one row per party member for the field.
 
@@ -91,15 +91,15 @@ Game progress lives in the block or in the executable's work variables. An overl
 
 ## What the game rebuilds
 
-| Trigger                       | What is rebuilt                                                                                  | Function (image@address)                              |
-| ----------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| Field entry after boot / load | `g_BattlePartyBattlers` rows from `g_Characters` and the field order; `g_PartySize`              | `Party_BattlersBuild (emi/etc/game/00@0x801C1400)`    |
-| Field entry after boot / load | `g_GameAreaId` set to `0xFFFF`, then the area load; entry context and position from the block    | `Game_NewGame (emi/etc/game/00@0x801970EC)`           |
-| Field entry                   | `g_GameStateIndex = 5`, so the next field step is the entry step                                 | `Game_RequestAreaChange (emi/etc/game/00@0x8019FA28)` |
-| Load                          | live stats for all 8 records: base `+0x3C` block copied over `+0x1C`, then fatigue and equipment | `Char_RebuildStats (exe/slus_004_22@0x80164A44)`      |
-| Load                          | character code and graphics archives for `g_EmiLoadedCharacterIndex`                             | `SAVE_RunLoadRestore (emi/etc/start/08@0x801E5FD4)`   |
-| Load                          | scenario overlay for `g_SceneState.scenario_id`                                                  | `Scene_LoadOverlay` via `SAVE_RunLoadRestore`         |
-| Entering the save screen      | nothing; the shop overlay streams in and the field frame keeps running under it                  | `Game_ShopLoadOverlay (emi/etc/game/00@0x80198270)`   |
+|Trigger|What is rebuilt|Function (image@address)|
+|-|-|-|
+|Field entry after boot / load|`g_BattlePartyBattlers` rows from `g_Characters` and the field order; `g_PartySize`|`Party_BattlersBuild (emi/etc/game/00@0x801C1400)`|
+|Field entry after boot / load|`g_GameAreaId` set to `0xFFFF`, then the area load; entry context and position from the block|`Game_NewGame (emi/etc/game/00@0x801970EC)`|
+|Field entry|`g_GameStateIndex = 5`, so the next field step is the entry step|`Game_RequestAreaChange (emi/etc/game/00@0x8019FA28)`|
+|Load|live stats for all 8 records: base `+0x3C` block copied over `+0x1C`, then fatigue and equipment|`Char_RebuildStats (exe/slus_004_22@0x80164A44)`|
+|Load|character code and graphics archives for `g_EmiLoadedCharacterIndex`|`SAVE_RunLoadRestore (emi/etc/start/08@0x801E5FD4)`|
+|Load|scenario overlay for `g_SceneState.scenario_id`|`Scene_LoadOverlay` via `SAVE_RunLoadRestore`|
+|Entering the save screen|nothing; the shop overlay streams in and the field frame keeps running under it|`Game_ShopLoadOverlay (emi/etc/game/00@0x80198270)`|
 
 `Game_NewGame` also clears the battle options and encounter bytes, sets the pending-entry bit in `g_AreaWalkFlags`, and, when the play clock is nonzero, saves the current music id as the area music request before it clears `g_SndBGMId` ([audio](../audio/#music)).
 

@@ -7,29 +7,29 @@ Every EMI entry on the disc belongs to one type, a name for a class of disc cont
 
 ## Where each type is described
 
-| Type                                         | Entry type, load address           | Described in                                                                       |
-| -------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------- |
-| EMI container                                | `.EMI` file                        | [EMI](../emi/)                                                                     |
-| `code`                                       | types 0, 1, 2, program windows     | [EMI](../emi/#archive-shapes), [area](../area/#0x801f2c00-area-program-code-arena) |
-| `texture`                                    | type 3                             | [graphics](../graphics/#chunk-layout)                                              |
-| `palette`                                    | type 0, palette arena              | [graphics](../graphics/#palettes)                                                  |
-| `character-sprites`                          | type 0, `0x8003B800` and siblings  | [character](../character/)                                                         |
-| `audio-bank`, `audio-sequence`, `audio-cues` | types 6 and 7, 10, 8               | [audio](../audio/)                                                                 |
-| XA and STR streams                           | `.STR` files                       | [STR and XA](../str/)                                                              |
-| `area-map`                                   | type 0, `0x80104000`               | [area](../area/#0x80104000-map-bundle)                                             |
-| `area-cells`                                 | type 0, `0x80032000`               | [area](../area/#0x80032000-packed-4-bit-cell-grid)                                 |
-| `area-script`                                | type 0, `0x800D3800`               | [area](../area/#0x800d3800-area-script-table)                                      |
-| `area-actor-defs`                            | type 0, `0x800E3800`               | [area](../area/#0x800e3800-scenestep-table)                                        |
-| `area-encounters`                            | type 0, `0x800E4000`               | [area](../area/#0x800e4000-encounters-and-enemy-records)                           |
-| `battle-script`, `bmagic-script`             | type 0, `0x800F0800`, `0x800C3800` | [EMI](../emi/#open-questions)                                                      |
-| `area-module`                                | type 0, `0x80117000`               | [area](../area/#0x80117000-auxiliary-module-window)                                |
-| `area-message`                               | type 0, `0x80010000`               | [Message tables](#message-tables)                                                  |
-| `resource-table`                             | type 0, `0x8001A000`               | [game text](../../data/text/#references)                                           |
-| item, weapon, armor, shop and ability tables | `ETC/GAME.EMI` entry 0             | [game records](../../data/records/#gameemi-fixed-tables)                           |
-| base stats of the eight characters           | `ETC/START.EMI` entry 8            | [game records](../../data/records/#character-and-master-data)                      |
-| memory card save                             | `ETC/START.EMI` entry 9            | [save](../save/)                                                                   |
-| executables                                  | `SLUS_004.22`, `LOGO.EXE`          | [executable](../exe/)                                                              |
-| conversion to PNG, glTF, SoundFont, MIDI     |                                    | [conversion](../conversion/)                                                       |
+|Type|Entry type, load address|Described in|
+|-|-|-|
+|EMI container|`.EMI` file|[EMI](../emi/)|
+|`code`|types 0, 1, 2, program windows|[EMI](../emi/#archive-shapes), [area](../area/#0x801f2c00-area-program-code-arena)|
+|`texture`|type 3|[graphics](../graphics/#chunk-layout)|
+|`palette`|type 0, palette arena|[graphics](../graphics/#palettes)|
+|`character-sprites`|type 0, `0x8003B800` and siblings|[character](../character/)|
+|`audio-bank`, `audio-sequence`, `audio-cues`|types 6 and 7, 10, 8|[audio](../audio/)|
+|XA and STR streams|`.STR` files|[STR and XA](../str/)|
+|`area-map`|type 0, `0x80104000`|[area](../area/#0x80104000-map-bundle)|
+|`area-cells`|type 0, `0x80032000`|[area](../area/#0x80032000-packed-4-bit-cell-grid)|
+|`area-script`|type 0, `0x800D3800`|[area](../area/#0x800d3800-area-script-table)|
+|`area-actor-defs`|type 0, `0x800E3800`|[area](../area/#0x800e3800-scenestep-table)|
+|`area-encounters`|type 0, `0x800E4000`|[area](../area/#0x800e4000-encounters-and-enemy-records)|
+|`battle-script`, `bmagic-script`|type 0, `0x800F0800`, `0x800C3800`|[EMI](../emi/#open-questions)|
+|`area-module`|type 0, `0x80117000`|[area](../area/#0x80117000-auxiliary-module-window)|
+|`area-message`|type 0, `0x80010000`|[Message tables](#message-tables)|
+|`resource-table`|type 0, `0x8001A000`|[game text](../../data/text/#references)|
+|item, weapon, armor, shop and ability tables|`ETC/GAME.EMI` entry 0|[game records](../../data/records/#gameemi-fixed-tables)|
+|base stats of the eight characters|`ETC/START.EMI` entry 8|[game records](../../data/records/#character-and-master-data)|
+|memory card save|`ETC/START.EMI` entry 9|[save](../save/)|
+|executables|`SLUS_004.22`, `LOGO.EXE`|[executable](../exe/)|
+|conversion to PNG, glTF, SoundFont, MIDI||[conversion](../conversion/)|
 
 The `reserve` type is zero fill with no consumer: 44 character-sprites fillers of 16,384 zero bytes and 9 all-zero cell slots ([coverage](../../appendix/coverage/#what-keeps-a-range-from-the-next-level)).
 

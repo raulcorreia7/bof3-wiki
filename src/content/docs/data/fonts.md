@@ -13,12 +13,12 @@ Besides the four faces the page holds the 21-column symbol sheet of `{NUM:nn}`, 
 
 ## Faces
 
-| Face      | Drawer                                                               | Cell | Cell of a byte `c`                                             | Pen                                                        |
-| --------- | -------------------------------------------------------------------- | ---- | -------------------------------------------------------------- | ---------------------------------------------------------- |
-| `message` | `UI_TextDrawGlyphs (exe/slus_004_22@0x8014F84C)`, `UI_TextDrawASCII` | 8x12 | column `(c - 0x30) % 31`, row `(c - 0x30) / 31`, from `v = 72` | advance 8; line step 14 in the message window, 12 in lists |
-| `small`   | `UI_TextDrawString (exe/slus_004_22@0x8014FC90)`                     | 8x8  | the same 31 columns, from `v = 120`                            | advance 8; line step 9                                     |
-| `ascii`   | `UI_TextDrawGlyphString (exe/slus_004_22@0x80150098)`                | 8x8  | column `(c - 0x20) % 32`, row `(c - 0x20) / 32`, from `v = 0`  | advance 8; line step 8                                     |
-| `digits`  | `Battle_DrawNumber (emi/battle/battle/03@0x801D9684)`                | 8x8  | digit `n` at `u = 176 + 8n`, `v = 208`                         | advance 8                                                  |
+|Face|Drawer|Cell|Cell of a byte `c`|Pen|
+|-|-|-|-|-|
+|`message`|`UI_TextDrawGlyphs (exe/slus_004_22@0x8014F84C)`, `UI_TextDrawASCII`|8x12|column `(c - 0x30) % 31`, row `(c - 0x30) / 31`, from `v = 72`|advance 8; line step 14 in the message window, 12 in lists|
+|`small`|`UI_TextDrawString (exe/slus_004_22@0x8014FC90)`|8x8|the same 31 columns, from `v = 120`|advance 8; line step 9|
+|`ascii`|`UI_TextDrawGlyphString (exe/slus_004_22@0x80150098)`|8x8|column `(c - 0x20) % 32`, row `(c - 0x20) / 32`, from `v = 0`|advance 8; line step 8|
+|`digits`|`Battle_DrawNumber (emi/battle/battle/03@0x801D9684)`|8x8|digit `n` at `u = 176 + 8n`, `v = 208`|advance 8|
 
 The message window draws a glyph one row below the top of its line (`UI_TextDrawGlyph`). The space is a byte with no cell: `0xFF` in the message and small faces, `0x20` in the ASCII face, and the drawers advance 8 pixels for it. The message and small faces read the bytes of [Game text](../text/#glyph-atlas); the small face has no cell for `0x8B` and `0x8D`. The ASCII face draws only some bytes as their ASCII character: `!`, `(`, `)`, `+` to `9`, `?` and `A` to `Z`. Its other cells hold marks and button shapes `[inferred]` from their pixels. The battle overlay also draws the labels `Miss!`, `Max!` and `Crit!` as 24 by 8 sprites at `u = 104 + 24 * label`, `v = 208` (`Battle_DrawDamageLabel`).
 

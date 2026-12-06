@@ -7,18 +7,18 @@ The stored bytes stay authoritative: a converted file is a view of them and neve
 
 ## Conversion map
 
-| Stored bytes                    | What the game does with it                    | Standard form                                                             | What to check                                                    |
-| ------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| EMI archive                     | sector-aligned container and TOC              | the original `.EMI`, plus entry bytes and a TOC listing                   | entry hashes; the container rebuilds byte for byte               |
-| type 0                          | direct RAM payload                            | raw `.bin`                                                                | entry hash and load argument                                     |
-| types 1, 2                      | queued RAM transfer                           | raw `.bin`                                                                | [LZ77](../lz77/) decode for type 1                               |
-| type 3                          | packed VRAM upload descriptor plus raw chunks | raw words plus the descriptor; PNG once depth and palette are established | `0x800` chunk geometry ([graphics](../graphics/))                |
-| type-0 palette bytes            | PSX color words selected by draw state        | little-endian `u16` words plus the RAM destination; PNG strip             | 16 colors are 32 bytes, 256 colors `0x200`; the words round-trip |
-| indexed texture with TPage/CLUT | GPU texture sampling                          | texture words, palette words, TPage, CLUT and UV rectangle; PNG           | the draw site that names the row                                 |
-| STR and XA sectors              | 2,336-byte sectors                            | the original stream, wrapped in 2,352-byte raw sectors                    | sector round trip; [timing](../str/#capcom30-timing)             |
-| types 6, 7                      | VAB header and body                           | original `.vh` and `.vb`; SoundFont for desktop players                   | header and body identity, selector                               |
-| type 10                         | SEP package                                   | original `.seq`; Standard MIDI File for playback                          | package size, selector                                           |
-| PSX TIM, if one is found        | self-describing image                         | `.tim`; PNG                                                               | TIM magic, dimensions and block sizes                            |
+|Stored bytes|What the game does with it|Standard form|What to check|
+|-|-|-|-|
+|EMI archive|sector-aligned container and TOC|the original `.EMI`, plus entry bytes and a TOC listing|entry hashes; the container rebuilds byte for byte|
+|type 0|direct RAM payload|raw `.bin`|entry hash and load argument|
+|types 1, 2|queued RAM transfer|raw `.bin`|[LZ77](../lz77/) decode for type 1|
+|type 3|packed VRAM upload descriptor plus raw chunks|raw words plus the descriptor; PNG once depth and palette are established|`0x800` chunk geometry ([graphics](../graphics/))|
+|type-0 palette bytes|PSX color words selected by draw state|little-endian `u16` words plus the RAM destination; PNG strip|16 colors are 32 bytes, 256 colors `0x200`; the words round-trip|
+|indexed texture with TPage/CLUT|GPU texture sampling|texture words, palette words, TPage, CLUT and UV rectangle; PNG|the draw site that names the row|
+|STR and XA sectors|2,336-byte sectors|the original stream, wrapped in 2,352-byte raw sectors|sector round trip; [timing](../str/#capcom30-timing)|
+|types 6, 7|VAB header and body|original `.vh` and `.vb`; SoundFont for desktop players|header and body identity, selector|
+|type 10|SEP package|original `.seq`; Standard MIDI File for playback|package size, selector|
+|PSX TIM, if one is found|self-describing image|`.tim`; PNG|TIM magic, dimensions and block sizes|
 
 Converting a SEP sequence to MIDI is not lossless. Type 9 has no shipped entry on this disc.
 
@@ -46,16 +46,16 @@ A replacement file keeps the original sectors. It can shrink but not grow past i
 
 A VAB bank ([layout](../audio/#vab-bank)) converts to a SoundFont 2 file with one preset per playable program, numbered by the program, in bank 0, so MIDI program `p` on bank 0 plays preset `p`. A VAG at pitch `0x1000` plays at 44,100 Hz; a decoded sample is 16-bit PCM at that rate. A SEP sequence converts to a format 0 Standard MIDI File with a tempo and a time signature at time zero and a second end-of-track. MIDI carries no sequence id, so a rebuilt package needs the original's id. All 476 sequences of the 119 packages read back from their MIDI, and the packages encode to their stored bytes. XA streams decode to PCM at 37,800 Hz ([STR and XA playback](../str/)).
 
-| VAB field              | SoundFont field                    | Mapping                                                                                 |
-| ---------------------- | ---------------------------------- | --------------------------------------------------------------------------------------- |
-| program record `p`     | preset `p`, bank 0, instrument `p` | one preset and one instrument per playable program                                      |
-| tone `min`, `max` note | zone key range                     | keys `min` to `max`                                                                     |
-| tone `center` note     | zone root key                      | the key that plays the sample at its recorded rate                                      |
-| tone `shift`           | zone coarse and fine tune          | `shift / 128` semitone, rounded to the cent                                             |
-| tone `vol`             | zone initial attenuation           | `200 * log10(127 / vol)` centibels                                                      |
-| tone `pan`             | zone pan                           | `(pan - 64) * 500 / 64` tenths of a percent                                             |
-| tone `vag`, VAG loop   | sample and sample loop             | VAG decoded to 16-bit PCM at 44,100 Hz; the loop from its loop blocks                   |
-| tone `adsr1`, `adsr2`  | volume envelope                    | attack and decay times, sustain level and release time, timed by the SPU envelope steps |
+|VAB field|SoundFont field|Mapping|
+|-|-|-|
+|program record `p`|preset `p`, bank 0, instrument `p`|one preset and one instrument per playable program|
+|tone `min`, `max` note|zone key range|keys `min` to `max`|
+|tone `center` note|zone root key|the key that plays the sample at its recorded rate|
+|tone `shift`|zone coarse and fine tune|`shift / 128` semitone, rounded to the cent|
+|tone `vol`|zone initial attenuation|`200 * log10(127 / vol)` centibels|
+|tone `pan`|zone pan|`(pan - 64) * 500 / 64` tenths of a percent|
+|tone `vag`, VAG loop|sample and sample loop|VAG decoded to 16-bit PCM at 44,100 Hz; the loop from its loop blocks|
+|tone `adsr1`, `adsr2`|volume envelope|attack and decay times, sustain level and release time, timed by the SPU envelope steps|
 
 Envelope times are the ones the SPU voice plays. The envelope steps once per output sample and each phase's waits add up. Attack and decay are timed from full scale and from the level where decay ends; release is timed from that level, where key-off starts it. Times become timecents, `1200 log2(seconds)`, between `-12000` and `8000`. Sustain becomes centibels below full scale, `200 log10(0x8000 / level)`, with the level `(N + 1) * 0x800` from the decay register.
 

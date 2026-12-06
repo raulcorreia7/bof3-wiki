@@ -27,21 +27,21 @@ A program is an instrument. It owns one or more tones; each tone maps a note ran
 
 The 32-byte PsyQ `VabHdr` opens the file:
 
-| Offset | Size | Type    | Name        | Meaning                                    |
-| -----: | ---: | ------- | ----------- | ------------------------------------------ |
-| `0x00` |    4 | `u8[4]` | `magic`     | bytes `70 42 41 56` (`pBAV` in file order) |
-| `0x04` |    4 | `s32`   | `version`   | 7                                          |
-| `0x08` |    4 | `s32`   | `id`        | VAB id; 0 in all 1,020 banks               |
-| `0x0C` |    4 | `u32`   | `fsize`     | VH size plus VB size                       |
-| `0x10` |    2 | `u16`   | `reserved0` | `0xEEEE`                                   |
-| `0x12` |    2 | `u16`   | `ps`        | programs                                   |
-| `0x14` |    2 | `u16`   | `ts`        | total tones                                |
-| `0x16` |    2 | `u16`   | `vs`        | VAGs                                       |
-| `0x18` |    1 | `u8`    | `mvol`      | bank volume                                |
-| `0x19` |    1 | `u8`    | `pan`       | bank pan                                   |
-| `0x1A` |    1 | `u8`    | `attr1`     | 0 in all 1,020 banks                       |
-| `0x1B` |    1 | `u8`    | `attr2`     | 0 in all 1,020 banks                       |
-| `0x1C` |    4 | `u32`   | `reserved1` | `0xFFFFFFFF` in all 1,020 banks            |
+|Offset|Size|Type|Name|Meaning|
+|-:|-:|-|-|-|
+|`0x00`|4|`u8[4]`|`magic`|bytes `70 42 41 56` (`pBAV` in file order)|
+|`0x04`|4|`s32`|`version`|7|
+|`0x08`|4|`s32`|`id`|VAB id; 0 in all 1,020 banks|
+|`0x0C`|4|`u32`|`fsize`|VH size plus VB size|
+|`0x10`|2|`u16`|`reserved0`|`0xEEEE`|
+|`0x12`|2|`u16`|`ps`|programs|
+|`0x14`|2|`u16`|`ts`|total tones|
+|`0x16`|2|`u16`|`vs`|VAGs|
+|`0x18`|1|`u8`|`mvol`|bank volume|
+|`0x19`|1|`u8`|`pan`|bank pan|
+|`0x1A`|1|`u8`|`attr1`|0 in all 1,020 banks|
+|`0x1B`|1|`u8`|`attr2`|0 in all 1,020 banks|
+|`0x1C`|4|`u32`|`reserved1`|`0xFFFFFFFF` in all 1,020 banks|
 
 ```c
 typedef struct VabHdr {
@@ -67,12 +67,12 @@ Source: [`include/psyq/libsnd.h`](https://github.com/raulcorreia7/bof3-decomp/bl
 
 The header is followed by the program table, tone table and VAG size table. The tone table length depends on `ps`.
 
-| Region         |           Position |                                Size |
-| -------------- | -----------------: | ----------------------------------: |
-| `VabHdr`       |            `0x000` |                                  32 |
-| program table  |            `0x020` |             128 x 16-byte `ProgAtr` |
-| tone table     |            `0x820` | `ps` blocks x 16 x 32-byte `VagAtr` |
-| VAG size table | `0x820 + ps*0x200` |                   256 x `u16` units |
+|Region|Position|Size|
+|-|-:|-:|
+|`VabHdr`|`0x000`|32|
+|program table|`0x020`|128 x 16-byte `ProgAtr`|
+|tone table|`0x820`|`ps` blocks x 16 x 32-byte `VagAtr`|
+|VAG size table|`0x820 + ps*0x200`|256 x `u16` units|
 
 `len(VH) == 0x820 + ps*0x200 + 0x200` in all 1,020 banks. `SsVabOpenHeadWithMode (exe/slus_004_22@0x80173CB0)` in the linked library places the tone table at `VH + 0x20 + limit*16`, where the limit is a fixed 128 records (64 below version 5). It rejects a `ps` above that limit and places the size table at `tone table + ps*0x200`.
 
@@ -88,28 +88,28 @@ The header is followed by the program table, tone table and VAG size table. The 
 
 Each tone is one 32-byte `VagAtr` record.
 
-| Offset | Size | Type     | Name                     | Meaning                                                |
-| -----: | ---: | -------- | ------------------------ | ------------------------------------------------------ |
-| `0x00` |    1 | `u8`     | `prior`                  | priority                                               |
-| `0x01` |    1 | `u8`     | `mode`                   | mode byte                                              |
-| `0x02` |    1 | `u8`     | `vol`                    | tone volume                                            |
-| `0x03` |    1 | `u8`     | `pan`                    | tone pan                                               |
-| `0x04` |    1 | `u8`     | `center`                 | center note                                            |
-| `0x05` |    1 | `u8`     | `shift`                  | pitch tune, added as `shift / 128` semitones           |
-| `0x06` |    1 | `u8`     | `min`                    | lowest note                                            |
-| `0x07` |    1 | `u8`     | `max`                    | highest note                                           |
-| `0x08` |    1 | `u8`     | `vibW`                   | vibrato width                                          |
-| `0x09` |    1 | `u8`     | `vibT`                   | vibrato time                                           |
-| `0x0A` |    1 | `u8`     | `porW`                   | portamento width                                       |
-| `0x0B` |    1 | `u8`     | `porT`                   | portamento time                                        |
-| `0x0C` |    1 | `u8`     | `pbmin`                  | bend range down, in semitones                          |
-| `0x0D` |    1 | `u8`     | `pbmax`                  | bend range up, in semitones                            |
-| `0x0E` |    2 | `u8[2]`  | `reserved1`, `reserved2` | `B1 B2` in all slots                                   |
-| `0x10` |    2 | `u16`    | `adsr1`                  | envelope register 1                                    |
-| `0x12` |    2 | `u16`    | `adsr2`                  | envelope register 2                                    |
-| `0x14` |    2 | `s16`    | `prog`                   | parent program                                         |
-| `0x16` |    2 | `s16`    | `vag`                    | VAG index, 1-based                                     |
-| `0x18` |    8 | `s16[4]` | `reserved`               | four halfwords; `C0 00 C1 00 C2 00 C3 00` in all slots |
+|Offset|Size|Type|Name|Meaning|
+|-:|-:|-|-|-|
+|`0x00`|1|`u8`|`prior`|priority|
+|`0x01`|1|`u8`|`mode`|mode byte|
+|`0x02`|1|`u8`|`vol`|tone volume|
+|`0x03`|1|`u8`|`pan`|tone pan|
+|`0x04`|1|`u8`|`center`|center note|
+|`0x05`|1|`u8`|`shift`|pitch tune, added as `shift / 128` semitones|
+|`0x06`|1|`u8`|`min`|lowest note|
+|`0x07`|1|`u8`|`max`|highest note|
+|`0x08`|1|`u8`|`vibW`|vibrato width|
+|`0x09`|1|`u8`|`vibT`|vibrato time|
+|`0x0A`|1|`u8`|`porW`|portamento width|
+|`0x0B`|1|`u8`|`porT`|portamento time|
+|`0x0C`|1|`u8`|`pbmin`|bend range down, in semitones|
+|`0x0D`|1|`u8`|`pbmax`|bend range up, in semitones|
+|`0x0E`|2|`u8[2]`|`reserved1`, `reserved2`|`B1 B2` in all slots|
+|`0x10`|2|`u16`|`adsr1`|envelope register 1|
+|`0x12`|2|`u16`|`adsr2`|envelope register 2|
+|`0x14`|2|`s16`|`prog`|parent program|
+|`0x16`|2|`s16`|`vag`|VAG index, 1-based|
+|`0x18`|8|`s16[4]`|`reserved`|four halfwords; `C0 00 C1 00 C2 00 C3 00` in all slots|
 
 ```c
 typedef struct VagAtr {
@@ -151,27 +151,27 @@ A note-on uses `fine = 0`: `_SsNoteOn`, `_SsVmKeyOn` and `_SsVmSelectToneAndVag`
 
 A type-8 entry is one bank's sound-effect cue table: a list of 4-byte records, each naming an SPU voice, a VAB program and a tone. The loader copies the payload into a fixed chunk, and `SND_SEPlay (exe/slus_004_22@0x8015DF18)` turns a record into `SsUtKeyOnV` and `SsUtSetDetVVol` calls.
 
-| Item   | Value                                                                                                                     |
-| ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Record | 4 bytes; payload size is a multiple of 4 (904 of 904 entries; 8,608 records)                                              |
-| Bank   | TOC load argument 0 to 6; type-8 selectors are a subset of the container's type-6 selectors in 731 of 731 containers      |
-| Chunk  | `0x801486A0 + 124 * bank`, banks 0 to 6; 31 records per chunk, at most 24 on the disc                                     |
-| Reader | `g_SndCueReaders[bank]`: `0x8015E994`, `0x8015EFAC`, `0x8015F5C8`, `0x8015FBE4`, `0x80160200`, `0x8016081C`, `0x80160E38` |
-| Cue id | `(bank << 8) \| record_index`; `SND_SEPlay` splits it into `(cue_id >> 8) & 0xF` and `cue_id & 0xFF`                      |
+|Item|Value|
+|-|-|
+|Record|4 bytes; payload size is a multiple of 4 (904 of 904 entries; 8,608 records)|
+|Bank|TOC load argument 0 to 6; type-8 selectors are a subset of the container's type-6 selectors in 731 of 731 containers|
+|Chunk|`0x801486A0 + 124 * bank`, banks 0 to 6; 31 records per chunk, at most 24 on the disc|
+|Reader|`g_SndCueReaders[bank]`: `0x8015E994`, `0x8015EFAC`, `0x8015F5C8`, `0x8015FBE4`, `0x80160200`, `0x8016081C`, `0x80160E38`|
+|Cue id|`(bank << 8) \| record_index`; `SND_SEPlay` splits it into `(cue_id >> 8) & 0xF` and `cue_id & 0xFF`|
 
 [EMI load argument](../emi/#load-argument) lists the bank selectors by archive type. Record fields:
 
-| Offset | Bits   | Type | Name             | Meaning                                                                                                                                        |
-| -----: | ------ | ---: | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0x00` | 0 to 2 | `u8` | `alias_bank`     | bank whose record supplies the voice index; `0` own bank, `1`-`4` that bank; also takes its VAB volume, pan and tune; `0` in all 8,608 records |
-| `0x00` | 3 to 7 | `u8` | unnamed          | zero in all 8,608; role unknown                                                                                                                |
-| `0x01` | 7      | `u8` | `use_cue_volume` | set in 8,584 of 8,608: follow the key-on with `SsUtSetDetVVol`; clear keeps the tone volume                                                    |
-| `0x01` | 0 to 6 | `u8` | `program`        | VAB program 0 to 7; `SsUtKeyOnV` argument 3                                                                                                    |
-| `0x02` | 4 to 7 | `u8` | `tone`           | tone slot 0 to 14; `SsUtKeyOnV` argument 4                                                                                                     |
-| `0x02` | 0 to 3 | `u8` | unnamed          | copied to voice state and compared with the previous cue; `0x10` (8,342), `0x11` (239), other values in 27; role unknown                       |
-| `0x03` | 7      | `u8` | unnamed          | zero in all 8,608                                                                                                                              |
-| `0x03` | 5 to 6 | `u8` | `layers`         | extra voices: 0 (525), 1 (7,662), 2 (248), 3 (173)                                                                                             |
-| `0x03` | 0 to 4 | `u8` | `voice`          | first SPU voice 0 to 23, mostly 16, 18, 20 and 22; values of 24 or more wrap modulo 24 when `layers > 0`                                       |
+|Offset|Bits|Type|Name|Meaning|
+|-:|-|-:|-|-|
+|`0x00`|0 to 2|`u8`|`alias_bank`|bank whose record supplies the voice index; `0` own bank, `1`-`4` that bank; also takes its VAB volume, pan and tune; `0` in all 8,608 records|
+|`0x00`|3 to 7|`u8`|unnamed|zero in all 8,608; role unknown|
+|`0x01`|7|`u8`|`use_cue_volume`|set in 8,584 of 8,608: follow the key-on with `SsUtSetDetVVol`; clear keeps the tone volume|
+|`0x01`|0 to 6|`u8`|`program`|VAB program 0 to 7; `SsUtKeyOnV` argument 3|
+|`0x02`|4 to 7|`u8`|`tone`|tone slot 0 to 14; `SsUtKeyOnV` argument 4|
+|`0x02`|0 to 3|`u8`|unnamed|copied to voice state and compared with the previous cue; `0x10` (8,342), `0x11` (239), other values in 27; role unknown|
+|`0x03`|7|`u8`|unnamed|zero in all 8,608|
+|`0x03`|5 to 6|`u8`|`layers`|extra voices: 0 (525), 1 (7,662), 2 (248), 3 (173)|
+|`0x03`|0 to 4|`u8`|`voice`|first SPU voice 0 to 23, mostly 16, 18, 20 and 22; values of 24 or more wrap modulo 24 when `layers > 0`|
 
 ```c
 typedef struct EMICue {
@@ -205,13 +205,13 @@ The disc list labels type 10 "SEQ"; the container is SEP, a sequence package. Al
 
 The file header is 6 bytes: the magic `70 51 45 53` (`pQES` in file order, `SEQp` as a little-endian word) and a `u16` big-endian version, 0. A 13-byte header opens each sequence.
 
-| Offset | Size | Type    | Name             | Meaning                                       |
-| -----: | ---: | ------- | ---------------- | --------------------------------------------- |
-| `0x00` |    2 | `u16`   | `sequence_id`    | sequence id; big-endian                       |
-| `0x02` |    2 | `u16`   | `resolution`     | ticks per quarter note, always 48; big-endian |
-| `0x04` |    3 | `u8[3]` | `tempo`          | microseconds per quarter note; big-endian     |
-| `0x07` |    2 | `u8[2]` | `time_signature` | numerator, then log2 of the denominator       |
-| `0x09` |    4 | `u32`   | `data_size`      | payload size in bytes; big-endian             |
+|Offset|Size|Type|Name|Meaning|
+|-:|-:|-|-|-|
+|`0x00`|2|`u16`|`sequence_id`|sequence id; big-endian|
+|`0x02`|2|`u16`|`resolution`|ticks per quarter note, always 48; big-endian|
+|`0x04`|3|`u8[3]`|`tempo`|microseconds per quarter note; big-endian|
+|`0x07`|2|`u8[2]`|`time_signature`|numerator, then log2 of the denominator|
+|`0x09`|4|`u32`|`data_size`|payload size in bytes; big-endian|
 
 ```c
 typedef struct SepFileHeader {
@@ -245,14 +245,14 @@ Over the 476 sequences (508,471 events):
 
 ## Sound control
 
-|      Address | Function                | Role                                                                             |
-| -----------: | ----------------------- | -------------------------------------------------------------------------------- |
-| `0x8015CEBC` | `SND_Exit`              | all-key-off, close active VAB ids, release seven slots, disable reverb           |
-| `0x8015D044` | `SND_VoiceUpdateStatus` | poll all 24 SPU voices into the game voice-state table                           |
-| `0x8015DF18` | `SND_SEPlay`            | queued cue dispatcher; `SsUtKeyOnV` and detailed voice-volume operations         |
-| `0x80161BBC` | `SND_BGMRequest`        | ensure one logical audio bank is active, starting the EMI stream when it differs |
-| `0x80161C20` | `SND_BGMPlay`           | start the selected BGM cue and record its id in `g_SndBGMId`                     |
-| `0x80161CD0` | `SND_BGMFadeOut`        | fade out the selected BGM cue                                                    |
+|Address|Function|Role|
+|-:|-|-|
+|`0x8015CEBC`|`SND_Exit`|all-key-off, close active VAB ids, release seven slots, disable reverb|
+|`0x8015D044`|`SND_VoiceUpdateStatus`|poll all 24 SPU voices into the game voice-state table|
+|`0x8015DF18`|`SND_SEPlay`|queued cue dispatcher; `SsUtKeyOnV` and detailed voice-volume operations|
+|`0x80161BBC`|`SND_BGMRequest`|ensure one logical audio bank is active, starting the EMI stream when it differs|
+|`0x80161C20`|`SND_BGMPlay`|start the selected BGM cue and record its id in `g_SndBGMId`|
+|`0x80161CD0`|`SND_BGMFadeOut`|fade out the selected BGM cue|
 
 All are in `exe/slus_004_22`. `SND_Exit` is neither the music scheduler nor the bootstrap entry. A standalone player must reproduce the tables the EMI loader fills before it calls the cue-start path.
 

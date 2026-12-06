@@ -13,13 +13,13 @@ At a save point the player opens a menu, picks a memory card port and a slot, an
 
 The resident game program only hands control to the overlays.
 
-| Image                                         | Load address | Holds                                   |
-| --------------------------------------------- | ------------ | --------------------------------------- |
-| `exe/slus_004_22`                             | `0x8014...`  | card events, the persistent block       |
-| `emi/etc/game/00`                             | `0x80195800` | hand-off to the screens, `Game_NewGame` |
-| `emi/etc/shop/00` (`SHOP.EMI` slot `0x266`)   | `0x801D0C00` | save screens, state gather, checksum    |
-| `emi/etc/start/08` (`START.EMI` slot `0x268`) | `0x801D0C00` | load screens, new-game defaults         |
-| `emi/etc/start/09`                            | `0x801EEC00` | card driver, save-icon pixels           |
+|Image|Load address|Holds|
+|-|-|-|
+|`exe/slus_004_22`|`0x8014...`|card events, the persistent block|
+|`emi/etc/game/00`|`0x80195800`|hand-off to the screens, `Game_NewGame`|
+|`emi/etc/shop/00` (`SHOP.EMI` slot `0x266`)|`0x801D0C00`|save screens, state gather, checksum|
+|`emi/etc/start/08` (`START.EMI` slot `0x268`)|`0x801D0C00`|load screens, new-game defaults|
+|`emi/etc/start/09`|`0x801EEC00`|card driver, save-icon pixels|
 
 `SHOP.EMI` and `START.EMI` both carry the driver ([icons](../../formats/save/#icons)). The window at `0x801EEC00` is shared with battle effect modules, so the driver works only while a save or load screen owns it ([memory](../../concepts/memory/)).
 
@@ -50,29 +50,29 @@ The write size is 4,784 bytes (a 512-byte header plus the 4,272-byte block). `SA
 
 `D_801E530C` has 21 states, selected by `D_80148652`.
 
-| State | Function        | Role                                                                          |
-| ----: | --------------- | ----------------------------------------------------------------------------- |
-|     0 | `func_801D46E0` | draw, advance                                                                 |
-|     1 | `func_801D472C` | set the text id `0x17`, go through wait state 19                              |
-|     2 | `func_801D47AC` | probe port 0 and port 1; pick the usable one or fail with a message           |
-|     3 | `func_801D4970` | slide animation                                                               |
-|     4 | `func_801D4A3C` | port select (up, down); confirm goes to 5, cancel to 6                        |
-|     5 | `func_801D4BBC` | scan the directory; BOF3 files found go to 6, otherwise status 5 or 4 and 12  |
-|     6 | `func_801D4CF0` | slide out                                                                     |
-|     7 | `func_801D4DB4` | slide in the slot list                                                        |
-|     8 | `func_801D4E74` | slot select; empty row goes to 13 if a block is free, else error 4; used to 9 |
-|     9 | `func_801D50C0` | overwrite confirm, then 10                                                    |
-|    10 | `func_801D51B8` | overwrite write                                                               |
-|    11 | `func_801D5390` | cancel animation                                                              |
-|    12 | `func_801D543C` | message for `g_SaveCardStatus`, then the next state by status (see below)     |
-|    13 | `func_801D5790` | new-file confirm, then 14                                                     |
-|    14 | `func_801D5894` | create and write                                                              |
-|    15 | `func_801D5AD0` | unformatted card prompt                                                       |
-|    16 | `func_801D5BB0` | format confirm, then 17                                                       |
-|    17 | `func_801D5CB0` | format the card                                                               |
-|    18 | `func_801D5D98` | leave the machine or ask to continue                                          |
-|    19 | `func_801D5E88` | timed wait, then jump to `D_801E6094`                                         |
-|    20 | `func_801D6018` | continue prompt                                                               |
+|State|Function|Role|
+|-:|-|-|
+|0|`func_801D46E0`|draw, advance|
+|1|`func_801D472C`|set the text id `0x17`, go through wait state 19|
+|2|`func_801D47AC`|probe port 0 and port 1; pick the usable one or fail with a message|
+|3|`func_801D4970`|slide animation|
+|4|`func_801D4A3C`|port select (up, down); confirm goes to 5, cancel to 6|
+|5|`func_801D4BBC`|scan the directory; BOF3 files found go to 6, otherwise status 5 or 4 and 12|
+|6|`func_801D4CF0`|slide out|
+|7|`func_801D4DB4`|slide in the slot list|
+|8|`func_801D4E74`|slot select; empty row goes to 13 if a block is free, else error 4; used to 9|
+|9|`func_801D50C0`|overwrite confirm, then 10|
+|10|`func_801D51B8`|overwrite write|
+|11|`func_801D5390`|cancel animation|
+|12|`func_801D543C`|message for `g_SaveCardStatus`, then the next state by status (see below)|
+|13|`func_801D5790`|new-file confirm, then 14|
+|14|`func_801D5894`|create and write|
+|15|`func_801D5AD0`|unformatted card prompt|
+|16|`func_801D5BB0`|format confirm, then 17|
+|17|`func_801D5CB0`|format the card|
+|18|`func_801D5D98`|leave the machine or ask to continue|
+|19|`func_801D5E88`|timed wait, then jump to `D_801E6094`|
+|20|`func_801D6018`|continue prompt|
 
 State 12 picks its next state from the status. A press of any button, or the timeout for statuses 8 and 10, advances it. Status 5 (no save file) and 9 (format done) clear the slot list to three empty rows with 15 free blocks and go to state 8. Statuses 8 and 10 (saved) go to state 11. Status 2 (new card) goes to state 15. Every other status goes to state 18.
 
@@ -88,25 +88,25 @@ The continue menu is camp substate 1 (`D_801ED11C`, 7 states). `func_801E411C` c
 
 `D_801ED148` has 17 states, selected by `D_801ED860` and run by `func_801E4ED4` as camp substate 3.
 
-| State | Function              | Role                                                 |
-| ----: | --------------------- | ---------------------------------------------------- |
-|     0 | `func_801E4F10`       | `UI_ModeSet(1)`                                      |
-|     1 | `func_801E4F50`       | panel slide-in                                       |
-|     2 | `func_801E4FFC`       | message wait, then to state 3                        |
-|     3 | `func_801E5078`       | probe port 0 and port 1                              |
-|     4 | `func_801E524C`       | slide                                                |
-|     5 | `func_801E5320`       | port select; confirm goes to 6, cancel to substate 1 |
-|     6 | `func_801E54A4`       | scan directory, build rows                           |
-|     7 | `func_801E55B8`       | slide                                                |
-|     8 | `func_801E5674`       | slide in the slot list                               |
-|     9 | `func_801E5738`       | slot select; an empty row plays the error cue        |
-|    10 | `Battle_AllocEffect`  | confirm                                              |
-|    11 | `SAVE_RunLoadVerify`  | read, copy, verify                                   |
-|    12 | `func_801E5BCC`       | slide back, to state 2                               |
-|    13 | `func_801E5C68`       | message for `g_SaveCardStatus`                       |
-|    14 | `func_801E5E30`       | timed wait, then `D_801ED800`                        |
-|    15 | `func_801E5F34`       | `UI_ModeSet(0)`, 30-frame wait                       |
-|    16 | `SAVE_RunLoadRestore` | rebuild and hand over                                |
+|State|Function|Role|
+|-:|-|-|
+|0|`func_801E4F10`|`UI_ModeSet(1)`|
+|1|`func_801E4F50`|panel slide-in|
+|2|`func_801E4FFC`|message wait, then to state 3|
+|3|`func_801E5078`|probe port 0 and port 1|
+|4|`func_801E524C`|slide|
+|5|`func_801E5320`|port select; confirm goes to 6, cancel to substate 1|
+|6|`func_801E54A4`|scan directory, build rows|
+|7|`func_801E55B8`|slide|
+|8|`func_801E5674`|slide in the slot list|
+|9|`func_801E5738`|slot select; an empty row plays the error cue|
+|10|`Battle_AllocEffect`|confirm|
+|11|`SAVE_RunLoadVerify`|read, copy, verify|
+|12|`func_801E5BCC`|slide back, to state 2|
+|13|`func_801E5C68`|message for `g_SaveCardStatus`|
+|14|`func_801E5E30`|timed wait, then `D_801ED800`|
+|15|`func_801E5F34`|`UI_ModeSet(0)`, 30-frame wait|
+|16|`SAVE_RunLoadRestore`|rebuild and hand over|
 
 After a good read, state 13 shows its message for up to 60 frames or until a button press. State 15 then waits 30 frames.
 
@@ -135,20 +135,20 @@ The load copies before it verifies: `SAVE_RunLoadVerify` copies the 4,272 bytes 
 
 `g_SaveCardStatus (exe/slus_004_22@0x8018E228)` carries two vocabularies. Values 0 to 4 come from the driver. The screens set the higher values, and their meaning differs by image.
 
-| Value | Driver meaning (`CardEvent`)       | Load screens (`start/08`)       | Save screens (`shop/00`)                   |
-| ----: | ---------------------------------- | ------------------------------- | ------------------------------------------ |
-|   `0` | event OK                           | usable                          | usable                                     |
-|   `1` | timeout                            | message                         | message, no card                           |
-|   `2` | new card                           | treated as usable by the probes | routes to the format prompt (states 15-17) |
-|   `3` | error                              | message                         | message; after a failed write becomes 6    |
-|   `4` | capacity (directory would be full) | message                         | message; also "no free block" at state 8   |
-|   `5` | -                                  | file read and verified          | no save file in the slot list              |
-|   `6` | -                                  | no BOF3 file on the card        | write failed with error                    |
-|   `7` | -                                  | checksum mismatch               | format failed                              |
-|   `8` | -                                  | neither port usable             | overwrite saved                            |
-|   `9` | -                                  | -                               | format done                                |
-|  `10` | -                                  | -                               | new file saved                             |
-|  `11` | -                                  | -                               | message; the setter is not found           |
+|Value|Driver meaning (`CardEvent`)|Load screens (`start/08`)|Save screens (`shop/00`)|
+|-:|-|-|-|
+|`0`|event OK|usable|usable|
+|`1`|timeout|message|message, no card|
+|`2`|new card|treated as usable by the probes|routes to the format prompt (states 15-17)|
+|`3`|error|message|message; after a failed write becomes 6|
+|`4`|capacity (directory would be full)|message|message; also "no free block" at state 8|
+|`5`|-|file read and verified|no save file in the slot list|
+|`6`|-|no BOF3 file on the card|write failed with error|
+|`7`|-|checksum mismatch|format failed|
+|`8`|-|neither port usable|overwrite saved|
+|`9`|-|-|format done|
+|`10`|-|-|new file saved|
+|`11`|-|-|message; the setter is not found|
 
 The message for a status is a text resource: `Resolve(status + 0x85)` in the save screens and `Resolve(code + 0xA6)` in the load screens. The strings are `[unknown]`.
 
@@ -165,16 +165,16 @@ What the driver does in `SAVE_AccessFile (emi/etc/start/09@0x801EEC30)`:
 
 Values used by the screens and the driver:
 
-| Item                                 | Meaning                                                                                                                                   |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Slots                                | 3 rows, one card block each. The file name is in [save format](../../formats/save/#file-summary).                                         |
-| Free blocks `D_801E60FC` (`shop/00`) | 15 minus the blocks all files on the card use. `func_801D6F00` sums each file as size divided by 8,192, plus one if there is a remainder. |
-| `g_SaveCardPort`                     | Selected port 0 or 1. The card id passed to PsyQ is `port * 0x10`.                                                                        |
-| `D_8018E990`                         | 15-entry directory table, 24 bytes each (name 20 bytes, size). The scan keeps names that match the first 16 characters of the file name.  |
-| `g_SaveSlots`                        | Three slot-list rows. Byte `0xFF` marks an empty row.                                                                                     |
-| `g_SaveSlotFirst`, `g_SaveSlotCount` | Cursor and count, in both screen images.                                                                                                  |
-| `0x800C1800`, `0x800C1A00`           | Staging buffer, header and payload halves.                                                                                                |
-| `D_801EEC00`                         | Card-name constants `bu00:`, `bu10:`, `BASLUS` and patterns.                                                                              |
+|Item|Meaning|
+|-|-|
+|Slots|3 rows, one card block each. The file name is in [save format](../../formats/save/#file-summary).|
+|Free blocks `D_801E60FC` (`shop/00`)|15 minus the blocks all files on the card use. `func_801D6F00` sums each file as size divided by 8,192, plus one if there is a remainder.|
+|`g_SaveCardPort`|Selected port 0 or 1. The card id passed to PsyQ is `port * 0x10`.|
+|`D_8018E990`|15-entry directory table, 24 bytes each (name 20 bytes, size). The scan keeps names that match the first 16 characters of the file name.|
+|`g_SaveSlots`|Three slot-list rows. Byte `0xFF` marks an empty row.|
+|`g_SaveSlotFirst`, `g_SaveSlotCount`|Cursor and count, in both screen images.|
+|`0x800C1800`, `0x800C1A00`|Staging buffer, header and payload halves.|
+|`D_801EEC00`|Card-name constants `bu00:`, `bu10:`, `BASLUS` and patterns.|
 
 Opening a file for reading sends `open(path, 1)`, writing sends `open(path, 2)`, and creating sends `(blocks << 16) | 0x200`. The mode values follow the PsyQ convention `[inferred]`.
 

@@ -7,12 +7,12 @@ The game keeps pictures in three forms: textures that the loader uploads to VRAM
 
 ## Where the data is
 
-| Task       | Where                                                                                                                                                                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Textures   | 593 type-3 entries; each payload is a run of 2,048-byte chunks, and each chunk is a 32 by 32 rectangle of 16-bit VRAM words ([type-3 load argument](../../formats/graphics/#type-3-load-argument))                                                      |
-| Palettes   | 620 type-0 entries, from 32 to 6,144 bytes each; they load into the palette arena at `0x80033800` and reach VRAM rows 480 to 511 ([palette arena](../../formats/area/#palette-arena))                                                                   |
-| Font sheet | `ETC/FIRST.EMI#3` and `ETC/ENDKANJI.EMI#0`: two identical 32,768-byte type-3 entries with load argument `0x1E000200`, VRAM column 30 (x = 960), row 0, 2 rectangles per row                                                                             |
-| Sprites    | `PLCHAR` (19 LZ77 containers), `BPLCHAR` (45 LZ77 containers, 1 raw container and 75 standalone sections) and `BMAGIC` (3 blocks), 144 entries in all; each container loads at `0x8003B800` ([load arguments](../../formats/character/#load-arguments)) |
+|Task|Where|
+|-|-|
+|Textures|593 type-3 entries; each payload is a run of 2,048-byte chunks, and each chunk is a 32 by 32 rectangle of 16-bit VRAM words ([type-3 load argument](../../formats/graphics/#type-3-load-argument))|
+|Palettes|620 type-0 entries, from 32 to 6,144 bytes each; they load into the palette arena at `0x80033800` and reach VRAM rows 480 to 511 ([palette arena](../../formats/area/#palette-arena))|
+|Font sheet|`ETC/FIRST.EMI#3` and `ETC/ENDKANJI.EMI#0`: two identical 32,768-byte type-3 entries with load argument `0x1E000200`, VRAM column 30 (x = 960), row 0, 2 rectangles per row|
+|Sprites|`PLCHAR` (19 LZ77 containers), `BPLCHAR` (45 LZ77 containers, 1 raw container and 75 standalone sections) and `BMAGIC` (3 blocks), 144 entries in all; each container loads at `0x8003B800` ([load arguments](../../formats/character/#load-arguments))|
 
 ## What to change
 

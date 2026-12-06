@@ -9,18 +9,18 @@ An area is one place the party can stand: a town, a dungeon, the world map, a ba
 
 `g_AreaLoads` holds one pointer per area to its `AreaLoad` record inside the area program. Fields that the load reads:
 
-| Offset | Type        | Name        | Meaning                                                                                                                               | Evidence                     |
-| -----: | ----------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `0x00` | `void*`     | `handler`   | Pointer to the setup stream ([below](#setup-stream)).                                                                                 | `Area_RunSetupStream`        |
-| `0x20` | `void*`     | `exits`     | Pointer to the exit entries ([doors](#doors)).                                                                                        | `Area_RequestLinkAtCell`     |
-| `0x24` | `void*`     | `lists`     | Pointer to the conditional exit lists.                                                                                                | `Area_RequestLinkAtCell`     |
-| `0x28` | `void*`     | `counts`    | Pointer to the row counts of those lists.                                                                                             | `Area_RequestLinkAtCell`     |
-| `0x30` | `u8`        | `last_exit` | Index of the last exit entry, so an area has `last_exit + 1` entries.                                                                 | `Area_RequestLinkAtCell`     |
-| `0x32` | `u8`        | `flag_32`   | Map-type flags, copied to `g_GameRequestFlags`.                                                                                       | `Game_EnterArea`             |
-| `0x34` | `Callback*` | `steps`     | Message answer handlers: an answer step id below `0x80` calls `steps[id]`; ids from `0x80` use the 16-entry shared bank `D_80149ACC`. | `Message_DispatchAnswerStep` |
-| `0x38` | `void*`     | `matrix`    | Pointer to the GTE color matrix, or null for the default.                                                                             | `Game_EnterArea`             |
-| `0x3C` | `void*`     | `unk_3C`    | Word table that `func_801ACE10` indexes and calls.                                                                                    | `func_801ACE10`              |
-| `0x40` | `Callback`  | `callback`  | Pointer to the area's own setup code, run after the setup stream when it is set.                                                      | `Game_EnterArea`             |
+|Offset|Type|Name|Meaning|Evidence|
+|-:|-|-|-|-|
+|`0x00`|`void*`|`handler`|Pointer to the setup stream ([below](#setup-stream)).|`Area_RunSetupStream`|
+|`0x20`|`void*`|`exits`|Pointer to the exit entries ([doors](#doors)).|`Area_RequestLinkAtCell`|
+|`0x24`|`void*`|`lists`|Pointer to the conditional exit lists.|`Area_RequestLinkAtCell`|
+|`0x28`|`void*`|`counts`|Pointer to the row counts of those lists.|`Area_RequestLinkAtCell`|
+|`0x30`|`u8`|`last_exit`|Index of the last exit entry, so an area has `last_exit + 1` entries.|`Area_RequestLinkAtCell`|
+|`0x32`|`u8`|`flag_32`|Map-type flags, copied to `g_GameRequestFlags`.|`Game_EnterArea`|
+|`0x34`|`Callback*`|`steps`|Message answer handlers: an answer step id below `0x80` calls `steps[id]`; ids from `0x80` use the 16-entry shared bank `D_80149ACC`.|`Message_DispatchAnswerStep`|
+|`0x38`|`void*`|`matrix`|Pointer to the GTE color matrix, or null for the default.|`Game_EnterArea`|
+|`0x3C`|`void*`|`unk_3C`|Word table that `func_801ACE10` indexes and calls.|`func_801ACE10`|
+|`0x40`|`Callback`|`callback`|Pointer to the area's own setup code, run after the setup stream when it is set.|`Game_EnterArea`|
 
 ```c
 typedef struct AreaLoad {
@@ -47,17 +47,17 @@ On the next frame `Game_UpdateField (emi/etc/game/00@0x80197378)` sees request 5
 
 `Game_EnterArea` runs these steps in order.
 
-| Step | Call                                                                           | Effect                                                                                                                                                 |
-| ---: | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-|    1 | `Actor_ClearAll`, `GFX_ResetPaletteFades`                                      | Free the 20 staged scene objects and clear palette fades.                                                                                              |
-|    2 | `SND_BGMStart(g_GamePrevSelection, 100, 8)`                                    | Start the BGM chosen for the previous cell, or set `g_SndBGMId = 0xFF` when there is none.                                                             |
-|    3 | `EMI_ArchiveLoad(seed + 0x2AB)` and poll                                       | Only when the id differs from `g_GameAreaId` and `g_GameStateIndex` is 5. The poll blocks the callback thread, one `CallbackWait(1)` per frame.        |
-|    4 | read `g_AreaLoads[g_GameAreaId]`                                               | Copy `AreaLoad.flag_32` to `g_GameRequestFlags` and mark a palette upload pending.                                                                     |
-|    5 | `GFX_PaletteReset`, `func_801BFF9C`                                            | `func_801BFF9C` places the party rows from the map type (world map, battlefield, fishing, camp or walked area).                                        |
-|    6 | `func_801A0348`, `func_80153DE8`, `SetColorMatrix`                             | Cache the zone type of the arrival cell. Run map setup. Load the GTE color matrix from `AreaLoad.matrix`, or the default `D_8018214C` when it is null. |
-|    7 | `Scene_Start` when `g_SceneState.flags_01 & 0x80`                              | Advance the story chapter ([scenario](../scenario/#chapter-advance)).                                                                                  |
-|    8 | `Area_RunSetupStream(AreaLoad.handler)`, `AreaLoad.callback()`                 | Build the area's entities and objects, then run the area's own setup code if the callback is set.                                                      |
-|    9 | `SYS_ClearFlag(g_SceneEventFlags, 0x1C)`, `mode_02 = 1`, `Game_ScenarioUpdate` | Let the scenario react to the arrival.                                                                                                                 |
+|Step|Call|Effect|
+|-:|-|-|
+|1|`Actor_ClearAll`, `GFX_ResetPaletteFades`|Free the 20 staged scene objects and clear palette fades.|
+|2|`SND_BGMStart(g_GamePrevSelection, 100, 8)`|Start the BGM chosen for the previous cell, or set `g_SndBGMId = 0xFF` when there is none.|
+|3|`EMI_ArchiveLoad(seed + 0x2AB)` and poll|Only when the id differs from `g_GameAreaId` and `g_GameStateIndex` is 5. The poll blocks the callback thread, one `CallbackWait(1)` per frame.|
+|4|read `g_AreaLoads[g_GameAreaId]`|Copy `AreaLoad.flag_32` to `g_GameRequestFlags` and mark a palette upload pending.|
+|5|`GFX_PaletteReset`, `func_801BFF9C`|`func_801BFF9C` places the party rows from the map type (world map, battlefield, fishing, camp or walked area).|
+|6|`func_801A0348`, `func_80153DE8`, `SetColorMatrix`|Cache the zone type of the arrival cell. Run map setup. Load the GTE color matrix from `AreaLoad.matrix`, or the default `D_8018214C` when it is null.|
+|7|`Scene_Start` when `g_SceneState.flags_01 & 0x80`|Advance the story chapter ([scenario](../scenario/#chapter-advance)).|
+|8|`Area_RunSetupStream(AreaLoad.handler)`, `AreaLoad.callback()`|Build the area's entities and objects, then run the area's own setup code if the callback is set.|
+|9|`SYS_ClearFlag(g_SceneEventFlags, 0x1C)`, `mode_02 = 1`, `Game_ScenarioUpdate`|Let the scenario react to the arrival.|
 
 Back in `Game_UpdateAreaLoad`, a fishing area (`flag_32 & 8`) goes to entry state 8. Every other area goes to entry state 2 with `g_GameStateIndex = 0`, the running field. The arrival effect is `UI_ModeSet(g_GameRequestKind)`; `g_GameRequestKind` is 11 when the area id is among the first 11 words of `D_801C8384`, otherwise 1. Fishing and the fairy village are in [screens](../screens/).
 
@@ -65,16 +65,16 @@ Back in `Game_UpdateAreaLoad`, a fishing area (`flag_32 & 8`) goes to entry stat
 
 An exit is a rectangle record of 12 bytes. `Area_RequestLinkAtCell (emi/etc/game/00@0x801A0048)` takes the party's cell (x, y) and walks the area's exit list from the last entry down to entry 0. An entry covers `span` cells starting at `(cx, cy)`, along x when `mode` is 0 and along y otherwise. The [area record](#area-record) points to the entries and to the conditional lists. Entry layout:
 
-| Offset | Type  | Name   | Meaning                                                                                                                           |
-| -----: | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `0x00` | `u8`  | `cx`   | First cell x.                                                                                                                     |
-| `0x01` | `u8`  | `cy`   | First cell y.                                                                                                                     |
-| `0x02` | `u16` | `key`  | Destination area id, or `0xFFFF` for a conditional destination.                                                                   |
-| `0x04` | `u16` | `idx`  | Destination x as `(idx << 8) & 0xFF8000`, a 16.16 position.                                                                       |
-| `0x06` | `u16` | `alt`  | Destination y, same encoding. For `0xFFFF` keys it is the index of the conditional list instead.                                  |
-| `0x08` | `u8`  | `mode` | 0: the span runs along x. Otherwise it runs along y.                                                                              |
-| `0x09` | `u8`  | `span` | Number of cells from `(cx, cy)`.                                                                                                  |
-| `0x0A` | `u8`  | `kind` | Bits 4 to 6 go to byte 1 of the record `g_Self` points at. The low bits and bit 7 go to `g_GameContextKind` (masked with `0x8F`). |
+|Offset|Type|Name|Meaning|
+|-:|-|-|-|
+|`0x00`|`u8`|`cx`|First cell x.|
+|`0x01`|`u8`|`cy`|First cell y.|
+|`0x02`|`u16`|`key`|Destination area id, or `0xFFFF` for a conditional destination.|
+|`0x04`|`u16`|`idx`|Destination x as `(idx << 8) & 0xFF8000`, a 16.16 position.|
+|`0x06`|`u16`|`alt`|Destination y, same encoding. For `0xFFFF` keys it is the index of the conditional list instead.|
+|`0x08`|`u8`|`mode`|0: the span runs along x. Otherwise it runs along y.|
+|`0x09`|`u8`|`span`|Number of cells from `(cx, cy)`.|
+|`0x0A`|`u8`|`kind`|Bits 4 to 6 go to byte 1 of the record `g_Self` points at. The low bits and bit 7 go to `g_GameContextKind` (masked with `0x8F`).|
 
 A conditional exit lets one door lead to different places as the story moves. The record's `alt` selects a list of 10-byte rows. A row holds a destination (area id `u16` at 0, x `u16` at 2, y `u16` at 4, same encoding as above), a scenario byte at 6, a flag bit at 7 and a type byte at 8. The game tests rows in order with `SYS_TestFlag(g_SceneFlagRows + (scenario << 3), bit)`, that is bit `bit` of that scenario's flag row ([scenario](../scenario/#flags)). The first row whose flag is set gives the destination. If no row is set, the row after the last counted row is the default destination, and it is read as a destination only.
 
@@ -84,20 +84,20 @@ A hit returns 0, `func_801B0E44` sets `g_GameStateIndex = 5`, and the transition
 
 In entry state 2, `Game_UpdateField` first runs `Game_ScenarioUpdate` ([scenario](../scenario/)), then `Area_RunFrame (emi/etc/game/00@0x801991B8)`, then maps the request code `g_GameStateIndex` to the next entry state ([request codes](../phases/#the-request-code)). `Area_RunFrame` calls these functions in order each frame.
 
-| Order | Call                          | Role                                                                                           |
-| ----: | ----------------------------- | ---------------------------------------------------------------------------------------------- |
-|     1 | `func_801C57F4`               | Party input and movement setup `[unknown]` beyond the call.                                    |
-|     2 | `func_8015A7E8`               | Publish the current actor pointer (`0x80146884`) `[inferred]`.                                 |
-|     3 | `func_80199440`               | Camera and scroll target `[unknown]`.                                                          |
-|     4 | `func_801A06D8`               | Run the 30 entity rows (`g_Actors`).                                                           |
-|     5 | `Area_UpdateCamera`           | Calls `func_801F2C04` when the area id is `0xBD` (see the [area format](../../formats/area/)). |
-|     6 | `Area_UpdateParty`            | Step the party rows `[inferred]`.                                                              |
-|     7 | `func_801BDAB8`               | Party follow and formation `[unknown]`.                                                        |
-|     8 | `func_801A0514`               | Stamp draw mode on the entity rows and run per-row draw helpers.                               |
-|     9 | `Actor_DispatchAll`           | Run the staged scene objects.                                                                  |
-|    10 | `GFX_UpdatePaletteAnimations` | Advance palette animation.                                                                     |
-|    11 | `func_8019625C`               | `[unknown]`.                                                                                   |
-|    12 | `Area_SceneDraw`              | Draw cells, entities and party.                                                                |
+|Order|Call|Role|
+|-:|-|-|
+|1|`func_801C57F4`|Party input and movement setup `[unknown]` beyond the call.|
+|2|`func_8015A7E8`|Publish the current actor pointer (`0x80146884`) `[inferred]`.|
+|3|`func_80199440`|Camera and scroll target `[unknown]`.|
+|4|`func_801A06D8`|Run the 30 entity rows (`g_Actors`).|
+|5|`Area_UpdateCamera`|Calls `func_801F2C04` when the area id is `0xBD` (see the [area format](../../formats/area/)).|
+|6|`Area_UpdateParty`|Step the party rows `[inferred]`.|
+|7|`func_801BDAB8`|Party follow and formation `[unknown]`.|
+|8|`func_801A0514`|Stamp draw mode on the entity rows and run per-row draw helpers.|
+|9|`Actor_DispatchAll`|Run the staged scene objects.|
+|10|`GFX_UpdatePaletteAnimations`|Advance palette animation.|
+|11|`func_8019625C`|`[unknown]`.|
+|12|`Area_SceneDraw`|Draw cells, entities and party.|
 
 `func_801A06D8` walks the 30 entity rows and skips a row unless its in-use bit is set. A row with a script pending (`flags_74`) goes to `func_801A18C8`, which calls `Game_ScenarioDispatchRecord` when the row has a `callback_index`. Any other row runs `g_ActorModes[unk_01]`, an 11-entry table of per-type handlers in resident data. Row fields are in [field](../../data/field/#actor-rows).
 
@@ -107,22 +107,22 @@ The setup stream is a byte program that builds the area's characters and objects
 
 For an opcode below `0xF0`, `func_801A4BF8` takes the high nibble as the record type and advances by that type's length. The lengths are the 16 bytes of `s_ScriptOpcodeLengths (emi/etc/game/00@0x801C8444)`:
 
-| Type nibble | 0    | 1    | 2    | 3    | 4    | 5    | 6    | 7    | 8    | 9    | A    | B    | C    | D    | E    | F    |
-| ----------- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
-| Length      | 0x11 | 0x10 | 0x13 | 0x12 | 0x11 | 0x12 | 0x10 | 0x11 | 0x0C | 0x0D | 0x0E | 0x0E | 0x02 | 0x04 | 0x07 | 0x00 |
+|Type nibble|0|1|2|3|4|5|6|7|8|9|A|B|C|D|E|F|
+|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|
+|Length|0x11|0x10|0x13|0x12|0x11|0x12|0x10|0x11|0x0C|0x0D|0x0E|0x0E|0x02|0x04|0x07|0x00|
 
 Types known:
 
-| Type or opcode | Handler                                              | Reading                                                                                                                                      |
-| -------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0              | `func_801A4D54`                                      | A map entity. Scene record id in bytes 1 and 2, position in bytes 6 to 9. Writes one row of `g_Actors`; ignored when all 30 rows are in use. |
-| E              | `Actor_Create`                                       | A staged scene object. Type in byte 1, x in bytes 2 and 3, y in bytes 4 and 5, link in byte 6. See below.                                    |
-| D              | `func_801A72E8`                                      | Set the current row's `callback_index` (byte 1 nonzero) or its word `unk_7C`.                                                                |
-| C              | `func_801A72B0`                                      | Calls `func_801C601C` with byte 1.                                                                                                           |
-| 1 to 9, A, B   | `Actor_SpawnNoRoute` to `Actor_SpawnPartyFromDefRow` | One handler each. `[unknown]`; not decoded.                                                                                                  |
-| `0xF0`, `0xF1` | `func_801A3FC0`, `func_801A4158`                     | Conditional block. A test from the 32-entry table `D_8018217C` selects a branch; `0xFE` ends the block.                                      |
-| `0xF4`         | `func_801A4518`                                      | Multi-branch conditional. `0xF5` ends it, `0xF6` and `0xF7` switch branch.                                                                   |
-| `0xF9`, `0xFA` | `func_801A4400`                                      | Set `D_8014820C` to a byte or to the scenario id.                                                                                            |
+|Type or opcode|Handler|Reading|
+|-|-|-|
+|0|`func_801A4D54`|A map entity. Scene record id in bytes 1 and 2, position in bytes 6 to 9. Writes one row of `g_Actors`; ignored when all 30 rows are in use.|
+|E|`Actor_Create`|A staged scene object. Type in byte 1, x in bytes 2 and 3, y in bytes 4 and 5, link in byte 6. See below.|
+|D|`func_801A72E8`|Set the current row's `callback_index` (byte 1 nonzero) or its word `unk_7C`.|
+|C|`func_801A72B0`|Calls `func_801C601C` with byte 1.|
+|1 to 9, A, B|`Actor_SpawnNoRoute` to `Actor_SpawnPartyFromDefRow`|One handler each. `[unknown]`; not decoded.|
+|`0xF0`, `0xF1`|`func_801A3FC0`, `func_801A4158`|Conditional block. A test from the 32-entry table `D_8018217C` selects a branch; `0xFE` ends the block.|
+|`0xF4`|`func_801A4518`|Multi-branch conditional. `0xF5` ends it, `0xF6` and `0xF7` switch branch.|
+|`0xF9`, `0xFA`|`func_801A4400`|Set `D_8014820C` to a byte or to the scenario id.|
 
 Conditional blocks select entity sets by story state, because the tests come from the table that scenario code uses `[inferred]`. The table entries are not decoded. `D_8014820C` starts as the scenario id; its readers were not followed `[unknown]`.
 
@@ -142,15 +142,15 @@ Limits the code enforces: 200 areas at EMI slot `0x2AB + id` (`g_AreaLoads[200]`
 
 The staged destination is stored in `exe/slus_004_22` at `0x80143F10..0x80143F1F`.
 
-| Address      | Type          | Name                  | Meaning                                                                                         |
-| ------------ | ------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
-| `0x80143F10` | `u16`         | `g_GameContextSeed`   | Staged destination area.                                                                        |
-| `0x80143F14` | `s32 (16.16)` | `g_GameEntryPosX`     | Staged destination x.                                                                           |
-| `0x80143F18` | `s32 (16.16)` | `g_GameEntryPosY`     | Staged destination y.                                                                           |
-| `0x80143F1C` | `u8`          | `g_GameContextKind`   | Staged type byte. Bit 7 selects the world-map arrival.                                          |
-| `0x80143F1D` | `u8`          | `g_GameRequestKind`   | Request type: `func_801A02E8` writes it, `Game_UpdateAreaLoad` reads it.                        |
-| `0x80143F1E` | `u8`          | `g_GameEntryMode`     | Arrival effect: `Game_UpdateAreaLoad` selects it, `Game_UpdateField` passes it to `UI_ModeSet`. |
-| `0x80143F1F` | `u8`          | `g_GamePrevSelection` | Previous selection: `func_801A0380` writes it, `Game_UpdateField` compares it.                  |
+|Address|Type|Name|Meaning|
+|-|-|-|-|
+|`0x80143F10`|`u16`|`g_GameContextSeed`|Staged destination area.|
+|`0x80143F14`|`s32 (16.16)`|`g_GameEntryPosX`|Staged destination x.|
+|`0x80143F18`|`s32 (16.16)`|`g_GameEntryPosY`|Staged destination y.|
+|`0x80143F1C`|`u8`|`g_GameContextKind`|Staged type byte. Bit 7 selects the world-map arrival.|
+|`0x80143F1D`|`u8`|`g_GameRequestKind`|Request type: `func_801A02E8` writes it, `Game_UpdateAreaLoad` reads it.|
+|`0x80143F1E`|`u8`|`g_GameEntryMode`|Arrival effect: `Game_UpdateAreaLoad` selects it, `Game_UpdateField` passes it to `UI_ModeSet`.|
+|`0x80143F1F`|`u8`|`g_GamePrevSelection`|Previous selection: `func_801A0380` writes it, `Game_UpdateField` compares it.|
 
 Limits an edited area must keep:
 
@@ -162,14 +162,14 @@ Limits an edited area must keep:
 
 ## Open questions
 
-| Question                                                                                  | What would settle it                                                              |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Setup record types 1 to 9, A and B (`Actor_SpawnNoRoute` to `Actor_SpawnPartyFromDefRow`) | Read each handler and match its fields to the entity row.                         |
-| Meaning of the condition tests in `D_8018217C`                                            | Read the 32 entries and the scenario code that shares them.                       |
-| Meaning of `D_8014820C`                                                                   | Find its readers.                                                                 |
-| `func_801C57F4`, `func_80199440`, `func_801BDAB8`, `func_8019625C`                        | Read the four functions.                                                          |
-| Whether `Game_EnterArea` waits for the palette `LoadImage` to finish                      | Read `GFX_PaletteReset` and the following upload.                                 |
-| Owner of each `g_SceneEvents` and `g_SceneObjects` target                                 | Map each address to an area program with the list of unresolved symbol addresses. |
+|Question|What would settle it|
+|-|-|
+|Setup record types 1 to 9, A and B (`Actor_SpawnNoRoute` to `Actor_SpawnPartyFromDefRow`)|Read each handler and match its fields to the entity row.|
+|Meaning of the condition tests in `D_8018217C`|Read the 32 entries and the scenario code that shares them.|
+|Meaning of `D_8014820C`|Find its readers.|
+|`func_801C57F4`, `func_80199440`, `func_801BDAB8`, `func_8019625C`|Read the four functions.|
+|Whether `Game_EnterArea` waits for the palette `LoadImage` to finish|Read `GFX_PaletteReset` and the following upload.|
+|Owner of each `g_SceneEvents` and `g_SceneObjects` target|Map each address to an area program with the list of unresolved symbol addresses.|
 
 ## Sources and confidence
 
