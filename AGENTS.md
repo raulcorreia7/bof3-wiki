@@ -10,7 +10,7 @@ lives on one page.
 - The wiki states game and format facts only: no tool output, progress or project history.
 - `nav.json` and `redirects.json` are edited by hand; nothing generates them.
 - A page links by its site URL, so a file-path link checker reports those links as broken; they are
-  not. `npm run check` ([checks](README.md#check)) enforces the page template and the link form.
+  not. `npm run check` ([checks](README.md#run)) enforces the page template and the link form.
 - Keep game data, disc images and extracted assets out of the repository.
 
 ## Writing

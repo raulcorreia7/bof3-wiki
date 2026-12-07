@@ -75,7 +75,7 @@ The type is a loader command. Types 4 and 5 never appear in a TOC (0 of 6,344 ro
 
 |Type|Loader treatment|Entries|Payload bytes|Note|
 |-:|-|-:|-:|-|
-|`0`|copy to RAM at the load argument; code or data|2,623|39,534,564|429 code, 98 mixed, 945 data, 1,098 asset, 53 empty|
+|`0`|copy to RAM at the load argument; code or data|2,623|39,534,564|548 code, 2,022 data and asset, 53 reserve|
 |`1`|queue for decompression, then copy to RAM|65|12,723,580|all [LZ77](../lz77/); 21,753,944 bytes decoded|
 |`2`|same handler as type 1 (`EMI_LoadCompressed`)|0|-||
 |`3`|raw [graphics](../graphics/#type-3-load-argument) upload to VRAM|593|112,312,320|every payload is a multiple of 2,048 bytes|
@@ -85,7 +85,7 @@ The type is a loader command. Types 4 and 5 never appear in a TOC (0 of 6,344 ro
 |`9`|sequence copy|0|-||
 |`10`|sequence copy (SEP package)|119|1,836,303|every package starts `pQES`|
 
-The type-0 `Note` classes are estimates. An entry counts as code only when its archive, slot, bytes, load address and disassembly agree. The 527 code-bearing entries resolve to 405 distinct images.
+An entry counts as code only when its archive, slot, bytes, load address and disassembly agree. The 548 EMI code entries resolve to 426 distinct EMI images ([code map](../../data/code-map/), [disc](../disc/#entry-types)).
 
 ### Load argument
 

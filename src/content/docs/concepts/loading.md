@@ -276,13 +276,11 @@ No wait for `LoadImage` to finish was found in the loader. The image formats are
 
 ### Audio banks
 
-`SND_SetBankLayout(layout)` runs before a bank stream. Layout 0 is set by `SYS_StartFrontend` and `Title_StartSelectedGame`, layout 2 by `Title_Begin` and layout 1 by the battle entry. The tables are in [memory](../memory/#sound-memory). A bank archive then carries three entries:
+`SND_SetBankLayout(layout)` runs before a bank stream. Layout 0 is set by `SYS_StartFrontend` and `Title_StartSelectedGame`, layout 2 by `Title_Begin` and layout 1 by the battle entry. The tables are in [memory](../memory/#sound-memory) and the per-type entry handling is in [audio](../../systems/audio/#banks). A bank archive then carries three entries:
 
 - Type 6 copies the header into the bank record and closes the old sequence with `SsSepClose`.
 - Type 7 sets SPU DMA mode, calls `SsVabClose` and `SsVabOpenHeadSticky` with the bank record. In ring state 4, `EMI_VabUploadBody` moves the body with `SsVabTransBodyPartly` and `SsVabTransCompleted`, opens the sequence with `SsSepOpenJ`, and may call `SND_SeqPlay`.
 - Type 8 copies the cue table. Types 9 and 10 copy the sequence and set flag bit 2.
-
-`SND_SetBankLayout(layout)` runs before a bank stream: layout 0 by `SYS_StartFrontend` and `Title_StartSelectedGame`, layout 2 by `Title_Begin`, layout 1 by the battle entry. The per-type entry handling is in [audio](../../systems/audio/#banks); the tables are in [memory](../../concepts/memory/#sound-memory).
 
 ### Music
 
