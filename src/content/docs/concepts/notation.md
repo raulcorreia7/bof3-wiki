@@ -32,10 +32,8 @@ A table that splits a value into fields has a `Bits` column in the same form, fo
 
 ## Byte order
 
-All multi-byte values are little-endian: the low byte comes first. The CPU is a MIPS R3000A in
 All multi-byte values are little-endian: a `u32` stored as the bytes `00 08 00 00` is `0x800`. The same holds on the disc: `FIRST.EMI` starts `0E 00 00 00`, an entry count of 14.
 
-A few fields are big-endian because they come from other file formats, such as the MIDI-like
 A few fields are big-endian because they come from other formats, such as the MIDI-like [SEP packages](../../formats/audio/#sep-package); a page marks each `big-endian`. A signature shown "in file order" lists its bytes as stored, such as `70 42 41 56` for the VAB tag `pBAV`.
 
 ## Field types
