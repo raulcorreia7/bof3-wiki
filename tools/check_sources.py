@@ -66,6 +66,7 @@ def main():
         result = subprocess.run(
             ["git", "-C", str(args.decomp), "cat-file", "-e", f"{args.ref}:{path}"],
             capture_output=True,
+            check=False,
         )
         if result.returncode:
             missing[path] = sites

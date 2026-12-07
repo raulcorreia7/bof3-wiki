@@ -36,7 +36,7 @@ CALLOUTS = {"note", "caution"}
 CONFIDENCE = ("high", "medium", "low")
 DESCRIPTION_MAX = 240
 LAYOUT_ORDER = ["Offset", "Address", "Bits", "Size", "Type", "Name", "Meaning", "Evidence"]
-BANNED = re.compile(r"rebof3|bof3-tools|bof3player|\bmeson\b|\.py\b|\.rs\b|\bsrc/|\btools/", re.I)
+BANNED = re.compile(r"rebof3|bof3-tools|bof3player|\bmeson\b|\.py\b|\.rs\b|\bsrc/|\btools/", re.IGNORECASE)
 HEX_LOWER = re.compile(r"0[xX](?=[0-9A-Fa-f]*[a-f])[0-9A-Fa-f]+\b|0X[0-9A-F]+\b")
 LINK_TARGET = re.compile(r"\]\(([^)]*)\)")
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
@@ -149,14 +149,13 @@ def check_page(path, slug, titles, errors):
             start = h2[-2][0]
             body = "\n".join(lines[start : h2[-1][0] - 1])
             for label in ("Confidence", "Evidence"):
-                if not re.search(rf"^- \*\*{label}:\*\* ", body, re.M):
+                if not re.search(rf"^- \*\*{label}:\*\* ", body, re.MULTILINE):
                     err(start, f"'Sources and confidence' needs a '- **{label}:**' bullet")
-            m = re.search(r"^- \*\*Confidence:\*\* (\w+)", body, re.M)
+            m = re.search(r"^- \*\*Confidence:\*\* (\w+)", body, re.MULTILINE)
             if m and m.group(1) not in CONFIDENCE:
                 err(start, f"Confidence must start with one of {', '.join(CONFIDENCE)}")
-    elif kind in GUIDE_DIRS:
-        if not names or names[-1] != "Related":
-            err(1, "the last section must be 'Related'")
+    elif kind in GUIDE_DIRS and (not names or names[-1] != "Related"):
+        err(1, "the last section must be 'Related'")
 
     check_tables(lines, err)
 
