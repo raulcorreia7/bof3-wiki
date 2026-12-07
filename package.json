@@ -11,18 +11,18 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.2",
-    "astro": "7.4.13",
-    "astro-mermaid": "2.2.1",
-    "mermaid": "12.4.0",
-    "sharp": "0.35.5",
+    "astro": "7.4.14",
+    "astro-mermaid": "2.2.2",
+    "mermaid": "12.4.1",
+    "sharp": "0.35.6",
     "starlight-links-validator": "0.27.1",
     "starlight-llms-txt": "0.12.0"
   },
   "devDependencies": {
-    "dprint": "0.65.0",
-    "playwright-core": "1.65.1"
+    "dprint": "0.66.2",
+    "playwright-core": "1.65.2"
   },
   "engines": {
-    "node": ">=22.23.4"
+    "node": ">=26"
   }
 }

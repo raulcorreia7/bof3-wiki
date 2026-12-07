@@ -13,7 +13,7 @@ help: ## List the targets (default).
 	@echo "Variables: CHECK=1 (format: verify only)."
 
 need-node:
-	@command -v npm >/dev/null 2>&1 || { echo "make: Node.js and npm are missing. Install Node 24: https://nodejs.org/" >&2; exit 1; }
+	@command -v npm >/dev/null 2>&1 || { echo "make: Node.js and npm are missing. Install Node 26: https://nodejs.org/" >&2; exit 1; }
 
 # Dependencies install once, and again when package-lock.json changes.
 node_modules/.package-lock.json: package-lock.json | need-node
