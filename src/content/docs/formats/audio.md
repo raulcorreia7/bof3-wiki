@@ -182,7 +182,7 @@ typedef struct EMICue {
 } EMICue;
 ```
 
-Source: [`include/audio/cue.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/audio/cue.h)
+Source: [`include/audio/se.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/audio/se.h)
 
 The reader indexes the bank's VAB header at `0x820 + 512*program + 32*tone` and copies `VagAtr` bytes 2 (volume), 3 (pan), 5 (pitch tune) and 6 (min note) into voice state. It keys the base voice with `note = min note` and `fine = pitch tune`, plus `layers` extra voices on `voice + n` with tone slot `tone + n`. Tone volume and pan become SPU volumes only in the layered paths, as `vol * (128 - pan) / 128` and `vol * pan / 128`. `adsr1` and `adsr2` come from the `VagAtr`; the record has no envelope.
 
