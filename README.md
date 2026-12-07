@@ -12,7 +12,7 @@ The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages ar
 
 |Tool|Version|Get it|
 |-|-|-|
-|Node.js|24 (`.node-version`)|<https://nodejs.org/en/download>|
+|Node.js|26 (`.node-version`)|<https://nodejs.org/en/download>|
 |Python|3.11+|<https://www.python.org/downloads/>|
 |Chrome or Chromium (diagram check)|any|your package manager; set `CHROMIUM` to the binary if needed|
 
