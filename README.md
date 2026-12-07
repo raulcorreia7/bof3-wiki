@@ -28,19 +28,7 @@ make setup
 
 ## Commands
 
-`make help` lists them; each runs the `npm run` script of the same purpose.
-
-|Command|Does|
-|-|-|
-|`make help`|List the targets (default).|
-|`make setup`|Install the locked npm dependencies.|
-|`make doctor`|List the host tools the targets need and which are missing.|
-|`make build`|Build `dist/`: pages, search index, `llms.txt`, sitemap; validates links.|
-|`make format`|Format with dprint; `CHECK=1` only verifies.|
-|`make lint`|Check that every page follows the template.|
-|`make check`|The full gate: format, page template, build, diagrams (needs Chrome) and links.|
-|`make clean`|Remove the built `dist/`.|
-|`make distclean`|Also remove `node_modules`.|
+`make help` lists them; each runs the `npm run` script of the same purpose. `make check` is the full gate (diagrams need Chrome).
 
 ## Run
 
