@@ -13,20 +13,6 @@ Pages state game and format facts only: no tool output, progress reports or proj
 code form is the `c` struct block, and the one repository path is its `Source:` link
 ([Record layouts](#record-layouts)).
 
-## Repository layout
-
-|Path|Holds|
-|-|-|
-|`src/content/docs/`|The pages, one Markdown file each, in a folder per part of the wiki.|
-|`nav.json`|Every page in sidebar order, grouped by part. A page not listed here fails.|
-|`redirects.json`|Old URL to current page. Add an entry when a page moves or is renamed.|
-|`src/styles/wiki.css`|Typography and table styling.|
-|`public/wiki.js`|Sticky table headers, monospace data columns and copy links on headings.|
-|`astro.config.mjs`|Site, search, link validation, diagrams and `llms.txt` settings.|
-|`tools/check_pages.py`|The page template check.|
-|`tools/check_diagrams.mjs`|The diagram readability check.|
-|`tools/check_links.sh`|The offline link and anchor check (lychee).|
-
 ## Record layouts
 
 - Every layout table has a `Type` column. Use `u8`, `s8`, `u16`, `s16`, `u32`, `s32`, `T[N]`, `T*`,
@@ -133,10 +119,7 @@ characters. Do not rely on automatic wrapping: it splits words with hyphens. Sho
 self-call as one message, not as a `loop` frame around it. In a flowchart with subgraphs, use `LR`
 when edges would cross a subgraph title.
 
-`npm run check` renders every diagram at
-1440 and 390 pixels in both themes and fails on overlapping text, a label larger than its shape,
-a line across a label, clipped text, text under 12 px and contrast under 4.5:1. Set `CHROMIUM` to
-a Chrome or Chromium binary when Google Chrome is not installed.
+`npm run check` renders every diagram at 1440 and 390 pixels in both themes and fails on overlapping or clipped text, text under 12 px and contrast under 4.5:1. Set `CHROMIUM` to a Chrome or Chromium binary when Chrome is not installed.
 
 ## Where a fact lives
 
@@ -173,36 +156,15 @@ old URL keeps working. When you rename a heading, search for links to its old sl
 
 ## Writing rules
 
-- Lead with the fact. Use short sentences with one idea each.
-- Use one term per concept and the form that the glossary uses.
+- Lead with the fact, in short sentences. Use the glossary's term for each concept.
 - Write hexadecimal with a `0x` prefix and upper-case digits. Write sizes, counts and strides in
   decimal. [Notation and conventions](src/content/docs/concepts/notation.md) has the full rules.
 - Name a function as `Name (image@0xADDR)`. A name is a label from this research and not a name that
   the game stores.
-- Cut filler, restatement and transitions. Keep a sentence only if a reader would miss it.
 - State what is known. Mark the rest `[inferred]` or `[unknown]`.
 
-## Build and check
+## Check and submit
 
-Install the tools and run the checks as the [README](README.md#requirements) describes. CI runs the
-same commands. A pull request that changes only docs still builds the site, because the build checks
-the content. Run `npm run dev` for a live preview.
+Set up as in the [README](README.md#requirements) and run `npm run check`; CI runs the same gate. The build also validates links and writes the search index, `llms.txt`, the sitemap and a redirect page for every URL in `redirects.json`. `tools/check_sources.py` is optional: it needs a decompilation checkout and tests each `Source:` URL against `origin/main` (`--ref` picks another ref).
 
-`tools/check_sources.py` is optional because the wiki checkout does not include the decompilation.
-It reads each `Source:` URL and asks the checkout whether the path exists at `origin/main`; pass
-`--ref` when the checkout tracks another ref.
-
-The build also writes the search index, `llms.txt`, `llms-full.txt`, the sitemap and a redirect
-page for every URL in `redirects.json`. `tools/check_links.sh` then checks internal links and
-anchors offline with [lychee](https://github.com/lycheeverse/lychee); it installs the pinned release
-when none is on `PATH`.
-
-Check the result in a browser at phone width and at desktop width, in the light and the dark theme.
-
-To update a dependency, run `npm install --save-exact <package>@<version>`, rebuild, and read the
-changelog of Astro or Starlight for breaking changes.
-
-## Submit a change
-
-Create a branch and keep each change focused. Use commit subjects such as
-`docs(formats): correct the EMI header size`. Describe the evidence in the pull request.
+Check a page in a browser at phone and desktop width, in both themes. Keep each branch focused, name commits like `docs(formats): correct the EMI header size`, and give the evidence in the pull request.
