@@ -5,7 +5,7 @@ SHELL := bash
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := help
 
-.PHONY: help setup doctor build format lint check clean distclean need-node
+.PHONY: help setup build format lint check clean distclean need-node
 
 help: ## List the targets (default).
 	@echo "bof3-wiki: the specification wiki (npm)"
@@ -21,11 +21,6 @@ node_modules/.package-lock.json: package-lock.json | need-node
 
 setup: need-node ## Install the locked npm dependencies.
 	npm ci --prefer-offline --no-audit --no-fund
-
-doctor: ## List the host tools the targets need and which are missing.
-	@m=0; for t in node npm; do \
-	  if command -v $$t >/dev/null 2>&1; then printf '  ok       %s\n' $$t; else printf '  MISSING  %s\n' $$t; m=1; fi; done; \
-	  [ $$m = 0 ] || { echo "make: install the missing tools (see README.md#requirements)" >&2; exit 1; }
 
 build: node_modules/.package-lock.json ## Build dist/: pages, search index, llms.txt, sitemap; validates links.
 	npm run build
