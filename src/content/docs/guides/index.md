@@ -54,6 +54,7 @@ Every change to the *Breath of Fire III* disc follows one cycle: find the entry,
 
 ## Related
 
+- [Modding with `mods/`](../modding/getting-started/): test rebuilt archives on the PC port without repacking `.cue`/`.bin`.
 - [Disc and files](../formats/disc/): the files and sectors that every edit ends in.
 - [EMI container](../formats/emi/): the archive layout that the rebuild step keeps.
 - [Converting game data](../formats/conversion/): how archives, banks and sectors convert and rebuild.
