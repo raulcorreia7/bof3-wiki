@@ -151,8 +151,7 @@ Each fact has one page. Other pages link to it and do not copy it.
 7. Run the checks below.
 
 To add a page, create it from the template, list its slug in `nav.json` in the right part, and link
-it from a related page. To rename or move a page, add the old URL to `redirects.json` so that the
-old URL keeps working. When you rename a heading, search for links to its old slug.
+it from a related page. When you rename a heading, search for links to its old slug.
 
 ## Writing rules
 
@@ -165,6 +164,6 @@ old URL keeps working. When you rename a heading, search for links to its old sl
 
 ## Check and submit
 
-Set up as in the [README](README.md#requirements) and run `npm run check`; CI runs the same gate. The build also validates links and writes the search index, `llms.txt`, the sitemap and a redirect page for every URL in `redirects.json`. `tools/check_sources.py` is optional: it needs a decompilation checkout and tests each `Source:` URL against `origin/main` (`--ref` picks another ref).
+Set up as in the [README](README.md#requirements) and run `npm run check`; CI runs the same gate. The build also validates links and writes the search index, `llms.txt` and the sitemap. `tools/check_sources.py` is optional: it needs a decompilation checkout and tests each `Source:` URL against `origin/main` (`--ref` picks another ref).
 
 Check a page in a browser at phone and desktop width, in both themes. Keep each branch focused, name commits like `docs(formats): correct the EMI header size`, and give the evidence in the pull request.

@@ -58,7 +58,7 @@ flowchart TD
     decomp["bof3-decomp (428/428 PS1 C89)"]
     port["bof3-decomp-port (64-bit PC port)"]
     player["bof3-player (PS1 reference)"]
-    tools["bof3-tools (disc and asset CLI)"]
+    tools["bof3-tools (CLI and GUI editor)"]
     status["bof3-status (progress dashboard)"]
     wiki["bof3-wiki (guides and specs)"]
 
@@ -75,10 +75,10 @@ flowchart TD
 | Repository | Role |
 | --- | --- |
 | `bof3` | Workspace meta-repo that pins every submodule and provides shared `make` targets |
-| `bof3-decomp` | Byte-matching C89 decompilation of all 428 PlayStation code images (`SLUS_004.22` and 427 overlays) |
+| `bof3-decomp` | Byte-matching C89 decompilation of all 428 PlayStation code images (`SLUS_004.22`, `LOGO.EXE` and 426 overlays) |
 | `bof3-decomp-port` | Pure native 64-bit PC port built directly from `bof3-decomp` with modern video, audio, overlay and mod support |
 | `bof3-player` | Reference PlayStation hardware and audio implementation used for music playback and lockstep parity |
-| `bof3-tools` | Rust command-line tools (`bof3`, `bof3-edit`) for inspecting, unpacking and repacking discs, EMI archives, textures and audio |
+| `bof3-tools` | Rust CLI (`bof3`) and desktop GUI editor (`bof3-edit`) for inspecting, unpacking and repacking discs, EMI archives, textures and audio |
 | `bof3-status` | Live progress dashboard tracking decompilation coverage and matching status |
 | `bof3-wiki` | This documentation hub: player, modder and developer guides plus the complete PS1 specifications |
 
