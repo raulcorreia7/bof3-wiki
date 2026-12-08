@@ -1,5 +1,30 @@
 [
   {
+    "label": "For gamers",
+    "items": [
+      "play/getting-started",
+      "play/controls-and-overlay",
+      "play/video-and-audio",
+      "play/saves"
+    ]
+  },
+  {
+    "label": "For modders",
+    "items": [
+      "modding/getting-started",
+      "modding/formats-and-tools",
+      "modding/save-editing"
+    ]
+  },
+  {
+    "label": "For developers",
+    "items": [
+      "developers/decomp-workflow",
+      "developers/port-architecture",
+      "developers/parity-and-contributing"
+    ]
+  },
+  {
     "label": "Concepts",
     "items": [
       "concepts/notation",

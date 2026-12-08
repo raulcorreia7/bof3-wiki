@@ -1,111 +1,134 @@
 ---
-title: "Breath of Fire III: game specifications"
-description: "File formats, memory layouts, record tables and runtime behavior of Breath of Fire III (US, PlayStation, SLUS-00422)."
+title: "Breath of Fire III wiki"
+description: "Plain-English guides for playing, modding and developing Breath of Fire III (US, PlayStation), plus complete file-format and runtime specifications."
 template: splash
 sidebar:
-  label: Introduction
+  label: Overview
 hero:
-  tagline: Independent research on how Breath of Fire III (US, PlayStation, SLUS-00422) stores and runs its data.
+  tagline: Play Breath of Fire III natively on modern PCs, mod its archives without repacking a disc, or explore every byte of the PlayStation release.
   actions:
-    - text: Start with the overview
-      link: ./concepts/architecture/
+    - text: Play on PC
+      link: ./play/getting-started/
       icon: right-arrow
-    - text: Read the notation first
-      link: ./concepts/notation/
+    - text: Explore the specs
+      link: ./concepts/architecture/
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard, Steps } from "@astrojs/starlight/components";
+import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-This site covers file formats, memory layouts, record tables, text encoding and the code that reads
-them. It is for modders and fans who know some PlayStation basics but not this game. Every page
-states layouts, offsets, values and limits, and marks what is unknown.
+This wiki covers the entire *Breath of Fire III* (US, PlayStation, `SLUS-00422`) project. Whether
+you want to play your legal retail disc on a modern PC, swap textures and audio without repacking an
+ISO, contribute to the decompilation or native 64-bit port, or look up exact binary layouts, start
+from your section below.
 
-## What the game is made of
-
-1. **One resident program.** `SLUS_004.22` loads at boot and stays in RAM until power-off. It holds
-   the main loop, the loader, the graphics and sound drivers and the shared helpers
-   ([programs](./data/programs/)).
-2. **Overlays.** All other code streams from `.EMI` archives on the disc into fixed RAM windows. A
-   window holds one overlay at a time: the battle program, a scenario controller or the program of
-   one map ([loading](./concepts/loading/), [memory map](./concepts/memory/)).
-3. **Data tables.** Items, abilities, enemies, text, maps and sound are payloads inside the archives.
-   The game reads them through fixed tables and offsets ([game records](./data/records/),
-   [game text](./data/text/)).
-
-An EMI archive is a sector-aligned list of typed entries ([EMI container](./formats/emi/)). Each
-entry names the RAM address it loads at, so one archive can carry code, data, textures and audio.
-
-## Reading path
-
-<Steps>
-
-1. Read [Notation and conventions](./concepts/notation/) once. It defines the number formats, field
-   types, citations and the two evidence tags.
-2. Read the [architecture overview](./concepts/architecture/) for one run from power-on to a
-   running frame.
-3. Read the [memory map](./concepts/memory/), the [frame loop](./concepts/frame-loop/), the
-   [scheduler](./concepts/scheduler/) and [loading](./concepts/loading/). Every system page builds
-   on them.
-4. Pick the system you need from [Systems](./systems/boot/): boot, phases, scenario, areas, battle,
-   screens, UI, rendering, audio, saving and state.
-5. Look up byte layouts in [Formats](./formats/disc/) and table rows in
-   [Data tables](./data/records/).
-6. Change something with a [guide](./guides/). Each guide links to the pages that own the facts.
-
-</Steps>
-
-The [glossary](./appendix/glossary/) defines every term. [Open questions](./appendix/open-questions/)
-lists what the pages do not establish, and [sources](./appendix/sources/) lists where claims come from.
-
-## The parts of the wiki
+## Choose your path
 
 <CardGrid>
-  <Card title="Concepts" icon="open-book">
-    The model every page assumes: notation, memory map, frame loop, scheduler
-    and loading.
+  <LinkCard
+    title="For gamers"
+    description="Set up your retail disc, configure controls and button glyphs, pick a visual preset, tune audio latency, and manage save states and memory cards."
+    href="./play/getting-started/"
+  />
+  <LinkCard
+    title="For modders"
+    description="Drop loose replacement files into mods/ without repacking a .cue image, inspect EMI archives with bof3-tools, and edit exported TOML or JSON saves."
+    href="./modding/getting-started/"
+  />
+  <LinkCard
+    title="For developers"
+    description="Build the 428/428 byte-matching C89 decompilation, understand the native 64-bit port layers, and run 5-domain lockstep parity checks."
+    href="./developers/decomp-workflow/"
+  />
+  <LinkCard
+    title="Game specifications"
+    description="Read the deep PlayStation reference: memory map, scheduler, systems, file formats, RAM tables, and verified record layouts."
+    href="./concepts/architecture/"
+  />
+</CardGrid>
+
+## How the repositories fit together
+
+The project is split into focused repositories, pinned together under the `bof3` meta-repo so every
+piece stays testable on its own.
+
+```mermaid
+flowchart TD
+    meta["bof3 (meta-repo)"]
+    decomp["bof3-decomp (428/428 PS1 C89)"]
+    port["bof3-decomp-port (64-bit PC port)"]
+    player["bof3-player (PS1 reference)"]
+    tools["bof3-tools (disc and asset CLI)"]
+    status["bof3-status (progress dashboard)"]
+    wiki["bof3-wiki (guides and specs)"]
+
+    meta --> decomp
+    meta --> player
+    meta --> status
+    meta --> wiki
+    decomp --> tools
+    decomp --> port
+    player --> port
+    decomp --> status
+```
+
+| Repository | Role |
+| --- | --- |
+| `bof3` | Workspace meta-repo that pins every submodule and provides shared `make` targets |
+| `bof3-decomp` | Byte-matching C89 decompilation of all 428 PlayStation code images (`SLUS_004.22` and 427 overlays) |
+| `bof3-decomp-port` | Pure native 64-bit PC port built directly from `bof3-decomp` with modern video, audio, overlay and mod support |
+| `bof3-player` | Reference PlayStation hardware and audio implementation used for music playback and lockstep parity |
+| `bof3-tools` | Rust command-line tools (`bof3`, `bof3-edit`) for inspecting, unpacking and repacking discs, EMI archives, textures and audio |
+| `bof3-status` | Live progress dashboard tracking decompilation coverage and matching status |
+| `bof3-wiki` | This documentation hub: player, modder and developer guides plus the complete PS1 specifications |
+
+## Sitemap
+
+<CardGrid>
+  <Card title="For gamers" icon="rocket">
+    Getting started with your retail disc, controls, pause overlay, visual presets, audio latency,
+    save states, rewind, fast-forward and save export/import.
   </Card>
-  <Card title="Systems" icon="setting">
-    How each part runs: boot, phases, scenario, areas, battle, screens, UI,
-    rendering, audio, saving.
+  <Card title="For modders" icon="puzzle">
+    Loose file overrides in `mods/`, EMI/LZ77/TIM/VAB format overview, `bof3-tools` workflows and
+    TOML/JSON save editing.
   </Card>
-  <Card title="Formats" icon="document">
-    Byte layouts of the files on the disc, from the EMI container to the memory
-    card save.
+  <Card title="For developers" icon="laptop">
+    CMake + Ninja decompilation workflow, 4-layer 64-bit port architecture, 3-thread runtime budget,
+    native overlay activation and 5-domain lockstep parity.
   </Card>
-  <Card title="Data tables" icon="list-format">
-    Row layouts, counts and strides of the tables the game reads at run time.
+  <Card title="Concepts and systems" icon="setting">
+    PlayStation notation, memory map, frame loop, scheduler, loader, boot, phases, scenario, areas,
+    battle, UI, rendering, audio and saving.
   </Card>
-  <Card title="Guides" icon="pencil">
-    How to change text, items, characters, sound, maps, graphics and saves, and
-    what to keep intact.
+  <Card title="Formats and data tables" icon="document">
+    Exact byte layouts for the disc, EMI containers, LZ77, executables, graphics, sprites, areas,
+    audio, STR/XA streams, saves and RAM tables.
   </Card>
-  <Card title="Appendix" icon="information">
-    Glossary, open questions, documentation coverage and sources.
+  <Card title="Guides and appendix" icon="open-book">
+    Task-by-task hex editing guides for text, items, characters, sound, maps, graphics and saves,
+    plus the glossary, version hashes, coverage and sources.
   </Card>
 </CardGrid>
 
 ## Start with your goal
 
-| You want to                             | Read                                                                                                                                                      |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Read a number, offset or citation       | [Notation and conventions](./concepts/notation/)                                                                                                          |
-| Understand how the game runs            | [Architecture overview](./concepts/architecture/), then [boot](./systems/boot/) and [frame loop](./concepts/frame-loop/)                                  |
-| Read a file format                      | [EMI container](./formats/emi/), then [graphics](./formats/graphics/), [audio](./formats/audio/), [areas](./formats/area/)                                |
-| Edit items, skills, enemies or shops    | [Edit items, skills and shops](./guides/items/), [edit characters and enemies](./guides/characters/), [game records](./data/records/)                     |
-| Edit text or dialogue                   | [Edit text and dialogue](./guides/text/), [game text](./data/text/)                                                                                       |
-| Edit music, sound effects or voices     | [Edit sound and music](./guides/sound/), [audio formats](./formats/audio/), [STR and XA](./formats/str/), [audio system](./systems/audio/)                |
-| Edit maps and scenes                    | [Edit maps and scripts](./guides/maps/), [area formats](./formats/area/), [areas and the field](./systems/areas/), [scenario engine](./systems/scenario/) |
-| Edit textures and sprites               | [Edit graphics and textures](./guides/graphics/), [character sprites](./formats/character/)                                                                  |
-| Edit or inspect a save                  | [Edit saves](./guides/saves/), [memory card save](./formats/save/)                                                                                        |
-| Look up the battle or field data in RAM | [Battle records](./data/battle/), [field and party records](./data/field/)                                                                                |
-| Find a term                             | [Glossary](./appendix/glossary/)                                                                                                                          |
-| See where a fact comes from             | [Sources](./appendix/sources/)                                                                                                                            |
+| You want to | Start here |
+| --- | --- |
+| Play the game on PC with your retail disc | [Getting started (For gamers)](./play/getting-started/) |
+| Rebind controls, use save states, rewind or the `F8` HUD | [Controls and overlay](./play/controls-and-overlay/) |
+| Switch between `Faithful`, `Sharp`, `Smooth` and `CRT` | [Video and audio](./play/video-and-audio/) |
+| Export or import a save as TOML or JSON | [Saves and memory cards](./play/saves/) |
+| Override game files without repacking `.cue`/`.bin` | [Modding with `mods/`](./modding/getting-started/) |
+| Unpack EMI archives, textures, or audio with `bof3-tools` | [Formats and tools](./modding/formats-and-tools/) |
+| Build `bof3-decomp` and verify all 428 images | [Decompilation workflow](./developers/decomp-workflow/) |
+| Understand `core`, `psx`, `engine` and `game` layers | [Native 64-bit port architecture](./developers/port-architecture/) |
+| Run 5-domain lockstep parity or open a pull request | [Lockstep parity and contributing](./developers/parity-and-contributing/) |
+| Look up a binary layout, RAM table or PS1 system | [Architecture overview](./concepts/architecture/) and [Notation](./concepts/notation/) |
 
-## About this site
+## Legal notice
 
-The pages describe one release, the US disc `SLUS-00422`. [Game version](./appendix/version/) lists its Redump checksums.
-
-The site holds no game data and no game assets. _Breath of Fire_ and the game belong to Capcom, and
-the PlayStation belongs to Sony; they keep their rights. This site is independent and is not
-affiliated with or endorsed by either company.
+This site holds no game data, disc images, executables or game assets. You must supply your own
+legal copy of the US PlayStation release (`SLUS-00422`; checksums are listed on
+[Game version](./appendix/version/)). *Breath of Fire* belongs to Capcom, and PlayStation belongs to
+Sony. This project is independent and is not affiliated with or endorsed by either company.

@@ -33,7 +33,7 @@ export default defineConfig({
       title: 'Breath of Fire III',
       favicon: '/favicon.svg',
       description:
-        'Independent research on the file formats, memory layouts and runtime of Breath of Fire III (US, PlayStation).',
+        'Guides for playing, modding and developing Breath of Fire III (US, PlayStation), plus complete file-format and runtime specifications.',
       social: [{ icon: 'github', label: 'GitHub', href: repository }],
       editLink: { baseUrl: `${repository}/edit/main/` },
       lastUpdated: true,
@@ -50,10 +50,13 @@ export default defineConfig({
       plugins: [
         starlightLinksValidator({ errorOnRelativeLinks: false, errorOnInvalidHashes: true }),
         starlightLlmsTxt({
-          projectName: 'Breath of Fire III specifications',
+          projectName: 'Breath of Fire III wiki',
           description:
-            'File formats, memory layouts and runtime behavior of Breath of Fire III (US, PlayStation), from reading the retail code and data.',
+            'Player, modder and developer guides plus complete file-format, memory-layout and runtime specifications for Breath of Fire III (US, PlayStation).',
           customSets: [
+            { label: 'For gamers', paths: ['play/**'], description: 'Getting started, controls, pause overlay, visual presets, audio and saves.' },
+            { label: 'For modders', paths: ['modding/**'], description: 'Loose file overrides in mods/, disc and EMI formats, tools and save editing.' },
+            { label: 'For developers', paths: ['developers/**'], description: 'Decompilation workflow, native 64-bit port architecture, lockstep parity and contributing.' },
             { label: 'Concepts', paths: ['concepts/**'], description: 'Notation, memory map, frame loop, scheduler and loading.' },
             { label: 'Systems', paths: ['systems/**'], description: 'How each part of the game runs.' },
             { label: 'Formats', paths: ['formats/**'], description: 'Byte layouts of the files on the disc.' },

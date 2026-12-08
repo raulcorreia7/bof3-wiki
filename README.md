@@ -1,10 +1,10 @@
-# Breath of Fire III: game specifications
+# Breath of Fire III: wiki and specifications
 
-Independent research on the file formats, memory layouts and runtime of *Breath of Fire III* (US, PlayStation). Read it at <https://raulcorreia7.github.io/bof3-wiki/>.
+Plain-English guides for playing, modding and developing *Breath of Fire III* (US, PlayStation), alongside complete file-format, memory-layout and runtime specifications. Read it at <https://raulcorreia7.github.io/bof3-wiki/>.
 
 This repository holds no game data and no game assets. *Breath of Fire* and the game belong to Capcom, and the PlayStation belongs to Sony. This project is not affiliated with or endorsed by either company. The text is under the MIT license in `LICENSE`.
 
-Part of the [Breath of Fire III workspace](https://github.com/raulcorreia7/bof3): the reference for the formats that [bof3-tools](https://github.com/raulcorreia7/bof3-tools) reads and the structs that [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp) names.
+Part of the [Breath of Fire III workspace](https://github.com/raulcorreia7/bof3): covers the [native 64-bit PC port](https://github.com/raulcorreia7/bof3-decomp-port), the [428/428 byte-matching decompilation](https://github.com/raulcorreia7/bof3-decomp), [bof3-tools](https://github.com/raulcorreia7/bof3-tools), [bof3-player](https://github.com/raulcorreia7/bof3-player) and [bof3-status](https://github.com/raulcorreia7/bof3-status).
 
 The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages are Markdown in `src/content/docs/`; `nav.json` sets the sidebar order.
 

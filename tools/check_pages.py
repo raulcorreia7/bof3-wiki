@@ -30,13 +30,15 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "src" / "content" / "docs"
 
 REFERENCE_DIRS = {"concepts", "systems", "formats", "data"}
-GUIDE_DIRS = {"guides"}
-FENCE_LANGS = {"mermaid", "text", "c"}
+GUIDE_DIRS = {"guides", "play", "modding", "developers"}
+SPEC_ONLY_DIRS = REFERENCE_DIRS | {"guides"}
+FENCE_LANGS = {"mermaid", "text", "c", "sh", "toml", "json"}
 CALLOUTS = {"note", "caution"}
 CONFIDENCE = ("high", "medium", "low")
 DESCRIPTION_MAX = 240
 LAYOUT_ORDER = ["Offset", "Address", "Bits", "Size", "Type", "Name", "Meaning", "Evidence"]
-BANNED = re.compile(r"rebof3|bof3-tools|bof3player|\bmeson\b|\.py\b|\.rs\b|\bsrc/|\btools/", re.IGNORECASE)
+BANNED_SPEC = re.compile(r"rebof3|bof3-tools|bof3player|\bmeson\b|\.py\b|\.rs\b|\bsrc/|\btools/", re.IGNORECASE)
+BANNED_GLOBAL = re.compile(r"rebof3|bof3player|\bmeson\b", re.IGNORECASE)
 HEX_LOWER = re.compile(r"0[xX](?=[0-9A-Fa-f]*[a-f])[0-9A-Fa-f]+\b|0X[0-9A-F]+\b")
 LINK_TARGET = re.compile(r"\]\(([^)]*)\)")
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
@@ -125,8 +127,10 @@ def check_page(path, slug, titles, errors):
         prose = LINK_TARGET.sub("]", line)
         if HEX_LOWER.search(prose):
             err(n, "hexadecimal digits must be upper case with a lower-case 0x prefix")
-        if BANNED.search(prose):
+        if kind in SPEC_ONLY_DIRS and BANNED_SPEC.search(prose):
             err(n, "repository or tool name; state game and format facts only")
+        elif BANNED_GLOBAL.search(prose):
+            err(n, "stale repository or build-system name")
 
     if slug != "index":
         # The summary paragraph is the first body line that is not an import or blank.
