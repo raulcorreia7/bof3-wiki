@@ -56,7 +56,21 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.local/bin/lychee
-          key: lychee-${{ runner.os }}-${{ hashFiles('tools/check_links.sh') }}
+          key: lychee-${{ runner.os }}-0.24.2
+      - if: needs.changes.outputs.site == 'true'
+        name: Install lychee
+        run: |
+          BIN="$HOME/.local/bin"
+          if [ ! -x "$BIN/lychee" ]; then
+            tmp=$(mktemp -d)
+            trap 'rm -rf "$tmp"' EXIT
+            curl -fsSL -o "$tmp/lychee.tar.gz" \
+              "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz"
+            echo "1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a  $tmp/lychee.tar.gz" | sha256sum -c -
+            mkdir -p "$BIN"
+            tar -xzf "$tmp/lychee.tar.gz" -C "$BIN" --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+          fi
+          echo "$BIN" >> "$GITHUB_PATH"
       - if: needs.changes.outputs.site == 'true'
         run: npm ci --prefer-offline --no-audit --no-fund
       # Format, page template, build, diagrams and internal links: the local gate.

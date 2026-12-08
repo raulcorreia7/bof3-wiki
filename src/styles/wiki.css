@@ -96,22 +96,15 @@
   color: var(--sl-color-gray-2);
 }
 
-/* Diagrams: scale to the column inside a card-style frame. A diagram wider than the column keeps its
-   text size and scrolls inside the frame; shadows at the edges show that more lies beyond. */
-.sl-markdown-content .zoom-box {
-  position: relative;
-  margin-block: 1.6rem;
-  cursor: zoom-in;
-  border-radius: 0.5rem;
-}
-
-.sl-markdown-content :is(pre.mermaid, .zoom-frame) {
+/* Diagrams: render at authored text size in a scrollable card; click opens the modal dialog. */
+.sl-markdown-content pre.mermaid {
   display: flex;
   justify-content: safe center;
-  margin: 0;
-  padding: 2.1rem 1rem 1rem;
+  margin-block: 1.6rem;
+  padding: 1.25rem 1rem;
   overflow-x: auto;
   max-width: 100%;
+  cursor: zoom-in;
   border: 1px solid var(--wiki-table-border);
   border-radius: 0.5rem;
   background-color: var(--sl-color-gray-6);
@@ -127,9 +120,18 @@
   transition: border-color 0.15s;
 }
 
-.sl-markdown-content :is(pre.mermaid, .zoom-frame) :is(svg, img) {
+.sl-markdown-content pre.mermaid:is(:hover, :focus-visible) {
+  border-color: var(--sl-color-accent);
+}
+
+.sl-markdown-content pre.mermaid:focus-visible {
+  outline: 2px solid var(--sl-color-accent-high);
+  outline-offset: 2px;
+}
+
+.sl-markdown-content pre.mermaid > svg {
   flex: 0 0 auto;
-  max-width: 100%;
+  max-width: none;
   height: auto;
   margin: 0 auto;
 }
@@ -142,17 +144,6 @@
   stroke-linejoin: round;
 }
 
-.dz :is(text.messageText, text.loopText, text.noteText) {
-  paint-order: stroke;
-  stroke: var(--sl-color-bg);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-}
-
-.dz :is(.edgeLabel, .labelBkg, .edgeLabel p, .edgeLabel span) {
-  background-color: var(--sl-color-bg) !important;
-}
-
 /* An edge label hides the line behind it: the background matches the frame. */
 .sl-markdown-content pre.mermaid :is(.edgeLabel, .labelBkg, .edgeLabel p, .edgeLabel span, .edgeLabel rect) {
   background-color: var(--sl-color-gray-6) !important;
@@ -163,132 +154,69 @@
   opacity: 1 !important;
 }
 
-.sl-markdown-content .zoom-box:is(:hover, :focus-visible) > :is(pre.mermaid, .zoom-frame) {
-  border-color: var(--sl-color-accent);
-}
-
-.sl-markdown-content .zoom-box:focus-visible {
-  outline: 2px solid var(--sl-color-accent-high);
-  outline-offset: 2px;
-}
-
-/* The badge sits in the top strip of the frame, above the diagram. */
-.sl-markdown-content .zoom-box::after {
-  content: 'Expand';
-  position: absolute;
-  top: 0.5rem;
-  inset-inline-end: 0.6rem;
-  padding: 0.05rem 0.5rem;
-  font-size: var(--sl-text-xs);
-  line-height: 1.5;
-  color: var(--sl-color-gray-2);
-  background: var(--sl-color-bg-nav);
-  border: 1px solid var(--wiki-table-border);
-  border-radius: 0.3rem;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s;
-}
-
-.sl-markdown-content .zoom-box:is(:hover, :focus-visible)::after {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .sl-markdown-content .zoom-box::after {
-    opacity: 0.9;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sl-markdown-content .zoom-box::after,
-  .sl-markdown-content :is(pre.mermaid, .zoom-frame) {
-    transition: none;
-  }
-}
-
-/* Zoom view */
-.dz {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
+/* Native modal zoom dialog */
+dialog.dz {
+  max-width: min(96vw, 90rem);
+  max-height: 92vh;
+  margin: auto;
+  padding: 2.75rem 1.5rem 1.5rem;
+  color: var(--sl-color-text);
   background: var(--sl-color-bg);
+  border: 1px solid var(--wiki-table-border);
+  border-radius: 0.6rem;
+  box-shadow: var(--sl-shadow-lg);
 }
 
-.dz-stage {
-  position: relative;
-  flex: 1;
-  overflow: hidden;
-  cursor: grab;
-  touch-action: none;
-  outline-offset: -3px;
+dialog.dz::backdrop {
+  background: rgb(0 0 0 / 0.72);
 }
 
-.dz-stage.dragging {
-  cursor: grabbing;
-}
-
-.dz-content {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transform-origin: 0 0;
-}
-
-.dz-bar {
-  position: absolute;
+.dz-close {
+  position: fixed;
   top: 0.75rem;
   inset-inline-end: 0.75rem;
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  background: var(--sl-color-bg-nav);
-  border: 1px solid var(--wiki-table-border);
-  border-radius: 0.5rem;
-  box-shadow: var(--sl-shadow-md);
-}
-
-.dz-bar button {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.5rem;
+  line-height: 1;
   color: var(--sl-color-white);
-  background: none;
-  border: 0;
-  border-radius: 0.3rem;
+  background: var(--sl-color-bg-nav);
+  border: 1px solid var(--wiki-table-border);
+  border-radius: 0.4rem;
   cursor: pointer;
 }
 
-.dz-bar button:hover {
+.dz-close:hover {
   background: var(--sl-color-gray-5);
 }
 
-.dz-bar svg {
-  width: 1.3rem;
-  height: 1.3rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
+.dz-body {
+  overflow: auto;
+}
+
+.dz-body > svg {
+  display: block;
+  margin: 0 auto;
+  max-width: none;
+  height: auto;
+}
+
+dialog.dz :is(text.messageText, text.loopText, text.noteText) {
+  paint-order: stroke;
+  stroke: var(--sl-color-bg);
+  stroke-width: 5px;
   stroke-linejoin: round;
 }
 
-html.dz-open {
-  overflow: hidden;
+dialog.dz :is(.edgeLabel, .labelBkg, .edgeLabel p, .edgeLabel span) {
+  background-color: var(--sl-color-bg) !important;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .dz {
-    animation: dz-in 0.15s ease-out;
-  }
-
-  @keyframes dz-in {
-    from {
-      opacity: 0;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .sl-markdown-content pre.mermaid {
+    transition: none;
   }
 }
 

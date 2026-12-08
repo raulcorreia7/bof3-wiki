@@ -26,7 +26,7 @@ editing those tables so every screen stays consistent.
 
 ## Working with `bof3-tools`
 
-`bof3-tools` is the Rust command-line suite (`bof3` and `bof3-edit`) maintained alongside
+`bof3-tools` provides the Rust CLI (`bof3`) and desktop GUI editor (`bof3-edit`), maintained alongside
 `bof3-decomp`. From the `bof3` workspace root, build the tools once:
 
 ```sh
