@@ -15,8 +15,11 @@ Rules:
   - concepts, systems, formats and data pages end with "Sources and confidence" and "Related",
     and "Sources and confidence" has a Confidence and an Evidence bullet;
   - guide pages end with "Related";
-  - code fences are `mermaid`, `text` or `c`; callouts are `:::note` or `:::caution`; page links use
-    URLs ("../formats/emi/"), not file names; no repository or tool names appear;
+  - code fences are `mermaid`, `text` or `c`; `c` blocks stay within 30 lines; Mermaid blocks do
+    not set inline colors (`style`, `classDef`, `fill:`); callouts are `:::note` or `:::caution`
+    (at most two per page); page links use URLs ("../formats/emi/"), not file names; no repository
+    or tool names appear;
+  - non-index `guides/` pages have the five standard sections;
   - hexadecimal digits are upper case; layout tables have a Type column and keep the standard
     column order.
 """
@@ -34,12 +37,22 @@ GUIDE_DIRS = {"guides", "play", "modding", "developers"}
 SPEC_ONLY_DIRS = REFERENCE_DIRS | {"guides"}
 FENCE_LANGS = {"mermaid", "text", "c", "sh", "toml", "json"}
 CALLOUTS = {"note", "caution"}
+CALLOUT_MAX = 2
+C_BLOCK_MAX = 30
+GUIDE_SECTIONS = [
+    "Where the data is",
+    "What to change",
+    "Limits and pitfalls",
+    "Check in the game",
+    "Related",
+]
 CONFIDENCE = ("high", "medium", "low")
 DESCRIPTION_MAX = 240
 LAYOUT_ORDER = ["Offset", "Address", "Bits", "Size", "Type", "Name", "Meaning", "Evidence"]
 BANNED_SPEC = re.compile(r"rebof3|bof3-tools|bof3player|\bmeson\b|\.py\b|\.rs\b|\bsrc/|\btools/", re.IGNORECASE)
 BANNED_GLOBAL = re.compile(r"rebof3|bof3player|\bmeson\b", re.IGNORECASE)
 HEX_LOWER = re.compile(r"0[xX](?=[0-9A-Fa-f]*[a-f])[0-9A-Fa-f]+\b|0X[0-9A-F]+\b")
+MERMAID_STYLE = re.compile(r"^\s*(?:style|classDef)\b|fill\s*:", re.IGNORECASE)
 LINK_TARGET = re.compile(r"\]\(([^)]*)\)")
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 
@@ -95,22 +108,30 @@ def check_page(path, slug, titles, errors):
     elif len(description) > DESCRIPTION_MAX:
         err(1, f"description is longer than {DESCRIPTION_MAX} characters")
 
-    headings, fence, last_level = [], None, 1
+    headings, fence, fence_lines, callouts, last_level = [], None, 0, 0, 1
     for n, line in enumerate(lines, 1):
         if n <= body_start:
             continue
         if line.startswith("```"):
             if fence is None:
                 fence = line[3:].strip()
+                fence_lines = 0
                 if fence not in FENCE_LANGS:
                     err(n, f"code fence language '{fence}' (allowed: {', '.join(sorted(FENCE_LANGS))})")
             else:
+                if fence == "c" and fence_lines > C_BLOCK_MAX:
+                    err(n, f"`c` code block has {fence_lines} lines (max {C_BLOCK_MAX})")
                 fence = None
             continue
         if fence is not None:
+            fence_lines += 1
+            if fence == "mermaid" and MERMAID_STYLE.search(line):
+                err(n, "Mermaid diagram must not set inline colors (`style`, `classDef`, or `fill:`)")
             continue
-        if line.startswith(":::") and len(line) > 3 and line[3:].split("[")[0].strip() not in CALLOUTS:
-            err(n, f"callout '{line}' (allowed: {', '.join(':::' + c for c in sorted(CALLOUTS))})")
+        if line.startswith(":::") and len(line) > 3:
+            callouts += 1
+            if line[3:].split("[")[0].strip() not in CALLOUTS:
+                err(n, f"callout '{line}' (allowed: {', '.join(':::' + c for c in sorted(CALLOUTS))})")
         if line.startswith("> [!"):
             err(n, "use ':::note' or ':::caution' for callouts")
         if m := HEADING.match(line):
@@ -131,6 +152,9 @@ def check_page(path, slug, titles, errors):
             err(n, "repository or tool name; state game and format facts only")
         elif BANNED_GLOBAL.search(prose):
             err(n, "stale repository or build-system name")
+
+    if callouts > CALLOUT_MAX:
+        err(1, f"page has {callouts} callouts (max {CALLOUT_MAX})")
 
     if slug != "index":
         # The summary paragraph is the first body line that is not an import or blank.
@@ -160,6 +184,8 @@ def check_page(path, slug, titles, errors):
                 err(start, f"Confidence must start with one of {', '.join(CONFIDENCE)}")
     elif kind in GUIDE_DIRS and (not names or names[-1] != "Related"):
         err(1, "the last section must be 'Related'")
+    if kind == "guides" and slug != "guides" and names != GUIDE_SECTIONS:
+        err(1, f"guide pages must use sections: {', '.join(GUIDE_SECTIONS)}")
 
     check_tables(lines, err)
 
