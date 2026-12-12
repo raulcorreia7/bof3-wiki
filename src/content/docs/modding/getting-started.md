@@ -3,7 +3,7 @@ title: "Modding with mods/"
 description: "Drop loose replacement files into mods/ to override retail Breath of Fire III disc files on the native PC port without repacking a .cue image."
 ---
 
-On the native PC port (`bof3`), you do not need to repack a `.cue`/`.bin` disc image to test a mod.
+On the native PC port (`bof3-enhanced`), you do not need to repack a `.cue`/`.bin` disc image to test a mod.
 Place any modified file inside a `mods/` folder matching its path on the retail disc, and the
 port's `OverrideDisc` layer serves your file transparently in place of the original.
 
@@ -40,11 +40,11 @@ mods/
     CAPCOM30.STR
 ```
 
-By default, `bof3` loads `mods/` from your user data folder (or beside `bof3` in portable mode).
+By default, `bof3-enhanced` loads `mods/` from your user data folder (or beside `bof3-enhanced` in portable mode).
 You can also point at any mod pack directory on the command line:
 
 ```sh
-bof3 --mods /path/to/my-mod-pack
+bof3-enhanced --mods /path/to/my-mod-pack
 ```
 
 ## Verifying active overrides
@@ -53,7 +53,7 @@ Run `bof3 --doctor` (with `--mods DIR` if using a custom folder) to confirm how 
 were discovered before launching:
 
 ```sh
-bof3 --doctor --mods /path/to/my-mod-pack
+bof3-enhanced --doctor --mods /path/to/my-mod-pack
 ```
 
 ## Testing on real PlayStation hardware

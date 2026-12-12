@@ -17,14 +17,6 @@
     ]
   },
   {
-    "label": "For developers",
-    "items": [
-      "developers/decomp-workflow",
-      "developers/port-architecture",
-      "developers/parity-and-contributing"
-    ]
-  },
-  {
     "label": "Concepts",
     "items": [
       "concepts/notation",

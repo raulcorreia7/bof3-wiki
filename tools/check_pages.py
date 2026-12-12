@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "src" / "content" / "docs"
 
 REFERENCE_DIRS = {"concepts", "systems", "formats", "data"}
-GUIDE_DIRS = {"guides", "play", "modding", "developers"}
+GUIDE_DIRS = {"guides", "play", "modding"}
 SPEC_ONLY_DIRS = REFERENCE_DIRS | {"guides"}
 FENCE_LANGS = {"mermaid", "text", "c", "sh", "toml", "json"}
 CALLOUTS = {"note", "caution"}

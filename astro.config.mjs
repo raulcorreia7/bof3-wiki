@@ -53,7 +53,6 @@ export default defineConfig({
           customSets: [
             { label: 'For gamers', paths: ['play/**'], description: 'Getting started, controls, pause overlay, visual presets, audio and saves.' },
             { label: 'For modders', paths: ['modding/**'], description: 'Loose file overrides in mods/, disc and EMI formats, tools and save editing.' },
-            { label: 'For developers', paths: ['developers/**'], description: 'Decompilation workflow, native 64-bit port architecture, lockstep parity and contributing.' },
             { label: 'Concepts', paths: ['concepts/**'], description: 'Notation, memory map, frame loop, scheduler and loading.' },
             { label: 'Systems', paths: ['systems/**'], description: 'How each part of the game runs.' },
             { label: 'Formats', paths: ['formats/**'], description: 'Byte layouts of the files on the disc.' },

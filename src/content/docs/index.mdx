@@ -37,8 +37,8 @@ from your section below.
   />
   <LinkCard
     title="For developers"
-    description="Build the 428/428 byte-matching C89 decompilation, understand the native 64-bit port layers, and run 5-domain lockstep parity checks."
-    href="./developers/decomp-workflow/"
+    description="Build the 428/428 byte-matching C89 decompilation and the native port: the guides live in each repository."
+    href="https://github.com/raulcorreia7/bof3-decomp"
   />
   <LinkCard
     title="Game specifications"
@@ -94,8 +94,8 @@ flowchart TD
     TOML/JSON save editing.
   </Card>
   <Card title="For developers" icon="laptop">
-    CMake + Ninja decompilation workflow, 4-layer 64-bit port architecture, 3-thread runtime budget,
-    native overlay activation and 5-domain lockstep parity.
+    The decompilation and port repositories carry their own build, architecture and contributing
+    guides.
   </Card>
   <Card title="Concepts and systems" icon="setting">
     PlayStation notation, memory map, frame loop, scheduler, loader, boot, phases, scenario, areas,
@@ -121,9 +121,9 @@ flowchart TD
 | Export or import a save as TOML or JSON | [Saves and memory cards](./play/saves/) |
 | Override game files without repacking `.cue`/`.bin` | [Modding with `mods/`](./modding/getting-started/) |
 | Unpack EMI archives, textures, or audio with `bof3-tools` | [Formats and tools](./modding/formats-and-tools/) |
-| Build `bof3-decomp` and verify all 428 images | [Decompilation workflow](./developers/decomp-workflow/) |
-| Understand `core`, `psx`, `engine` and `game` layers | [Native 64-bit port architecture](./developers/port-architecture/) |
-| Run 5-domain lockstep parity or open a pull request | [Lockstep parity and contributing](./developers/parity-and-contributing/) |
+| Build `bof3-decomp` and verify all 428 images | [bof3-decomp README](https://github.com/raulcorreia7/bof3-decomp#readme) |
+| Understand the port's layers | [Port docs](https://github.com/raulcorreia7/bof3-decomp-port/tree/main/docs) |
+| Open a pull request | [Contributing to bof3-decomp](https://github.com/raulcorreia7/bof3-decomp?tab=contributing-ov-file) |
 | Look up a binary layout, RAM table or PS1 system | [Architecture overview](./concepts/architecture/) and [Notation](./concepts/notation/) |
 
 ## Legal notice
