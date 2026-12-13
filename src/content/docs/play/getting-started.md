@@ -3,7 +3,7 @@ title: "Getting started"
 description: "How to launch Breath of Fire III on PC with your legal US PlayStation disc, use portable mode and check your setup with --doctor."
 ---
 
-The native 64-bit PC port (`bof3`) runs *Breath of Fire III* directly on Windows, Linux and macOS
+The native 64-bit PC port (`bof3-enhanced`) runs *Breath of Fire III* directly on Windows, Linux and macOS
 without an emulator. Out of the box it plays like the original PlayStation release while adding
 modern video, audio, save states, rewind and controller support.
 
@@ -21,35 +21,35 @@ disc is the supported US release (`SLUS-00422`) before booting.
 
 ## Launching the game
 
-`bof3` searches for your disc in this order:
+`bof3-enhanced` searches for your disc in this order:
 
 1. A `.cue` file or extracted folder passed on the command line.
-2. The folder where the `bof3` executable lives.
+2. The folder where the `bof3-enhanced` executable lives.
 3. Your current working directory.
 4. The `[disc] path` setting in `bof3.toml`.
 
 ```sh
-bof3 "Breath of Fire III (USA).cue"
-bof3 --disc /path/to/extracted-disc
-bof3
+bof3-enhanced "Breath of Fire III (USA).cue"
+bof3-enhanced --disc /path/to/extracted-disc
+bof3-enhanced
 ```
 
-If no disc is found on first launch, `bof3` opens a prompt where you can drag and drop your `.cue`
+If no disc is found on first launch, `bof3-enhanced` opens a prompt where you can drag and drop your `.cue`
 file or extracted folder, press `Enter` to pick a disc image, or press `F` to pick a folder. Once
 verified, the path is saved to `bof3.toml` so future launches start immediately.
 
 ## Portable mode
 
-By default, `bof3` stores `bof3.toml`, memory cards (`saves/`), save states (`states/`),
+By default, `bof3-enhanced` stores `bof3.toml`, memory cards (`saves/`), save states (`states/`),
 screenshots (`screenshots/`) and logs (`bof3.log`) in your operating system's standard user data
 folder.
 
 To keep everything self-contained beside the executable (for example on a USB drive or a dedicated
-game folder), create an empty file named `portable.txt` in the same folder as `bof3`:
+game folder), create an empty file named `portable.txt` in the same folder as `bof3-enhanced`:
 
 ```text
 bof3-folder/
-  bof3
+  bof3-enhanced
   portable.txt
   bof3.toml
   mods/
@@ -58,7 +58,7 @@ bof3-folder/
   screenshots/
 ```
 
-When `portable.txt` (or an existing `bof3.toml`) sits beside `bof3`, all configuration, saves and
+When `portable.txt` (or an existing `bof3.toml`) sits beside `bof3-enhanced`, all configuration, saves and
 logs stay in that folder. You can also point at any custom config file with `--config PATH`.
 
 ## Checking your setup with `--doctor`
@@ -67,8 +67,8 @@ If the game will not start or you want to verify your disc, paths and active mod
 run the built-in diagnostic command:
 
 ```sh
-bof3 --doctor
-bof3 --doctor --disc "Breath of Fire III (USA).cue"
+bof3-enhanced --doctor
+bof3-enhanced --doctor --disc "Breath of Fire III (USA).cue"
 ```
 
 `--doctor` prints a plain-English report covering your platform, config location, portable mode

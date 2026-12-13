@@ -9,7 +9,7 @@ separate folder.
 
 ## Where files are stored
 
-Inside your user data folder (or beside `bof3` when `portable.txt` is present):
+Inside your user data folder (or beside `bof3-enhanced` when `portable.txt` is present):
 
 |Path|Contents|
 |-|-|
@@ -25,26 +25,26 @@ in-game diary saves on `card1.mcr` or `card2.mcr` as your permanent backups.
 
 ## Exporting and importing saves
 
-`bof3` includes a built-in `save` command that converts any memory card slot into a human-readable
+`bof3-enhanced` includes a built-in `save` command that converts any memory card slot into a human-readable
 TOML or JSON file and writes edited files back with a valid PlayStation checksum.
 
 ### Export a slot to TOML or JSON
 
 ```sh
-bof3 save export saves/card1.mcr my-save.toml --slot 0 --format toml
-bof3 save export saves/card1.mcr my-save.json --slot 0 --format json
+bof3-enhanced save export saves/card1.mcr my-save.toml --slot 0 --format toml
+bof3-enhanced save export saves/card1.mcr my-save.json --slot 0 --format json
 ```
 
 ### Import a slot back into a memory card
 
 ```sh
-bof3 save import saves/card1.mcr my-save.toml --slot 0 --format toml
-bof3 save import saves/card1.mcr my-save.json --slot 0 --format json
+bof3-enhanced save import saves/card1.mcr my-save.toml --slot 0 --format toml
+bof3-enhanced save import saves/card1.mcr my-save.json --slot 0 --format json
 ```
 
 - `--slot N` selects the zero-based *Breath of Fire III* save slot (`0`, `1` or `2`).
 - `--format toml|json` chooses the text format (inferred from the file extension when omitted).
-- On import, `bof3` recalculates the 16-bit checksum at payload offset `0x270` automatically so the
+- On import, `bof3-enhanced` recalculates the 16-bit checksum at payload offset `0x270` automatically so the
   game accepts the card without a corrupt-save error.
 
 ## Related
