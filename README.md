@@ -1,14 +1,37 @@
 # Breath of Fire III: wiki and specifications
 
-Plain-English guides for playing, modding and developing *Breath of Fire III* (US, PlayStation), alongside complete file-format, memory-layout and runtime specifications. Read it at <https://raulcorreia7.github.io/bof3-wiki/>.
+Plain-English guides for playing, modding and developing *Breath of Fire III* (US, PlayStation), plus file-format, memory-layout and runtime specifications. Read it at <https://raulcorreia7.github.io/bof3-wiki/>.
 
-This repository holds no game data and no game assets. *Breath of Fire* and the game belong to Capcom, and the PlayStation belongs to Sony. This project is not affiliated with or endorsed by either company. The text is under the MIT license in `LICENSE`.
+Fan project, not affiliated with or endorsed by Capcom or Sony. *Breath of Fire* is Capcom's trademark. This repository holds no game data and no game assets; bring your own US disc.
 
-Part of the [Breath of Fire III workspace](https://github.com/raulcorreia7/bof3): covers the [native 64-bit PC port](https://github.com/raulcorreia7/bof3-decomp-port), the [428/428 byte-matching decompilation](https://github.com/raulcorreia7/bof3-decomp), [bof3-tools](https://github.com/raulcorreia7/bof3-tools), [bof3-player](https://github.com/raulcorreia7/bof3-player) and [bof3-status](https://github.com/raulcorreia7/bof3-status).
+## Gamers
 
-The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages are Markdown in `src/content/docs/`; `nav.json` sets the sidebar order.
+Run the game on PC with your own disc.
 
-## Requirements
+- [Getting started](src/content/docs/play/getting-started.md): launch the game, portable mode, `--doctor`.
+- [Controls and overlay](src/content/docs/play/controls-and-overlay.md): keys, gamepads, save states, rewind, fast-forward.
+- [Video and audio](src/content/docs/play/video-and-audio.md): visual presets and sound settings.
+- [Saves and memory cards](src/content/docs/play/saves.md): where saves live and how to move them.
+
+## Modders
+
+Change files, saves and data without repacking the disc.
+
+- [Modding with `mods/`](src/content/docs/modding/getting-started.md): drop replacement files into `mods/`.
+- [Formats and tools](src/content/docs/modding/formats-and-tools.md): disc, EMI, LZ77, TIM and audio, and the tools that unpack them.
+- [Save editing](src/content/docs/modding/save-editing.md): export a save to TOML or JSON, edit it, import it back.
+- [Edit the game](src/content/docs/guides/index.md): the find, extract, change, rebuild and test cycle.
+
+## Developers
+
+Read how the game works, or work on the wiki itself.
+
+- [Decompilation workflow](src/content/docs/developers/decomp-workflow.md): how bof3-decomp builds and verifies the 428 code images.
+- [Port architecture](src/content/docs/developers/port-architecture.md): the native 64-bit port's layers and threads.
+- [Parity and contributing](src/content/docs/developers/parity-and-contributing.md): lockstep parity and how to contribute across the repositories.
+- The site's Concepts, Systems, Formats and Data tables sections hold the specifications.
+
+### Requirements
 
 |Tool|Version|Get it|
 |-|-|-|
@@ -18,25 +41,28 @@ The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages ar
 
 The wiki needs no game data and no disc image.
 
-## Set up
+### Build the site
 
 ```sh
 git clone https://github.com/raulcorreia7/bof3-wiki.git
 cd bof3-wiki
-make setup
+make setup    # install the locked npm dependencies
+npm run dev   # live preview at http://localhost:4321/bof3-wiki/
+make check    # full gate: format, page template, build, diagrams (needs Chrome), links
 ```
 
-## Run
+The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages are Markdown in `src/content/docs/`; `nav.json` sets the sidebar order. Check every `Source:` link with `python3 tools/check_sources.py ../bof3-decomp` (needs a decompilation checkout).
 
-`make help` lists the targets; `make check` is the full gate (diagrams need Chrome).
+## Docs
 
-```sh
-npm run dev      # live preview at http://localhost:4321/bof3-wiki/
-```
+- [CONTRIBUTING.md](CONTRIBUTING.md): what evidence a change needs, the page template, and which page owns a fact.
+- [Glossary](src/content/docs/appendix/glossary.md): what does a term mean?
+- [Notation](src/content/docs/concepts/notation.md): how are numbers, types, offsets and citations written?
+- [Sources](src/content/docs/appendix/sources.md): where does a fact come from?
+- [AGENTS.md](AGENTS.md): rules for a coding agent.
 
-Check every `Source:` link with `python3 tools/check_sources.py ../bof3-decomp` (needs a decompilation checkout).
+Part of the [Breath of Fire III workspace](https://github.com/raulcorreia7/bof3), with the [decompilation](https://github.com/raulcorreia7/bof3-decomp), [bof3-tools](https://github.com/raulcorreia7/bof3-tools), [bof3-player](https://github.com/raulcorreia7/bof3-player) and [bof3-status](https://github.com/raulcorreia7/bof3-status).
 
-## Next
+## License
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): page template, where a fact lives, how to submit a change.
-- [AGENTS.md](AGENTS.md): guide for a coding agent.
+The text is under the [MIT license](LICENSE).
