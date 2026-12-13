@@ -6,7 +6,6 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check:diagrams": "node tools/check_diagrams.mjs",
     "check": "dprint check && python3 tools/check_pages.py && astro build && node tools/check_diagrams.mjs && tools/check_links.sh"
   },
   "dependencies": {
