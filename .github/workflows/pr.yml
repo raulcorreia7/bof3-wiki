@@ -2,7 +2,7 @@ name: Pull request
 
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize]
+    types: [labeled]
 
 permissions:
   contents: read
@@ -13,4 +13,5 @@ concurrency:
 
 jobs:
   check:
+    if: ${{ contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
     uses: raulcorreia7/bof3/.github/workflows/pr.yml@132d3e9b511c9c8fbf371f9edb2efac3d0f07f27 # main
