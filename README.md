@@ -26,9 +26,9 @@ Change files, saves and data without repacking the disc.
 
 Read how the game works, or work on the wiki itself.
 
-- [Decompilation workflow](src/content/docs/developers/decomp-workflow.md): how bof3-decomp builds and verifies the 428 code images.
-- [Port architecture](src/content/docs/developers/port-architecture.md): the native 64-bit port's layers and threads.
-- [Parity and contributing](src/content/docs/developers/parity-and-contributing.md): lockstep parity and how to contribute across the repositories.
+- [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp): how the matching C89 decompilation builds and verifies all 428 code images.
+- [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced) and [bof3-classic](https://github.com/raulcorreia7/bof3-classic): native 64-bit PC ports built from `bof3-decomp`.
+- [openbof3 (`bof3-reborn`)](https://github.com/raulcorreia7/bof3-reborn): C++23 EnTT engine, SDK and ground-up BOF3 reimplementation.
 - The site's Concepts, Systems, Formats and Data tables sections hold the specifications.
 
 ### Requirements
@@ -61,7 +61,7 @@ The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages ar
 - [Sources](src/content/docs/appendix/sources.md): where does a fact come from?
 - [AGENTS.md](AGENTS.md): rules for a coding agent.
 
-Part of the [Breath of Fire III workspace](https://github.com/raulcorreia7/bof3), with the [decompilation](https://github.com/raulcorreia7/bof3-decomp), [bof3-tools](https://github.com/raulcorreia7/bof3-tools), [bof3-player](https://github.com/raulcorreia7/bof3-player) and [bof3-status](https://github.com/raulcorreia7/bof3-status).
+Part of the [Breath of Fire III workspace](https://github.com/raulcorreia7/bof3), with [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp), [bof3-classic](https://github.com/raulcorreia7/bof3-classic), [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced), [openbof3](https://github.com/raulcorreia7/bof3-reborn), [bof3-tools](https://github.com/raulcorreia7/bof3-tools), [bof3-player](https://github.com/raulcorreia7/bof3-player) and [bof3-status](https://github.com/raulcorreia7/bof3-status).
 
 ## License
 

@@ -44,8 +44,8 @@ offsets, citations and evidence tags.
 |map type|what an area is: world map, battlefield, fishing pond, fairy village, camp or walked area. Byte `+0x32` of the area's load record selects it ([runtime](../../data/programs/#map-types))|
 |scenario|one of 20 story controller overlays, `SCENA00` to `SCENA19` ([scenario](../../systems/scenario/))|
 |scene|what the overlay in the scene window (`0x801D0C00`) runs: a menu, title, battle or area ([memory](../../concepts/memory/))|
-|entry state|the value of `g_GameEntryState`: an index into the table `g_GameModes` of 12 full-screen modes, such as the field or the menu ([screens](../../systems/screens/))|
-|request code|a byte, `g_GameStateIndex`, with values 0 to 9. Field, actor and scenario code write it, and the field state reads it to choose the next entry state ([phases](../../systems/phases/))|
+|entry state|the value of `g_GameMode`: an index into the table `g_GameModeHandlers` of 12 full-screen modes, such as the field or the menu ([screens](../../systems/screens/))|
+|request code|a byte, `g_GameRequest`, with values 0 to 9. Field, actor and scenario code write it, and the field state reads it to choose the next entry state ([phases](../../systems/phases/))|
 |mode machine|a state machine selected by a mode byte; each mode owns a table of step functions ([battle](../../data/battle/))|
 |dispatch table|an array of function pointers indexed by a state or type value|
 |callback slot|one of the four cooperative tasks the main loop runs each frame ([scheduler](../../concepts/scheduler/))|

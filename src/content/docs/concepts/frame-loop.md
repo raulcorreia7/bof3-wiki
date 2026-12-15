@@ -11,11 +11,11 @@ The display is double-buffered. Each buffer has a 144-byte render record at `g_G
 
 While the GPU draws frame N from one record, the CPU builds frame N + 1 in the other. `g_GfxBufferIndex (exe/slus_004_22@0x80143D44)` selects the record being built and flips once per pass. The GPU starts early in the pass and runs in parallel with the controller read, the callbacks and the loader tick. The pass ends by waiting for the GPU. A picture appears one pass after the logic that built it.
 
-Game code reaches the primitive arena through `GFX_AddPrim (exe/slus_004_22@0x8014E5A0)`. Each call appends one primitive to one of eight layer chains. At the end of the pass `SYS_LinkOt (exe/slus_004_22@0x8014B0F0)` splices the eight chains into the record's ordering table.
+Game code reaches the primitive arena through `GFX_AddPrim (exe/slus_004_22@0x8014E5A0)`. Each call appends one primitive to one of eight layer chains. At the end of the pass `SYS_LinkOT (exe/slus_004_22@0x8014B0F0)` splices the eight chains into the record's ordering table.
 
 ## The callback threads
 
-`CallbackRun (exe/slus_004_22@0x8014B73C)` is the only place game code runs: up to four cooperative kernel threads, one per callback slot. Each runs until it calls `CallbackWait` (resume after n passes) or `CallbackExit`; control then returns to `CallbackRun`, which moves to the next slot. Nothing pre-empts a thread, so a thread that never yields freezes the game. Slot assignments: [scheduler](../scheduler/#slot-assignments).
+`SYS_ThreadRun (exe/slus_004_22@0x8014B73C)` is the only place game code runs: up to four cooperative kernel threads, one per callback slot. Each runs until it calls `SYS_ThreadWait` (resume after n passes) or `SYS_ThreadExit`; control then returns to `SYS_ThreadRun`, which moves to the next slot. Nothing pre-empts a thread, so a thread that never yields freezes the game. Slot assignments: [scheduler](../scheduler/#slot-assignments).
 
 ## Order of one pass
 
@@ -32,9 +32,9 @@ Game code reaches the primitive arena through `GFX_AddPrim (exe/slus_004_22@0x80
 |7|`SND_VoiceUpdateStatus (exe/slus_004_22@0x8015D044)`|refresh the status bytes of the 24 SPU voices|
 |8|flip `g_GfxBufferIndex`; `ClearOTagR`; `SYS_PrepareFrame`|select the other record and reset its table, layer chains and primitive cursor|
 |9|reset-combo check on `g_PadStates`|request the soft reset when Select and Start have been held long enough|
-|10|`CallbackRun`|run every active callback thread until it yields|
+|10|`SYS_ThreadRun`|run every active callback thread until it yields|
 |11|`EMI_Update`|tick the CD loader or the XA audio player|
-|12|`g_SysLastVSync = VSync(1)`; `DrawSync(0)`; `SYS_LinkOt`; `g_FrameCount++`|wait for the GPU, then link the new layer chains into the ordering table; count the pass|
+|12|`g_SysLastVSync = VSync(1)`; `DrawSync(0)`; `SYS_LinkOT`; `g_FrameCount++`|wait for the GPU, then link the new layer chains into the ordering table; count the pass|
 
 `VSync(2)` caps the loop at one pass per two vertical blanks. On an NTSC display, which `SYS_InitHardware (exe/slus_004_22@0x8014AD28)` selects, that is 30 passes per second. A longer pass slows the game; frames are not dropped. `[inferred]` from the PsyQ `VSync` contract and the NTSC mode. The play clock agrees: `Game_UpdateClock (emi/etc/game/00@0x80198CAC)` adds one tick per main-loop pass and rolls 30 ticks into one second.
 
@@ -55,7 +55,7 @@ Fields of one 144-byte render record that the loop addresses:
 
 - sets the primitive cursor `g_GfxPrimCursor` to `0x80020000 + b * 0x9000`;
 - seeds the eight layer chain heads from the packet table, `b * 0x20` bytes in;
-- resets 56 cell records of 48 bytes at `D_80142CC0` `[inferred]`, which the area map engine uses;
+- resets 56 cell records of 48 bytes at `g_AreaCellPacketLists` `[inferred]`, which the area map engine uses;
 - sets `g_SysSectorBuffer` to `0x800E4800` and `g_GfxUploadCursor` to `0x800F5000`, the area work window and the area code base.
 
 `GFX_AddPrim` appends a primitive only while the cursor plus the primitive size stays below `0x80028FCC + b * 0x9000`, so the arena of one buffer is 36,812 bytes. When it is full the call returns silently and the primitive is lost. Every sprite, window, glyph and map cell of a frame draws from this arena.
@@ -66,7 +66,7 @@ Fields of one 144-byte render record that the loop addresses:
 
 ## Soft reset
 
-Holding Select and Start together returns the game to the first boot callback. The test is `(g_PadStates & (PADselect | PADstart)) == 0x900`. A counter `g_SysResetHoldFrames (exe/slus_004_22@0x80143F44)` counts the passes in which it holds and clears when it stops. On the 61st pass in a row (about 2 seconds), and only if `EMI_IsReady` is true, the loop runs `SND_Exit` and `CallbackStopAll`, then `CallbackRegister(0, SYS_StartFrontend)`. The game reloads `FIRST.EMI` and `GAME.EMI` and returns to the title without the logo. If the loader is busy, the reset waits.
+Holding Select and Start together returns the game to the first boot callback. The test is `(g_PadStates & (PADselect | PADstart)) == 0x900`. A counter `g_SysResetHoldFrames (exe/slus_004_22@0x80143F44)` counts the passes in which it holds and clears when it stops. On the 61st pass in a row (about 2 seconds), and only if `EMI_IsReady` is true, the loop runs `SND_Exit` and `SYS_ThreadStopAll`, then `SYS_ThreadRegister(0, SYS_StartFrontend)`. The game reloads `FIRST.EMI` and `GAME.EMI` and returns to the title without the logo. If the loader is busy, the reset waits.
 
 ## Loader tick
 
@@ -74,21 +74,21 @@ Holding Select and Start together returns the game to the first boot callback. T
 
 ## Late frames
 
-A random encounter does not start in a frame whose drawing ended late. `SYS_CaptureDrawTime (exe/slus_004_22@0x8014B17C)` is the `DrawSync` callback and stores `VSync(1)` in `D_80143EFC`. `Area_EncounterCanStart (emi/etc/game/00@0x801B3EB0)` returns 0 when `D_80143EFC >= 0xF1` and `g_GameRequestFlags` bit 0 is clear. By the PsyQ contract `VSync(1)` returns the horizontal blanks elapsed since the last `VSync` call, so the limit is about 240 scan lines. `[inferred]`
+A random encounter does not start in a frame whose drawing ended late. `SYS_CaptureDrawTime (exe/slus_004_22@0x8014B17C)` is the `DrawSync` callback and stores `VSync(1)` in `g_SysDrawTime`. `Area_EncounterCanStart (emi/etc/game/00@0x801B3EB0)` returns 0 when `g_SysDrawTime >= 0xF1` and `g_GameRequestFlags` bit 0 is clear. By the PsyQ contract `VSync(1)` returns the horizontal blanks elapsed since the last `VSync` call, so the limit is about 240 scan lines. `[inferred]`
 
 ## Open questions
 
 |Question|What would settle it|
 |-|-|
-|Whether a 21st queued VRAM upload overflows the 20-entry queue|Read the producers of `D_80145A00` for a bound check|
 |Any use of the port 2 controller|Search for readers of the high halves that `SYS_UpdateKeyState` writes|
 |Real frame time and the CPU and GPU overlap|A timed run; static reading cannot measure it|
-|The unit of `D_80143EFC`|The PsyQ `VSync` documentation, then compare with `0xF1`|
+
+Note: `Actor_SelectSprite (exe/slus_004_22@0x8014DC08)` and `area104/14` increment `g_GfxTransferCount` without a `< 20` check on retail hardware, so a 21st queued VRAM upload in one pass overflows the 20-entry tables (`D_80145A04`, `D_80145A54`, `D_80145A7C`).
 
 ## Sources and confidence
 
 - **Confidence:** medium. The order of the pass, the records and the limits are read in the code, but the frame rate, the GPU overlap and the unit of the late-frame value are `[inferred]` from the PsyQ contract.
-- **Evidence:** the code of `SYS_Main`, `SYS_PrepareFrame`, `SYS_LinkOt`, `GFX_AddPrim`, `GFX_UpdateTransferQueue`, `SYS_UpdateKeyState`, `CallbackRun` and `EMI_Update`; the play clock of `Game_UpdateClock`.
+- **Evidence:** the code of `SYS_Main`, `SYS_PrepareFrame`, `SYS_LinkOT`, `GFX_AddPrim`, `GFX_UpdateTransferQueue`, `SYS_UpdateKeyState`, `SYS_ThreadRun` and `EMI_Update`; the play clock of `Game_UpdateClock`.
 
 ## Related
 

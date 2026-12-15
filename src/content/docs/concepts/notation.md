@@ -95,8 +95,8 @@ paragraph that has already named the image may give the address alone: `Name (@0
 
 The name is a label from this research, not a name that the game stores.
 
-- `Area_RequestLinkAtCell` is an address name: the function is located but has no role name yet.
-- `D_801448D8` is the same for data.
+- `func_80XXXXXX` is an address name: the function is located at that address but has no role name yet.
+- `D_80XXXXXX` is the same for data.
 - A `g_` prefix marks a named global and an `s_` prefix a named static table, such as `g_Self` and
   `s_ScriptOpcodeLengths`.
 

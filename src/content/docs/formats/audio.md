@@ -61,7 +61,7 @@ typedef struct VabHdr {
 } VabHdr;
 ```
 
-Source: [`include/psyq/libsnd.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/psyq/libsnd.h)
+Source: [`include/platform/psx/psyq/libsnd.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/platform/psx/psyq/libsnd.h)
 
 ### Bank layout
 
@@ -137,7 +137,7 @@ typedef struct VagAtr {
 } VagAtr;
 ```
 
-Source: [`include/psyq/libsnd.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/psyq/libsnd.h)
+Source: [`include/platform/psx/psyq/libsnd.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/platform/psx/psyq/libsnd.h)
 
 The pitch-bend range is tone-local. Constant on the disc: `ProgAtr.attr` is 0 in the 4,416 playable records, and `VagAtr.vibW`, `vibT`, `porW` and `porT` are 0 in all 70,656 slots.
 
@@ -156,7 +156,7 @@ A type-8 entry is one bank's sound-effect cue table: a list of 4-byte records, e
 |Record|4 bytes; payload size is a multiple of 4 (904 of 904 entries; 8,608 records)|
 |Bank|TOC load argument 0 to 6; type-8 selectors are a subset of the container's type-6 selectors in 731 of 731 containers|
 |Chunk|`0x801486A0 + 124 * bank`, banks 0 to 6; 31 records per chunk, at most 24 on the disc|
-|Reader|`g_SndCueReaders[bank]`: `0x8015E994`, `0x8015EFAC`, `0x8015F5C8`, `0x8015FBE4`, `0x80160200`, `0x8016081C`, `0x80160E38`|
+|Reader|`g_SndSEReaders[bank]`: `0x8015E994`, `0x8015EFAC`, `0x8015F5C8`, `0x8015FBE4`, `0x80160200`, `0x8016081C`, `0x80160E38`|
 |Cue id|`(bank << 8) \| record_index`; `SND_SEPlay` splits it into `(cue_id >> 8) & 0xF` and `cue_id & 0xFF`|
 
 [EMI load argument](../emi/#load-argument) lists the bank selectors by archive type. Record fields:
@@ -195,7 +195,7 @@ Record checks:
 
 ### Program offset quirk
 
-The seven readers (`0x8015E994` and its six twins) compute the tone offset as `0x820 + g_VabToneOffsets[tone] + g_VabProgramOffsets[program]`. `g_VabToneOffsets (exe/slus_004_22@0x801821E8)` holds `32 * n`, and `g_VabProgramOffsets (exe/slus_004_22@0x801821E0)` holds four halfwords `{0, 512, 1024, 0}`. The readers index that table with the record's program, 0 to 7, so programs 4 to 7 read past it into the first tone-table halfwords. Program 3 reads 0; programs 4 to 7 read 0, 32, 64 and 96.
+The seven readers (`0x8015E994` and its six twins) compute the tone offset as `0x820 + g_VABToneOffsets[tone] + g_VABProgramOffsets[program]`. `g_VABToneOffsets (exe/slus_004_22@0x801821E8)` holds `32 * n`, and `g_VABProgramOffsets (exe/slus_004_22@0x801821E0)` holds four halfwords `{0, 512, 1024, 0}`. The readers index that table with the record's program, 0 to 7, so programs 4 to 7 read past it into the first tone-table halfwords. Program 3 reads 0; programs 4 to 7 read 0, 32, 64 and 96.
 
 This hits 1,248 records, all in bank 6 with programs 3 to 7 (the 200 `BIN/BENEMY` banks), which read attributes from a different slot than the record names. The other 7,360 records agree with the table. This is the shipped engine's behavior, not what the record means.
 
@@ -260,8 +260,7 @@ All are in `exe/slus_004_22`. `SND_Exit` is neither the music scheduler nor the 
 
 - Role of type-8 cue byte `0x00` bits 3 to 7 and byte `0x02` bits 0 to 3. The voice-state consumer of the compared nibble would settle it.
 - The bank and sequence tables that a standalone player needs. The callers of the linked `SsSepSetCrescendo` (`0x8016AE7C`), `SsSepPlay` (`0x8016B9CC`), `SsSepStop` (`0x8016D6C4`) and `SsSepSetVol` (`0x8016DBA0`) would show the code that fills them.
-- SPU RAM base addresses for each bank. A trace of the transfer calls would settle it.
-- Which BGM an area plays. The area-to-BGM table would settle it.
+- Which BGM an area plays beyond `g_AreaMusicChoices` (`0x80181E40`, read by `Area_SelectEntryMusic`).
 
 ## Sources and confidence
 

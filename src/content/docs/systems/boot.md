@@ -30,10 +30,10 @@ Three stubs prepare the CPU and start the game. The header's start address is `s
 `SYS_Main` initializes, then enters the permanent loop:
 
 1. `__main`, then clear `g_SysHardwareInitialized`.
-2. `SYS_InitRuntime (exe/slus_004_22@0x8014ACA0)`: `SYS_InitHardware`, `SYS_InitDisplay`, reset both render records, `CallbackInitThreads`, clear all of VRAM, `DrawSync(0)`, `SetDispMask(1)` and `SYS_PrepareFrame`.
+2. `SYS_InitRuntime (exe/slus_004_22@0x8014ACA0)`: `SYS_InitHardware`, `SYS_InitDisplay`, reset both render records, `SYS_ThreadInit`, clear all of VRAM, `DrawSync(0)`, `SetDispMask(1)` and `SYS_PrepareFrame`.
 3. `SYS_StartLogo`: run the logo program, described below.
-4. Install `SYS_CaptureDrawTime` as the `DrawSync` callback and `CallbackRegister(0, SYS_StartFrontend)`.
-5. Enter the permanent loop. The first `CallbackRun` opens slot 0.
+4. Install `SYS_CaptureDrawTime` as the `DrawSync` callback and `SYS_ThreadRegister(0, SYS_StartFrontend)`.
+5. Enter the permanent loop. The first `SYS_ThreadRun` opens slot 0.
 
 `SYS_InitHardware (exe/slus_004_22@0x8014AD28)` runs twice, once before the logo and once after it. It does this in order:
 
@@ -64,17 +64,17 @@ The movie is read by sector number. `Logo_Init` receives the literal LBA `0x2D78
 
 After the logo, the first pass of the loop opens slot 0, which runs `SYS_StartFrontend (exe/slus_004_22@0x8014EA80)`. It does this in order:
 
-1. Clear VRAM, then `CallbackWait(1)` to yield one frame.
+1. Clear VRAM, then `SYS_ThreadWait(1)` to yield one frame.
 2. `SND_Init`, `SND_SetBankLayout(0)`.
-3. Stream `FIRST.EMI` (slot `0x261`) and wait with `CallbackWait(1)` until `EMI_IsReady`. [Loading](../../concepts/loading/) explains the stream.
+3. Stream `FIRST.EMI` (slot `0x261`) and wait with `SYS_ThreadWait(1)` until `EMI_IsReady`. [Loading](../../concepts/loading/) explains the stream.
 4. Set reverb depth, call `SND_Start`.
-5. Clear 4,272 bytes of game state from `D_801448D8`. Reset the game flags, the walk flags and `g_EmiLoadedCharacterIndex` (to `0xFF`), and copy nine halfwords from `s_DefaultInputMasks` into `g_InputMasks`.
+5. Clear 4,272 bytes of game state from `g_SaveData`. Reset the game flags, the walk flags and `g_EmiLoadedCharacterIndex` (to `0xFF`), and copy nine halfwords from `s_DefaultInputMasks` into `g_InputMasks`.
 6. Reset the panel tasks, palette fades, palette slots, draw flags and script table. Set the area draw mode to 6 and request a palette upload.
-7. `CallbackRegister(1, SYS_EnterFrontend)`, then `CallbackExit`, which ends slot 0's own thread.
+7. `SYS_ThreadRegister(1, SYS_EnterFrontend)`, then `SYS_ThreadExit`, which ends slot 0's own thread.
 
-`SYS_EnterFrontend (exe/slus_004_22@0x8014EC64)` starts in slot 1 in the pass where slot 0 registers it. It streams `GAME.EMI` (slot `0x262`), waits for `EMI_IsReady`, and calls `Title_Run (emi/etc/game/01@0x801D0C04)`. Entry 0 of `GAME.EMI` is the resident game program at `0x80195800`; entry 1 is the title overlay at `0x801D0C00`, which holds `Title_Run`.
+`SYS_EnterFrontend (exe/slus_004_22@0x8014EC64)` starts in slot 1 in the pass where slot 0 registers it. It streams `GAME.EMI` (slot `0x262`), waits for `EMI_IsReady`, and calls `Title_Update (emi/etc/game/01@0x801D0C04)`. Entry 0 of `GAME.EMI` is the resident game program at `0x80195800`; entry 1 is the title overlay at `0x801D0C00`, which holds `Title_Update`.
 
-`Title_Run` clears its state and loops forever on slot 1's thread. Each pass it yields with `CallbackWait(1)`, handles the Start button, runs one of eight title handlers that `g_UITitleState` selects, and updates the banner and fades. The first handler, `Title_Begin (emi/etc/game/01@0x801D0C90)`, selects sound bank layout 2, streams `DEMO` (slot `0x25F`), resets the palette stage and starts music cue `0x8D`. Title exits: [phases](../phases/).
+`Title_Update` clears its state and loops forever on slot 1's thread. Each pass it yields with `SYS_ThreadWait(1)`, handles the Start button, runs one of eight title handlers that `g_UITitleState` selects, and updates the banner and fades. The first handler, `Title_Begin (emi/etc/game/01@0x801D0C90)`, selects sound bank layout 2, streams `DEMO` (slot `0x25F`), resets the palette stage and starts music cue `0x8D`. Title exits: [phases](../phases/).
 
 ```mermaid
 sequenceDiagram
@@ -91,12 +91,12 @@ sequenceDiagram
     M->>L: SYS_StartLogo: load,<br/>Exec
     L-->>M: movie ends, return
     M->>M: SYS_InitHardware again
-    M->>S: CallbackRegister(0,<br/>SYS_StartFrontend)
-    M->>S: CallbackRun<br/>(every pass)
+    M->>S: SYS_ThreadRegister(0,<br/>SYS_StartFrontend)
+    M->>S: SYS_ThreadRun<br/>(every pass)
     S->>E: slot 0: stream FIRST,<br/>poll until ready
-    S->>S: CallbackRegister(1,<br/>SYS_EnterFrontend),<br/>CallbackExit
+    S->>S: SYS_ThreadRegister(1,<br/>SYS_EnterFrontend),<br/>SYS_ThreadExit
     S->>E: slot 1: stream GAME,<br/>poll until ready
-    S->>T: call Title_Run
+    S->>T: call Title_Update
     T->>E: Title_Begin:<br/>stream DEMO
 ```
 
@@ -108,13 +108,14 @@ The first frame with the title drawn and input enabled is the first playable fra
 |-|-|
 |How the BIOS loads the executable and returns from `Exec`|A trace of a run, or the BIOS source; the game files do not show it|
 |Whether PsyQ library code uses the `InitHeap` memory|Search the linked PsyQ objects for heap users|
-|Other readers of `D_80143EFC`, the `DrawSync` callback value|`Area_EncounterCanStart` is the only reader found; search the overlays|
 |Why the soft reset waits for `EMI_IsReady`|Read the loader state machine in [loading](../../concepts/loading/)|
+
+Note: Across all 428 decompiled images, `Area_EncounterCanStart (emi/etc/game/00@0x801B3EB0)` is the sole reader of `g_SysDrawTime` (`exe/slus_004_22@0x80143EFC`).
 
 ## Sources and confidence
 
 - **Confidence:** medium. The boot steps are read in the executable, the title overlay and `LOGO.EXE`; the BIOS behavior at load and at `Exec`, and the heap use, are `[inferred]` or `[unknown]`.
-- **Evidence:** the code of `stup2`, `stup1`, `stup0`, `SYS_Main`, `SYS_InitRuntime`, `SYS_InitHardware`, `SYS_StartLogo`, `SYS_LoadExe`, `SYS_StartFrontend`, `SYS_EnterFrontend` and `Title_Run`; the entry code of `LOGO.EXE`; the logo's literal movie LBA against the disc file table.
+- **Evidence:** the code of `stup2`, `stup1`, `stup0`, `SYS_Main`, `SYS_InitRuntime`, `SYS_InitHardware`, `SYS_StartLogo`, `SYS_LoadExe`, `SYS_StartFrontend`, `SYS_EnterFrontend` and `Title_Update`; the entry code of `LOGO.EXE`; the logo's literal movie LBA against the disc file table.
 
 ## Related
 

@@ -87,7 +87,7 @@ The pixel and script formats inside a node are not decoded.
 
 The word at section `+4` is the section-relative offset of the palette table. The table starts with the word `4n` for `n` palettes, followed by the palette offsets `4n + 0x40k`. Each palette is 32 16-bit colors. `n` is 1, 2 or 8 in all 141 character-sprites entries (66 containers with three tables each, and 75 sections).
 
-`GFX_PaletteLoad (exe/slus_004_22@0x80166C48)` copies palette `mode` into the palette RAM of a work slot (`0x80035600 + slot * 0x40`). It reads the section from work `+0x4C`, which `Party_MemberLoadSprite (emi/etc/game/00@0x801C1254)` stages. Form banks are staged at palette 0 by `func_801E7634` and its sibling functions. `func_801E3EC4` places START entry 7 through `Party_MemberLoadSprite` at palette 0. Field banks also use palette 1, staged by `func_8019C664 (emi/etc/game/00@0x8019C664)` for the leader. All 141 entries have the game's palette.
+`GFX_PaletteLoad (exe/slus_004_22@0x80166C48)` copies palette `mode` into the palette RAM of a work slot (`0x80035600 + slot * 0x40`). It reads the section from work `+0x4C`, which `Party_MemberLoadSprite (emi/etc/game/00@0x801C1254)` stages. Form banks are staged at palette 0 by `Battle_GhostApply` and its sibling functions. `Menu_CampInit` places START entry 7 through `Party_MemberLoadSprite` at palette 0. Field banks also use palette 1, staged by `Actor_ProjectileStart (emi/etc/game/00@0x8019C664)` for the leader. All 141 entries have the game's palette.
 
 Palette tables can be changed and written back over the decoded container, leaving every other byte unchanged.
 

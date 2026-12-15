@@ -30,7 +30,7 @@ disc is the supported US release (`SLUS-00422`) before booting.
 
 ```sh
 bof3-enhanced "Breath of Fire III (USA).cue"
-bof3-enhanced --disc /path/to/extracted-disc
+bof3-enhanced /path/to/extracted-disc
 bof3-enhanced
 ```
 
@@ -68,7 +68,7 @@ run the built-in diagnostic command:
 
 ```sh
 bof3-enhanced --doctor
-bof3-enhanced --doctor --disc "Breath of Fire III (USA).cue"
+bof3-enhanced --doctor "Breath of Fire III (USA).cue"
 ```
 
 `--doctor` prints a plain-English report covering your platform, config location, portable mode
@@ -80,7 +80,7 @@ status, disc verification result (`SLUS-00422`), saves folder and any detected r
 |Problem|Fix|
 |-|-|
 |Disc not found|Pass your `.cue` or extracted folder on the command line, drop it on the first-run window, or set `[disc] path` in `bof3.toml`.|
-|Missing `SLUS_004.22` or `BIN/`|Point `--disc` at the `.cue` file or the top-level extracted folder that contains `SYSTEM.CNF`, `SLUS_004.22` and `BIN/`.|
+|Missing `SLUS_004.22` or `BIN/`|Pass the `.cue` file or the top-level extracted folder that contains `SYSTEM.CNF`, `SLUS_004.22` and `BIN/`.|
 |Wrong release or bad dump|Verify your disc against the US `SLUS-00422` checksums on [Game version](../../appendix/version/).|
 |Cannot read CUE sheet|Keep the `.cue` file in the same folder as the `.bin` track files it references.|
 |Malformed `bof3.toml`|Fix the syntax error in `bof3.toml` or delete it to regenerate defaults on next launch.|

@@ -78,8 +78,8 @@ Data that editors look for in the main executable:
 
 |Data|Address|Shape|Reader or page|
 |-|-|-|-|
-|XA stream slot ids|`D_80183230` = `{0x2A9, 0x1B2, 0x2AA}` (S_XA00, MAGIC00, VOICE)|3 `u32` slot ids|`SND_XAResolveStream (exe/slus_004_22@0x80163744)`|
-|XA cue-array pointers|`D_8018323C` = `{0x801839C4, 0x801832C4, 0x80183298}`|3 pointers to `u16` arrays, see [STR](../str/#xa-cue-tables)|-|
+|XA stream slot ids|`g_SndXAStreamSlots` = `{0x2A9, 0x1B2, 0x2AA}` (S_XA00, MAGIC00, VOICE)|3 `u32` slot ids|`SND_XAResolveStream (exe/slus_004_22@0x80163744)`|
+|XA cue-array pointers|`g_SndXACues` = `{0x801839C4, 0x801832C4, 0x80183298}`|3 pointers to `u16` arrays, see [STR](../str/#xa-cue-tables)|-|
 |BGM id to slot table|`g_BGMTracks[id]`|slot ids `0xD1`-`0x121`|[EMI](../emi/#disc-slot-ids)|
 |Item, ability and level data|not here: `ETC/GAME.EMI` entry 0|[game records](../../data/records/)|-|
 |Save frame, checksum constants|not here|[save format](../save/)|-|

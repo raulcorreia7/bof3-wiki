@@ -56,8 +56,10 @@ piece stays testable on its own.
 flowchart TD
     meta["bof3 (meta-repo)"]
     decomp["bof3-decomp (428/428 PS1 C89)"]
-    port["bof3-decomp-port (64-bit PC port)"]
-    player["bof3-player (PS1 reference)"]
+    classic["bof3-classic (console-faithful port)"]
+    enhanced["bof3-enhanced (PC features and mods)"]
+    openbof3["openbof3 (C++23 EnTT engine)"]
+    player["bof3-player (PS1 audio player)"]
     tools["bof3-tools (CLI and GUI editor)"]
     status["bof3-status (progress dashboard)"]
     wiki["bof3-wiki (guides and specs)"]
@@ -66,9 +68,10 @@ flowchart TD
     meta --> player
     meta --> status
     meta --> wiki
+    meta --> openbof3
     decomp --> tools
-    decomp --> port
-    player --> port
+    decomp --> classic
+    decomp --> enhanced
     decomp --> status
 ```
 
@@ -76,8 +79,10 @@ flowchart TD
 | --- | --- |
 | `bof3` | Workspace meta-repo that pins every submodule and provides shared `make` targets |
 | `bof3-decomp` | Byte-matching C89 decompilation of all 428 PlayStation code images (`SLUS_004.22`, `LOGO.EXE` and 426 overlays) |
-| `bof3-decomp-port` | Pure native 64-bit PC port built directly from `bof3-decomp` with modern video, audio, overlay and mod support |
-| `bof3-player` | Reference PlayStation hardware and audio implementation used for music playback and lockstep parity |
+| `bof3-classic` | Native 64-bit desktop port of `bof3-decomp` that keeps the original console presentation and rules |
+| `bof3-enhanced` | Native 64-bit C++23 port built from `bof3-decomp` with widescreen, visual presets, overlay, save states and mod packs |
+| `openbof3` | C++23 EnTT engine, public SDK and ground-up *Breath of Fire III* reimplementation |
+| `bof3-player` | Standalone disc audio player (VAB, SEQ/SEP and XA) |
 | `bof3-tools` | Rust CLI (`bof3`) and desktop GUI editor (`bof3-edit`) for inspecting, unpacking and repacking discs, EMI archives, textures and audio |
 | `bof3-status` | Live progress dashboard tracking decompilation coverage and matching status |
 | `bof3-wiki` | This documentation hub: player, modder and developer guides plus the complete PS1 specifications |
@@ -122,7 +127,7 @@ flowchart TD
 | Override game files without repacking `.cue`/`.bin` | [Modding with `mods/`](./modding/getting-started/) |
 | Unpack EMI archives, textures, or audio with `bof3-tools` | [Formats and tools](./modding/formats-and-tools/) |
 | Build `bof3-decomp` and verify all 428 images | [bof3-decomp README](https://github.com/raulcorreia7/bof3-decomp#readme) |
-| Understand the port's layers | [Port docs](https://github.com/raulcorreia7/bof3-decomp-port/tree/main/docs) |
+| Understand the Enhanced port's layers | [bof3-enhanced docs](https://github.com/raulcorreia7/bof3-enhanced/tree/main/docs) |
 | Open a pull request | [Contributing to bof3-decomp](https://github.com/raulcorreia7/bof3-decomp?tab=contributing-ov-file) |
 | Look up a binary layout, RAM table or PS1 system | [Architecture overview](./concepts/architecture/) and [Notation](./concepts/notation/) |
 

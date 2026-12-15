@@ -40,7 +40,7 @@ Track 1 holds 188,324 sectors, 188,111 of them in files ([coverage](../../append
 |Type|Files|Bytes|Format|Reader|
 |-|-:|-:|-|-|
 |EMI archive (`*.EMI`)|880|259,745,792|[EMI](../emi/)|`EMI_ArchiveStart (exe/slus_004_22@0x80162178)` and the loader steps below|
-|XA audio (`*.STR` under `BMAG_XA`, `SCE_XA`)|3|121,569,280|[STR and XA](../str/)|`SND_XAResolveStream`, `SND_XaStateSeek`, `SND_XaStateRead`|
+|XA audio (`*.STR` under `BMAG_XA`, `SCE_XA`)|3|121,569,280|[STR and XA](../str/)|`SND_XAResolveStream`, `SND_XAStateSeek`, `SND_XAStateRead`|
 |Movie (`LOGO/CAPCOM30.STR`)|1|2,365,440|[STR and XA](../str/#capcom30-stream-layout)|`LOGO.EXE`, `start_stream` and `playback`|
 |Executable (`SLUS_004.22`, `LOGO/LOGO.EXE`)|2|1,568,768|[executables](../exe/)|BIOS, `SYS_LoadExe`|
 |Boot configuration (`SYSTEM.CNF`)|1|70|[executables](../exe/#systemcnf)|BIOS|
@@ -101,21 +101,21 @@ A bare function name is in `exe/slus_004_22`.
 
 |Type|Format|Reader (function, image, address)|Read when|
 |-|-|-|-|
-|`texture`|[graphics](../graphics/)|`EMI_LoadToVram (exe/slus_004_22@0x80162698)` and `EMI_SectorUploadImage (exe/slus_004_22@0x80163378)`: `LoadImage` of 32x32-word rectangles|archive load, type 3|
+|`texture`|[graphics](../graphics/)|`EMI_LoadToVRAM (exe/slus_004_22@0x80162698)` and `EMI_SectorUploadImage (exe/slus_004_22@0x80163378)`: `LoadImage` of 32x32-word rectangles|archive load, type 3|
 |`unclassified`|-|-|-|3|-|-|-|-|-|-|-|-|-|-|3|104,772|
 |`palette`|[graphics](../graphics/#palettes), [area](../area/#palette-arena)|`EMI_LoadToRam` to the palette arena; row upload by the draw code|archive load, type 0|
-|`audio-bank`|[audio](../audio/#vab-bank)|`EMI_VabLoadHeader`, `EMI_VabLoadBody` (`SsVabOpenHeadSticky`, `SsVabTransBodyPartly`)|archive load, types 6 and 7|
+|`audio-bank`|[audio](../audio/#vab-bank)|`EMI_VABLoadHeader`, `EMI_VABLoadBody` (`SsVabOpenHeadSticky`, `SsVabTransBodyPartly`)|archive load, types 6 and 7|
 |`audio-cues`|[audio](../audio/#emi-type-8-cue-records)|`EMI_LoadSE` to `0x801486A0 + 124 * bank`|archive load, type 8|
 |`audio-sequence`|[audio](../audio/)|`EMI_LoadSequence`|archive load, type 10|
 |`character-sprites`|[character](../character/)|`EMI_LoadCompressed` (LZ77) then the sprite code|party member load|
 |`area-message`|[area](../area/#0x80010000-area-message-table)|`UI_TextDraw (exe/slus_004_22@0x8014F800)`|area entry, window draw|
-|`area-cells`|[area](../area/#0x80032000-packed-4-bit-cell-grid)|`func_801C6FD4 (emi/etc/game/00@0x801C6FD4)`|field movement|
+|`area-cells`|[area](../area/#0x80032000-packed-4-bit-cell-grid)|`Area_GetWidth (emi/etc/game/00@0x801C6FD4)`|field movement|
 |`area-script`|[area](../area/#0x800d3800-area-script-table)|`Script_Begin (exe/slus_004_22@0x8014D6DC)`|actor activation|
-|`area-actor-defs`|[area](../area/#0x800e3800-scenestep-table)|`Area_SceneSelectRecord (exe/slus_004_22@0x8014DD3C)`, `func_80167E00 (exe/slus_004_22@0x80167E00)`, `func_801ACE9C (emi/etc/game/00@0x801ACE9C)`|area entry|
+|`area-actor-defs`|[area](../area/#0x800e3800-scenestep-table)|`Area_SceneSelectRecord (exe/slus_004_22@0x8014DD3C)`, `Area_AssignDrawLayers (exe/slus_004_22@0x80167E00)`, `Area_GetSceneActorDefId (emi/etc/game/00@0x801ACE9C)`|area entry|
 |`area-encounters`|[area](../area/#0x800e4000-encounters-and-enemy-records)|`Area_EncounterPick (emi/etc/game/00@0x801C6A7C)`, the encounter picker|random encounter|
 |`area-map`|[area](../area/#0x80104000-map-bundle)|the area map engine ([runtime](../../data/programs/#map-types))|area draw|
 |`area-module`|[area](../area/#0x80117000-auxiliary-module-window)|consumers not identified `[unknown]`|area entry|
-|`battle-script`|[EMI](../emi/#open-questions)|`func_800AD26C (emi/battle/battle/15@0x800AD26C)`|battle|
+|`battle-script`|[EMI](../emi/#open-questions)|`Battle_RunGeneIcon (emi/battle/battle/15@0x800AD26C)`|battle|
 |`resource-table`|[text](../../data/text/)|`UI_MessageGetText (exe/slus_004_22@0x801502D0)`|any string lookup|
 |`bmagic-script`|[EMI](../emi/#open-questions)|not found `[unknown]`|-|
 |`code`|[EMI code overlays](../emi/#code-overlays)|type-0 copy to the load address, then a jump from resident code|per family|

@@ -15,19 +15,19 @@ Offsets in the table are block-relative. The save-file frame adds `0x200` ([game
 
 |Offset|Address|Size|Type|Name|Meaning|
 |-|-|-:|-|-|-|
-|`+0x00`|`0x801448D8`|16|`SceneState`|-|copy of `g_SceneState` (scenario id, step, timer)|
-|`+0x13`|`0x801448EB`|3|`u8[3]`|`D_801448EB`, `EC`, `ED`|scene-event state bytes|
+|`+0x00`|`0x801448D8`|16|`SceneState`|-|copy of `g_ScenarioState` (scenario id, step, timer)|
+|`+0x13`|`0x801448EB`|3|`u8[3]`|`g_SceneEventState`, `EC`, `ED`|scene-event state bytes|
 |`+0x20`|`0x801448F8`|4|`u8[4]`|-|four script variable bytes from `0x80146864` to `0x80146867`|
 |`+0x24`|`0x801448FC`|2|`u16`|-|area id, copied from `g_GameAreaId`|
 |`+0x27`|`0x801448FF`|1|`u8` `[inferred]`|-|entry type byte, from `D_80145E98` `[inferred]`|
 |`+0x28`|`0x80144900`|8|`s32[2]`|-|two position words, from `D_80145EC4` and `D_80145EC8`|
 |`+0x79`|`0x80144951`|1|`u8`|-|stereo or mono sound flag, read by `SAVE_RunLoadVerify`|
-|`+0x7A`|`0x80144952`|2|`u8[2]` `[inferred]`|`D_80144952`, `53`|window style and palette bytes `[inferred]`|
+|`+0x7A`|`0x80144952`|2|`u8[2]` `[inferred]`|`g_WindowStyle`, `53`|window style and palette bytes `[inferred]`|
 |`+0x90`|`0x80144968`|1,312|`Character[8]`|`g_Characters`|8 records of 164 bytes|
 |`+0x5B0`|`0x80144E88`|160|`u8[160]`|`g_SceneFlagRows`|20 scenario flag rows of 8 bytes|
 |`+0x650`|`0x80144F28`|40|`u8[40]`|`g_SceneEventFlags`|event flag bits|
 |`+0x678`|`0x80144F50`|4|`u32`|`g_Zenny`|the party's money|
-|`+0x682`|`0x80144F5A`|3 + 3|`u8[3]` each|`D_80144F5A`, `D_80144F5D`|field order, then battle order|
+|`+0x682`|`0x80144F5A`|3 + 3|`u8[3]` each|`g_PartyFieldOrder`, `g_PartyBattleOrder`|field order, then battle order|
 |`+0x6E8`|`0x80144FC0`|4|`GameClock`|`g_PlayClock`|hours, minutes, seconds, thirtieths|
 |`+0x70C`|`0x80144FE4`|32|`u8[32]`|`g_FishingBestCatch`|best catch per fish|
 |`+0x74C`|`0x80145024`|1|`u8`|`g_EmiLoadedCharacterIndex`|the loaded character archive|
@@ -56,13 +56,13 @@ The game rebuilds or resets each of these.
 |-|-|-|-|
 |`0x80146250`|`PartyMember*`|`g_GameState`|pointer into `g_BattlePartyBattlers` rows, set per mode|
 |`0x80145E90`|`PartyMember[3]`|`g_BattlePartyBattlers`|per-party work rows of 320 bytes, rebuilt from `g_Characters`|
-|`0x80143BB0`|`u8`|`g_GameStateIndex`|request code for the next field step, reset on entry|
-|`0x80143B90`, `0x80143B92`|`u16` each|`g_GameEntryState`, `g_GameEntrySubstate`|menu and main-loop step selectors|
+|`0x80143BB0`|`u8`|`g_GameRequest`|request code for the next field step, reset on entry|
+|`0x80143B90`, `0x80143B92`|`u16` each|`g_GameMode`, `g_GameEntrySubstate`|menu and main-loop step selectors|
 |`0x8014625A`|`u16`|`g_AreaWalkFlags`|outside the block; `Game_NewGame` sets the entry bits|
 |`0x80146254`|`u8`|`g_PartySize`|party size, recomputed from the order array by `Party_CountOrder`|
 |overlay windows|-|area, scene and actor tables|reloaded with the area and scenario overlays `[inferred]`|
 
-`g_GameState` is not game progress. `func_801E3EC4 (emi/etc/start/08@0x801E3EC4)` points it at a `g_BattlePartyBattlers` row for the camp menu, and `Party_BattlersBuild (emi/etc/game/00@0x801C1400)` points it at one row per party member for the field.
+`g_GameState` is not game progress. `Menu_CampInit (emi/etc/start/08@0x801E3EC4)` points it at a `g_BattlePartyBattlers` row for the camp menu, and `Party_BattlersBuild (emi/etc/game/00@0x801C1400)` points it at one row per party member for the field.
 
 ## How the block changes
 
@@ -85,9 +85,9 @@ flowchart TD
     CARD --> LD --> BLK
 ```
 
-`Title_StartSelectedGame` stops the sound effects, sets sound layout 0, clears the play clock, calls `Scene_Start(16)` and registers `Game_RunMain`. `Party_InitDefaults` supplies the default party records. It runs as state 0 of camp substate 2, which the New Game choice selects ([saving](../saving/#the-continue-menu)). For records 0 to 6 it copies `D_801EB514[i]` and sets base, current and record willpower to `(level << 4) / D_801EBA34[i][0] + D_801EBA34[i][1]`. It copies `D_801EB990` into the record that `D_80181B1A` names.
+`Title_StartSelectedGame` stops the sound effects, sets sound layout 0, clears the play clock, calls `Scene_Start(16)` and registers `Game_UpdateMain`. `Party_InitDefaults` supplies the default party records. It runs as state 0 of camp substate 2, which the New Game choice selects ([saving](../saving/#the-continue-menu)). For records 0 to 6 it copies `g_NewGameCharacters[i]` and sets base, current and record willpower to `(level << 4) / g_NewGameWillpowerCurves[i][0] + g_NewGameWillpowerCurves[i][1]`. It copies `D_801EB990` into the record that `D_80181B1A` names.
 
-Game progress lives in the block or in the executable's work variables. An overlay's own variables, such as the load screen's `D_801ED860`, are lost when the overlay is replaced. Scenario overlays write flags through `g_SceneFlags` `[inferred]`. The writers of the block are `SAVE_RunLoadRestore`, `SAVE_BuildSlotImage` and `Scene_Start`.
+Game progress lives in the block or in the executable's work variables. An overlay's own variables, such as the load screen's `g_MenuCampStep`, are lost when the overlay is replaced. Scenario overlays write flags through `g_SceneFlags` `[inferred]`. The writers of the block are `SAVE_RunLoadRestore`, `SAVE_BuildSlotImage` and `Scene_Start`.
 
 ## What the game rebuilds
 
@@ -95,10 +95,10 @@ Game progress lives in the block or in the executable's work variables. An overl
 |-|-|-|
 |Field entry after boot / load|`g_BattlePartyBattlers` rows from `g_Characters` and the field order; `g_PartySize`|`Party_BattlersBuild (emi/etc/game/00@0x801C1400)`|
 |Field entry after boot / load|`g_GameAreaId` set to `0xFFFF`, then the area load; entry context and position from the block|`Game_NewGame (emi/etc/game/00@0x801970EC)`|
-|Field entry|`g_GameStateIndex = 5`, so the next field step is the entry step|`Game_RequestAreaChange (emi/etc/game/00@0x8019FA28)`|
+|Field entry|`g_GameRequest = 5`, so the next field step is the entry step|`Game_RequestAreaChange (emi/etc/game/00@0x8019FA28)`|
 |Load|live stats for all 8 records: base `+0x3C` block copied over `+0x1C`, then fatigue and equipment|`Char_RebuildStats (exe/slus_004_22@0x80164A44)`|
 |Load|character code and graphics archives for `g_EmiLoadedCharacterIndex`|`SAVE_RunLoadRestore (emi/etc/start/08@0x801E5FD4)`|
-|Load|scenario overlay for `g_SceneState.scenario_id`|`Scene_LoadOverlay` via `SAVE_RunLoadRestore`|
+|Load|scenario overlay for `g_ScenarioState.scenario_id`|`Scene_LoadOverlay` via `SAVE_RunLoadRestore`|
 |Entering the save screen|nothing; the shop overlay streams in and the field frame keeps running under it|`Game_ShopLoadOverlay (emi/etc/game/00@0x80198270)`|
 
 `Game_NewGame` also clears the battle options and encounter bytes, sets the pending-entry bit in `g_AreaWalkFlags`, and, when the play clock is nonzero, saves the current music id as the area music request before it clears `g_SndBGMId` ([audio](../audio/#music)).
@@ -114,11 +114,11 @@ Game progress lives in the block or in the executable's work variables. An overl
 
 ### Order arrays
 
-`D_80144F5A` holds the field order and `D_80144F5D` the battle order, three bytes each, with `0xFF` as an empty entry. `Party_CountOrder` counts the leading non-255 entries of either array (`mode` selects the array, `mode * 3` bytes in), and `Party_MemberAdd` fills both.
+`g_PartyFieldOrder` holds the field order and `g_PartyBattleOrder` the battle order, three bytes each, with `0xFF` as an empty entry. `Party_CountOrder` counts the leading non-255 entries of either array (`mode` selects the array, `mode * 3` bytes in), and `Party_MemberAdd` fills both.
 
 ### Inventory
 
-There are four categories (item, weapon, armor, accessory), each with 128 id bytes and 128 quantity bytes. `Item_Count (exe/slus_004_22@0x8016628C)` reads the ids and counts through two pointer tables, `D_801C893C` and `D_801C8950`, which live in `emi/etc/game/00`. The executable thus depends on the resident game image to count items. With mode 0 it returns the inventory quantity. With another mode it counts the item among the equipment of live records that have flag bit `0x01` set, and for accessories adds the fishing rod and lures.
+There are four categories (item, weapon, armor, accessory), each with 128 id bytes and 128 quantity bytes. `Item_Count (exe/slus_004_22@0x8016628C)` reads the ids and counts through two pointer tables, `g_ItemCategoryIds` and `g_ItemCategoryCounts`, which live in `emi/etc/game/00`. The executable thus depends on the resident game image to count items. With mode 0 it returns the inventory quantity. With another mode it counts the item among the equipment of live records that have flag bit `0x01` set, and for accessories adds the fishing rod and lures.
 
 ### Zenny
 

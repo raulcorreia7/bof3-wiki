@@ -4,7 +4,7 @@ description: "How to export Breath of Fire III memory card slots to TOML or JSON
 ---
 
 Instead of editing raw memory card bytes in a hex editor and recalculating checksums by hand, you
-can use the port's `bof3 save` subcommand to round-trip any save slot through plain TOML or JSON.
+can use `bof3-enhanced --save-export` and `--save-import` to round-trip any save slot through plain TOML or JSON.
 
 ## Export, edit, import
 
@@ -12,7 +12,7 @@ can use the port's `bof3 save` subcommand to round-trip any save slot through pl
 2. **Export the slot** you want to edit (`--slot 0`, `1` or `2`):
 
 ```sh
-bof3 save export saves/card1.mcr slot0.toml --slot 0 --format toml
+bof3-enhanced --save-export saves/card1.mcr slot0.toml --slot 0 --format toml
 ```
 
 Use `--format json` if you prefer JSON (for example when scripting edits in Python or Node.js).
@@ -21,7 +21,7 @@ Use `--format json` if you prefer JSON (for example when scripting edits in Pyth
 4. **Import it back** into the memory card:
 
 ```sh
-bof3 save import saves/card1.mcr slot0.toml --slot 0 --format toml
+bof3-enhanced --save-import saves/card1.mcr slot0.toml --slot 0 --format toml
 ```
 
 5. **Load the slot in-game** from the Continue menu to verify your changes.
@@ -37,7 +37,7 @@ Each *Breath of Fire III* save occupies one 8 KB PlayStation memory card block
 |`0x200`|4,272 (`0x10B0`)|Persistent game state payload (party stats, inventory, zenny, scenario flags)|
 |`0x270`|2|16-bit additive payload checksum (stored inside the payload)|
 
-When you run `bof3 save import`, the tool zeroes the checksum field at `0x270`, sums the
+When you run `bof3-enhanced --save-import`, the tool zeroes the checksum field at `0x270`, sums the
 `0x10B0`-byte payload, and writes the updated 16-bit checksum automatically so the game never
 rejects the card as corrupt.
 

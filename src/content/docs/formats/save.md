@@ -95,7 +95,7 @@ The overlay `etc/start/09` holds the card routines; the save menu and shop overl
 |`SAVE_AccessFile (@0x801EEC30)`|waits for the card, opens the file and transfers it. Modes: 0 probe, 1 read, 2 write, `0x200` create then reopen to write. Its first parameter is the block count, not a port|
 |`SAVE_OpenFile (@0x801EF96C)`|builds the path with prefix `bu00:` or `bu10:` from `g_SaveCardPort`, then `open`. The creation flag is the block count shifted left 16 bits, ORed with `0x200`. It retries for 120 frames|
 |`SAVE_TransferFile (@0x801EFB44)`|`lseek`, then `read` or `write` at `0x800C1800 + offset`. The size rounds up and the offset rounds down to a multiple of 128|
-|`SAVE_ScanDirectory (@0x801EFCA8)`|`firstfile` and `nextfile` over the `BASLUS-00422BOF3` pattern into `D_8018E990` (24-byte entries: name 20, size 4)|
+|`SAVE_ScanDirectory (@0x801EFCA8)`|`firstfile` and `nextfile` over the `BASLUS-00422BOF3` pattern into `g_SaveCardDirectory` (24-byte entries: name 20, size 4)|
 |`SAVE_BuildFileHeader (@0x801EF27C)`|writes bytes 0 to 3, the title, the palette and the frames|
 
 The save menu reads 28 bytes at file offset `0xEA0`; the transfer rounds the offset down to `0xE80` and the size up to 128, fetching `0xE80` to `0xEFF`. That span holds the save name (`+0xEA0`), portrait ids (`+0xEA5`), level (`+0xEA8`), timer (`+0xEAC`) and fairy job (`+0xEF0`). The BIOS owns the card directory (block 0 and its 128-byte frames); the game never writes it. Raw 128 KiB emulator images and DexDrive headers wrap this format outside the game.

@@ -22,15 +22,15 @@ Addresses are fixed RAM. The mode, step and sub-step are three adjacent bytes.
 |sub-step|`0x801462E2`|1|1|`Battle_DispatchEntrance (emi/battle/battle/03@0x801D17C4)`|
 |state word `g_BattleState`|`0x801462E8`|2|1|both overlays, boss and bmagic handlers|
 |acting battler|`0x80146374`|1|1|both overlays|
-|command state|`0x80146375`|1|1|`func_801DD448`, `func_801E020C`|
-|target selector|`0x80146384`|1|1|both hit endings (`func_800A9820` takes it as an argument)|
-|result byte|`0x80146328`|1|1|`func_801D43EC`, boss endings|
+|command state|`0x80146375`|1|1|`Battle_CanPartyReprisal`, `Battle_PartyDamageEnd`|
+|target selector|`0x80146384`|1|1|both hit endings (`Battle_MarkDamaged` takes it as an argument)|
+|result byte|`0x80146328`|1|1|`Battle_TurnEnd`, boss endings|
 |battle outcome|`0x80146324`|64|1|`Battle_RollEnemyDrops`, `Battle_DefeatEnemy`|
 |candidate entries|`0x801463DC`|12|8|`emi/etc/game/00`, `emi/battle/battle/15`|
 |player work rows|`0x80145E90`|320|3|both overlays|
 |enemy work rows|`0x801EB630`|280|8|both overlays|
 |queued action slots|`0x801EC330`|120|48|`Battle_UpdateEffects (emi/battle/battle/03@0x801E5824)`|
-|panel tasks|`0x80148330`|36|22|`func_801E9074`, `func_801EA1E0`, `func_801DA69C`|
+|panel tasks|`0x80148330`|36|22|`Battle_UpdatePanel`, `Battle_DispatchPanelTaskStep`, `func_801DA69C`|
 |event slots|`0x801EB4F0`|12|-|`Battle_UpdateEvents (emi/battle/battle/03@0x801DE43C)`|
 
 ### Battler slots
@@ -43,25 +43,25 @@ Three rows of 320 bytes at `0x80145E90`. A field has a role only when the eviden
 
 |Offset|Type|Meaning|Evidence|
 |-:|-|-|-|
-|`0x000`|`u8`|flags: bit 0 row occupied, bit 6 handler busy|`Battle_SlotIsBlocked (emi/battle/battle/03@0x801DB524)`; `func_801E8D04` clears bit 6|
-|`0x001`|`u8`|`header.mode`, the mode inside the current action machine|`func_801E020C`|
-|`0x002`|`u8`|`header.step`, the action-machine step; 4 with mode 6 on a knockout, 0 with mode 2 after an action|`func_801E020C`|
+|`0x000`|`u8`|flags: bit 0 row occupied, bit 6 handler busy|`Battle_SlotIsBlocked (emi/battle/battle/03@0x801DB524)`; `Battle_EndFormRestore` clears bit 6|
+|`0x001`|`u8`|`header.mode`, the mode inside the current action machine|`Battle_PartyDamageEnd`|
+|`0x002`|`u8`|`header.step`, the action-machine step; 4 with mode 6 on a knockout, 0 with mode 2 after an action|`Battle_PartyDamageEnd`|
 |`0x005`|`u8`|battler slot 0-10|`Battle_CalcDamage (emi/battle/battle/03@0x801DC044)` takes it as an argument|
-|`0x00C`|`s32`|`vx`, added to x each physics step|`func_800A8B40`|
-|`0x010`|`s32`|`vy`, added to y each physics step|`func_800A8B40`|
-|`0x014`|`s32`|`vz`, added to the height half at `+0x3E` each step; the word at `+0x20` is added to it; at `-0x40` the step advances|`func_800A8B40`|
-|`0x018`|`s32`|`unk_18`, added to the whole word at `+0x3C` each step|`func_800A8B40`|
-|`0x020`|`s32`|`gravity`, added to the word at `+0x14` each step|`func_800A8B40`|
-|`0x032`|`u16`|`depth`, the halfword handed to the primitive builder|`func_800AB910`|
-|`0x034`|`s32` (16.16)|`pos.x`; read as one word and as two halfwords|`func_800A8B40`|
-|`0x038`|`s32` (16.16)|`pos.y`; read as one word and as two halfwords|`func_800A8B40`|
-|`0x03C`|`s32`|`pos.z`, 16.16; the physics code reads the height in the high half `+0x3E`; the two overlays read that halfword with opposite signs, and `func_800AF764` projects it negated|`func_800A8B40`; copied whole by `func_801E72F4` and `func_801DDAF0`; written by `func_801DEF0C` and `func_801E352C`|
-|`0x074`|`Character`|`chr`, a copy of the character record ([layout](../records/#character-and-master-data)); `reprisal_chance` is at `stats + 0x35` (`+0xA9`), `critical_chance` at `stats + 0x36` (`+0xAA`)|`func_801DD08C` copies 164 bytes here|
+|`0x00C`|`s32`|`vx`, added to x each physics step|`Battle_JumpAttackReturnArc`|
+|`0x010`|`s32`|`vy`, added to y each physics step|`Battle_JumpAttackReturnArc`|
+|`0x014`|`s32`|`vz`, added to the height half at `+0x3E` each step; the word at `+0x20` is added to it; at `-0x40` the step advances|`Battle_JumpAttackReturnArc`|
+|`0x018`|`s32`|`unk_18`, added to the whole word at `+0x3C` each step|`Battle_JumpAttackReturnArc`|
+|`0x020`|`s32`|`gravity`, added to the word at `+0x14` each step|`Battle_JumpAttackReturnArc`|
+|`0x032`|`u16`|`depth`, the halfword handed to the primitive builder|`Battle_StartHitEffect`|
+|`0x034`|`s32` (16.16)|`pos.x`; read as one word and as two halfwords|`Battle_JumpAttackReturnArc`|
+|`0x038`|`s32` (16.16)|`pos.y`; read as one word and as two halfwords|`Battle_JumpAttackReturnArc`|
+|`0x03C`|`s32`|`pos.z`, 16.16; the physics code reads the height in the high half `+0x3E`; the two overlays read that halfword with opposite signs, and `Battle_ProjectRange` projects it negated|`Battle_JumpAttackReturnArc`; copied whole by `Battle_CopyBattlerGhost` and `Battle_SpawnPartyEffect`; written by `Battle_PartyModeInit` and `Battle_EnemyRunEntryMove`|
+|`0x074`|`Character`|`chr`, a copy of the character record ([layout](../records/#character-and-master-data)); `reprisal_chance` is at `stats + 0x35` (`+0xA9`), `critical_chance` at `stats + 0x36` (`+0xAA`)|`Battle_CopyCharactersToMembers` copies 164 bytes here|
 |`0x118`|`BattleCommandSlot`|`u.turn.command`: target, type and id|none found|
-|`0x11C`|`s16`|`u.turn.hp_change`, signed HP change that the hit shows; seeded from the current HP in the stats copy|`func_801D527C` seeds it; `func_801DFCB4` tests its sign|
-|`0x11E`|`s16`|`u.turn.ap_change`, signed AP change|`func_801DFCB4`|
+|`0x11C`|`s16`|`u.turn.hp_change`, signed HP change that the hit shows; seeded from the current HP in the stats copy|`Battle_EndRound` seeds it; `Battle_PartyDamageStart` tests its sign|
+|`0x11E`|`s16`|`u.turn.ap_change`, signed AP change|`Battle_PartyDamageStart`|
 |`0x120`|`u8`|`u.turn.target_flags`|none found|
-|`0x121`|`u8`|`u.turn.counter`; cleared while a reprisal is pending|`func_801E1DD4`|
+|`0x121`|`u8`|`u.turn.counter`; cleared while a reprisal is pending|`Battle_PartyResetToMode2`|
 |`0x122`|`u8`|`u.turn.choice`, the menu choice stored with the command|none found|
 |`0x123`|`u8`|`u.turn.unk_0B`|none found|
 |`0x124`|`BattlerFlags`|`u.turn.damage_flags` (bits in [State word bits](#state-word-bits))|hit and popup readers|
@@ -75,36 +75,30 @@ Three rows of 320 bytes at `0x80145E90`. A field has a role only when the eviden
 ```c
 typedef struct PartyMember {
     /* 0x000 */ TaskHeader          header;
-    /* 0x003 */ u8                  unk_03, unk_04;
-    /* 0x005 */ u8                  slot, pad_06, unk_07;
-    /* 0x008 */ u8                  facing, unk_09, timer;
-    /* 0x00B */ BattlerParam        param;
-    /* 0x00C */ s32                 unk_0C, unk_10, unk_14;
-    /* 0x018 */ s32                 unk_18, unk_1C, unk_20;
-    /* 0x024 */ u8                  unk_24, unk_25, unk_26, unk_27, unk_28;
-    /* 0x029 */ s8                  unk_29, unk_2A, unk_2B;
-    /* 0x02C */ BattleScreenCoord   unk_2C, unk_2E, unk_30;
+    /* 0x003 */ BattleTaskSubStep sub; BattleTaskSelector pick; u8 slot, pad_06; PartyMemberFade fade;
+    /* 0x008 */ u8 facing; PartyMemberArg arg; u8 timer; BattlerParam param;
+    /* 0x00C */ s32                 vars[6];
+    /* 0x024 */ u8                  active_flags, sheet_page, sheet_row, clut_select, palette_8bit;
+    /* 0x029 */ s8                  draw_layer, mirror, rotation;
+    /* 0x02C */ ScreenCoord         script_section, screen_x, screen_y;
     /* 0x032 */ u16                 depth;
     /* 0x034 */ WorldPos            pos;
     /* 0x040 */ SpriteScale         scale;
-    /* 0x048 */ u8                  unk_48, unk_49, unk_4A, unk_4B;
-    /* 0x04C */ struct PartyMember* unk_4C;
-    /* 0x050 */ s32                 unk_50, unk_54;
-    /* 0x058 */ u16                 unk_58, unk_5A;
-    /* 0x05C */ u8                  unk_5C, unk_5D, unk_5E, unk_5F;
-    /* 0x060 */ s32                 unk_60, unk_64;
-    /* 0x068 */ u8                  pad_68[8];
-    /* 0x070 */ u8                  unk_70, pad_71[3];
+    /* 0x048 */ u8                  scale_flag, script_step_count, anim_delay, script_record;
+    /* 0x04C */ struct PartyMember* linked; u8* script; s8* range_54;
+    /* 0x058 */ u16                 script_pc, frame_cells;
+    /* 0x05C */ ActorTint           tint;
+    /* 0x060 */ s32                 rotation_angle, angle_x;
+    /* 0x068 */ u8                  pad_68[8], speed, pad_71[3];
     /* 0x074 */ Character           chr;
-    /* 0x118 */ union { BattleTurn turn; FieldModeWork field; } u;
-    /* 0x12C */ union { u8 unk_12C[8]; FieldEntryWork field; } status;
-    /* 0x134 */ u16                 unk_134;
-    /* 0x136 */ u8                  counter_136, counter_137, focus_counter, unk_139,
-                                    unk_13A[2], character_index, unk_13D, pad_13E[2];
-} PartyMember;                          /* 0x140 bytes */
+    /* 0x118 */ union { BattleTurn turn; FieldMode field; } u;
+    /* 0x12C */ union { u8 stat_multipliers[8]; FieldEntryGate field; } status;
+    /* 0x134 */ u16                 saved_script_pc;
+    /* 0x136 */ u8                  charge_counter, status_counter, focus_counter, meditation_counter, unk_13A[2], character_index, palette_fade, pad_13E[2];
+} PartyMember;                      /* 0x140 bytes */
 ```
 
-Source: [`include/battle/records.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/battle/records.h)
+Source: [`include/game/state.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/game/state.h)
 
 Other cells are read but have no known role. `0x29`-`0x2B` are signed bytes and `0x2C` a halfword,
 read by both overlays. `0x2E` and `0x30` are halfwords that `emi/battle/battle/03` reads unsigned
@@ -133,30 +127,30 @@ Eight rows of 280 bytes at `0x801EB630`. `Battle_InitEnemy` and `Battle_AddEnemy
 |`0x074`|`u8[8]`|`name`, drawn as text|`Battle_DrawEnemyNamePanel`|
 |`0x07C`|`EnemyIdCode`|`enemy_id`, the enemy-record index|none found|
 |`0x07E`|`u8`|`choice_ai`|none found|
-|`0x080`|`u16`|`event_flags`; bit 2 makes the enemy eligible to counter an attack|`func_801E4368`|
-|`0x082`|`u16`|`status`; `0x4000` is knockout|`func_801E496C`|
+|`0x080`|`u16`|`event_flags`; bit 2 makes the enemy eligible to counter an attack|`Battle_CanEnemyReprisal`|
+|`0x082`|`u16`|`status`; `0x4000` is knockout|`Battle_EnemyApplyHPChange`|
 |`0x084`|`u16`|`zenny`, added to the battle reward|`Battle_DefeatEnemy`|
 |`0x086`|`u16`|`exp`, added to the battle reward|`Battle_DefeatEnemy`|
 |`0x088`|`u16`|`level`, the turn-order ranking and base damage|the turn-order ranking reader|
 |`0x08A`|`u16`|`unk_8A`, set from the area scene record when the slot is armed|none found|
 |`0x08C`|`u8[8]`|`skills`; the event packet's tail is copied here|`Battle_ApplyEnemyEvent`|
-|`0x094`|`u16`|`hp`|`func_801E496C`|
+|`0x094`|`u16`|`hp`|`Battle_EnemyApplyHPChange`|
 |`0x096`|`u16`|`ap`|read by `emi/battle/battle/03`|
 |`0x098`|`EnemyDrop[2]`|`drops` (layout in [Drops](#drops))|`Battle_RollEnemyDrops`|
-|`0x0A0`|`Stats`|`stats`: `max_hp` at `0x0A0`, `max_ap` at `0x0A2`, then power, defense, agility, intellect; `resistances` at `0x0AF`|`func_801E496C`, `func_800AFC98`|
+|`0x0A0`|`Stats`|`stats`: `max_hp` at `0x0A0`, `max_ap` at `0x0A2`, then power, defense, agility, intellect; `resistances` at `0x0AF`|`Battle_EnemyApplyHPChange`, `Battle_PlayActiveBattlerSE`|
 |`0x0C0`|`Stats`|`base`, the stats before buffs|none found|
-|`0x0E0`|`u8`|`kind`, selects the event handlers|`func_801E8DD8`|
+|`0x0E0`|`u8`|`kind`, selects the event handlers|`Battle_PlaceAilmentActor`|
 |`0x0E1`|`u8`|`triggered_events`, one bit per event packet already applied|none found|
 |`0x0E2`|`s8`|`panel_offset_x`, added to the panel's screen x|none found|
 |`0x0E3`|`s8`|`panel_offset_y`, added to the panel's screen y|none found|
-|`0x0E4`|`ModeFunc`|`unk_E4`, the per-enemy hook: mode 0 chooses, mode 1 is hit, mode 2 runs every frame|`func_801E25E0`, `func_801E3C14`|
+|`0x0E4`|`ModeFunc`|`unk_E4`, the per-enemy hook: mode 0 chooses, mode 1 is hit, mode 2 runs every frame|`Battle_ChooseEnemyAction`, `Battle_EnemyDamageStart`|
 |`0x0E8`|`u16*`|`unk_E8`, pointer to `u16` cells|none found|
 |`0x0EC`|`u8*`|`script`, pointer to a `u8` script|none found|
 |`0x0F0`|`u8`|`unk_F0`, `unk_F1` and `pad_F2[2]`|none found|
 |`0x0F4`|`BattleCommandSlot`|`turn.command`|none found|
-|`0x0F8`|`s16`|`turn.hp_change`, damage dealt this hit; negative heals|`func_801E496C`|
+|`0x0F8`|`s16`|`turn.hp_change`, damage dealt this hit; negative heals|`Battle_EnemyApplyHPChange`|
 |`0x0FA`|`s16`|`turn.ap_change`|none found|
-|`0x0FC`|`u8`|`turn.target_flags`, side and slot mask|`func_800A9820`|
+|`0x0FC`|`u8`|`turn.target_flags`, side and slot mask|`Battle_MarkDamaged`|
 |`0x0FD`|`u8`|`turn.counter`|none found|
 |`0x0FE`|`u8`|`turn.choice`|none found|
 |`0x0FF`|`u8`|`turn.unk_0B`|none found|
@@ -167,35 +161,32 @@ Eight rows of 280 bytes at `0x801EB630`. `Battle_InitEnemy` and `Battle_AddEnemy
 
 ```c
 typedef struct EnemyBattler {
-    /* 0x000 */ TaskHeader  header;
-    /* 0x003 */ u8          unk_03, unk_04, slot, unk_06, unk_07, unk_08, pad_09[3];
-    /* 0x00C */ s32         unk_0C, unk_10, unk_14, unk_18, unk_1C, unk_20;
-    /* 0x024 */ u8          unk_24, pad_25[4], unk_29, pad_2A[1], unk_2B, pad_2C[2];
-    /* 0x02E */ s16         unk_2E, unk_30, unk_32;
-    /* 0x034 */ WorldPos    pos;
-    /* 0x040 */ u8          pad_40[8], unk_48, pad_49[2], unk_4B, pad_4C[0xC];
-    /* 0x058 */ u16         unk_58, unk_5A;
-    /* 0x05C */ u8          unk_5C, unk_5D, unk_5E, unk_5F, pad_60[0x14];
-    /* 0x074 */ u8          name[8];
-    /* 0x07C */ EnemyIdCode enemy_id;
-    /* 0x07E */ u8          choice_ai, unk_7F;
-    /* 0x080 */ u16         event_flags, status;
-    /* 0x084 */ u16         zenny, exp, level, unk_8A;
-    /* 0x08C */ u8          skills[ENEMY_SKILL_COUNT];
-    /* 0x094 */ u16         hp, ap;
-    /* 0x098 */ EnemyDrop   drops[2];
-    /* 0x0A0 */ Stats       stats;
-    /* 0x0C0 */ Stats       base;
-    /* 0x0E0 */ u8          kind, triggered_events;
-    /* 0x0E2 */ s8          panel_offset_x, panel_offset_y;
-    /* 0x0E4 */ ModeFunc    unk_E4;
-    /* 0x0E8 */ u16*        unk_E8;
-    /* 0x0EC */ u8*         script;
-    /* 0x0F0 */ u8          unk_F0, unk_F1, pad_F2[2];
-    /* 0x0F4 */ BattleTurn  turn;
-    /* 0x108 */ s8          stat_multipliers[ENEMY_STAT_MULTIPLIER_COUNT];
-    /* 0x110 */ u8          pad_110[2], unk_112, unk_113, unk_114, unk_115, pad_116[2];
-} EnemyBattler;                   /* 0x118 bytes */
+    /* 0x000 */ TaskHeader          header;
+    /* 0x003 */ u8                  sub_step, pick, slot, unk_06, unk_07, facing, pad_09[3];
+    /* 0x00C */ s32                 vx, vy, vz, args[2], gravity;
+    /* 0x024 */ u8                  active_flags, pad_25[4], draw_layer, pad_2A[1], rotation, pad_2C[2];
+    /* 0x02E */ s16                 screen_x, screen_y, depth;
+    /* 0x034 */ WorldPos            pos;
+    /* 0x040 */ u8                  pad_40[8], scale_flag, pad_49[2], script_record;
+    /* 0x04C */ void*               sprite_section; u8* anim_script; s8* range_54;
+    /* 0x058 */ u16                 script_pc, frame_cells;
+    /* 0x05C */ ActorTint           tint;
+    /* 0x060 */ u8                  pad_60[0x14], name[8];
+    /* 0x07C */ EnemyIdCode         enemy_id;
+    /* 0x07E */ u8                  choice_ai, identified;
+    /* 0x080 */ u16                 event_flags, status, zenny, exp, level, scene_id;
+    /* 0x08C */ u8                  skills[ENEMY_SKILL_COUNT];
+    /* 0x094 */ u16                 hp, ap;
+    /* 0x098 */ EnemyDrop           drops[2];
+    /* 0x0A0 */ Stats               stats, base;
+    /* 0x0E0 */ u8                  type, triggered_events;
+    /* 0x0E2 */ s8                  panel_offset_x, panel_offset_y;
+    /* 0x0E4 */ EnemyScriptCallback script_handler; u16* sound_ids; u8* script;
+    /* 0x0F0 */ u8                  voice_bank_offset, hit_sound_id, pad_F2[2];
+    /* 0x0F4 */ BattleTurn          turn;
+    /* 0x108 */ s8                  stat_multipliers[ENEMY_STAT_MULTIPLIER_COUNT];
+    /* 0x110 */ u8                  pad_110[2], berserk_counter, unk_113, focus_counter, meditation_counter, pad_116[2];
+} EnemyBattler;                     /* 0x118 bytes */
 ```
 
 Source: [`include/battle/records.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/battle/records.h)
@@ -260,7 +251,7 @@ Source: [`include/battle/records.h`](https://github.com/raulcorreia7/bof3-decomp
 
 ## Encounter candidates
 
-Before a wild encounter, the field overlay fills eight 12-byte candidate entries at `0x801463DC`. `func_800ABC30 (emi/battle/battle/15@0x800ABC30)` reads the id, x and y of each live entry and hands them to `Battle_InitEnemy`.
+Before a wild encounter, the field overlay fills eight 12-byte candidate entries at `0x801463DC`. `Battle_InitEnemies (emi/battle/battle/15@0x800ABC30)` reads the id, x and y of each live entry and hands them to `Battle_InitEnemy`.
 
 |Offset|Type|Meaning|
 |-:|-|-|
@@ -278,11 +269,11 @@ typedef struct EncounterEnemy {
 
 Source: [`include/battle/records.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/battle/records.h)
 
-Enemy record bytes `+0x82` and `+0x83` (block `+0xCA`, `+0xCB`) are the reach and height that `Area_EncounterBuild` and `func_801E8DD8` read; [game records](../records/#the-enemy-record) owns their meaning.
+Enemy record bytes `+0x82` and `+0x83` (block `+0xCA`, `+0xCB`) are the reach and height that `Area_EncounterBuild` and `Battle_PlaceAilmentActor` read; [game records](../records/#the-enemy-record) owns their meaning.
 
 ## Panel tasks and queued actions
 
-A panel task draws one window of the battle interface: 22 slots of 36 bytes at `0x80148330`, ending at `0x80148648`, which is a pointer cell that `func_800B0410` loads and reads through. `emi/battle/battle/15` reads only the first 12 bytes of a task and reads x and y signed.
+A panel task draws one window of the battle interface: 22 slots of 36 bytes at `0x80148330`, ending at `0x80148648`, which is a pointer cell that `Battle_APPanelSlideOut` loads and reads through. `emi/battle/battle/15` reads only the first 12 bytes of a task and reads x and y signed.
 
 |Offset|Type|Meaning|
 |-:|-|-|
@@ -292,7 +283,7 @@ A panel task draws one window of the battle interface: 22 slots of 36 bytes at `
 |`0x0A`|`u8`|selected battler slot in `emi/battle/battle/03` (row index is `slot - 3`); slide mode in `emi/battle/battle/15` (0 moves the panel right)|
 |`0x0B`|`u8`|ratio: enemy value times `0x37` over a divisor, floored at 1|
 |`0x0D`|`u8`|cursor; cleared on panel entry|
-|`0x12`|`u16`|first row of the panel list (`func_800B1728 (emi/battle/battle/15@0x800B1728)`)|
+|`0x12`|`u16`|first row of the panel list (`Battle_DrawCommandList (emi/battle/battle/15@0x800B1728)`)|
 |`0x14`|`u16`|HP bar numerator, copied from the enemy row's current HP|
 |`0x1C`|`u16`|HP bar divisor, copied from the enemy row's maximum HP|
 
@@ -314,7 +305,7 @@ typedef struct BattlePanelTask {
 
 Source: [`include/battle/records.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/battle/records.h)
 
-`func_800B1728` and `func_800B0F9C (emi/battle/battle/15@0x800B0F9C)` also read the cells at `+0x12`
+`Battle_DrawCommandList` and `Battle_DrawGeneList (emi/battle/battle/15@0x800B0F9C)` also read the cells at `+0x12`
 and `+0x14` as bytes. `+0x12` is the box drawer's scale and `+0x14` is the number of rows it draws.
 
 A queued action slot is one of 48 rows of 120 bytes at `0x801EC330`; `emi/battle/battle/03` names the head fields and `emi/battle/battle/15` the tail.
@@ -323,36 +314,40 @@ A queued action slot is one of 48 rows of 120 bytes at `0x801EC330`; `emi/battle
 |-:|-|-|
 |`0x05`|`u8`|handler index into the mode's handler table; stored by `Battle_AllocEffect (emi/battle/battle/03@0x801E590C)`|
 |`0x06`|`u8`|slot mode; selects the stage table|
-|`0x29`|`u8`|action step; stored by `func_801DE1D4`|
+|`0x29`|`u8`|action step; stored by `Battle_StartBattlerGhosts`|
 |`0x34`|`s32`|x (16.16)|
 |`0x38`|`s32`|y (16.16)|
 |`0x4B`|`u8`|panel cell index stored by `emi/battle/battle/15`|
-|`0x5C`|`u8[4]`|cleared by `func_801DE1D4` as a byte row|
-|`0x60`|`s32`|action target index, stored by `func_800AAEBC`; the low halfword is the capture count that `func_801E5CA4` draws|
+|`0x5C`|`u8[4]`|cleared by `Battle_StartBattlerGhosts` as a byte row|
+|`0x60`|`s32`|action target index, stored by `Battle_QueueActionEffect`; the low halfword is the capture count that `Battle_UpdateDamageNumber` draws|
 |`0x74`|`u32`|address of the work record that the slot points at|
 
 ```c
 typedef struct BattleEffect {
-    /* 0x000 */ TaskHeader       header;
-    /* 0x003 */ u8               unk_03, unk_04, handler_index, unk_06, unk_07, unk_08;
-    /* 0x009 */ BattleEffectArg  arg;
-    /* 0x00A */ u8               unk_0A, unk_0B;
-    /* 0x00C */ s32              unk_0C, unk_10;
-    /* 0x014 */ u8               pad_14[4];
-    /* 0x018 */ s32              unk_18, unk_1C;
-    /* 0x020 */ u8               pad_20[7], unk_27, unk_28, unk_29;
-    /* 0x02A */ u8               pad_2A[4];
-    /* 0x02E */ s16              unk_2E, unk_30;
-    /* 0x032 */ u16              unk_32;
-    /* 0x034 */ WorldPos         pos;
-    /* 0x040 */ u8               pad_40[8], unk_48;
-    /* 0x049 */ u8               pad_49[2], unk_4B;
-    /* 0x04C */ u8               pad_4C[0x10];
-    /* 0x05C */ u8               unk_5C, unk_5D, unk_5E, unk_5F;
-    /* 0x060 */ BattleTargetIndex word_60;
-    /* 0x064 */ u8               pad_64[0x10];
-    /* 0x074 */ BattleEffectTarget target;
-} BattleEffect;                 /* 0x78 bytes */
+    /* 0x00 */ TaskHeader          header;
+    /* 0x03 */ BattleTaskSubStep   sub;
+    /* 0x04 */ BattleTaskSelector  pick;
+    /* 0x05 */ u8                  effect_type, slot_mode;
+    /* 0x07 */ BattleEffectDetail  detail;
+    /* 0x08 */ u8                  facing;
+    /* 0x09 */ BattleEffectArg     arg;
+    /* 0x0A */ u8                  timer;
+    /* 0x0B */ BattlerParam        param;
+    /* 0x0C */ s32                 vars[6];
+    /* 0x24 */ u8                  active_flags, pad_25[2], palette, palette_8bit, action_step, pad_2A[4];
+    /* 0x2E */ s16                 screen_x, screen_y;
+    /* 0x32 */ u16                 depth;
+    /* 0x34 */ WorldPos            pos;
+    /* 0x40 */ u8                  pad_40[8], scale_flag, pad_49[2], cell_index;
+    /* 0x4C */ struct PartyMember* linked;
+    /* 0x50 */ u8*                 script;
+    /* 0x54 */ s8*                 range_54;
+    /* 0x58 */ u16                 script_pc, pad_5A;
+    /* 0x5C */ ActorTint           tint;
+    /* 0x60 */ BattleTargetIndex   target_index;
+    /* 0x64 */ u8                  pad_64[0x10];
+    /* 0x74 */ BattleEffectTarget  target;
+} BattleEffect;                    /* 0x78 bytes */
 ```
 
 Source: [`include/battle/records.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/battle/records.h)
@@ -367,15 +362,10 @@ Three more tables belong to the panels.
   `emi/battle/battle/15` reads the rest byte by byte.
 
 ```c
-typedef struct BattleOwnerKind {
-    /* 0x00 */ u8 kind_00;
+typedef struct BattleOwner {
+    /* 0x00 */ u8 type;
     /* 0x01 */ u8 pad_01[0x23];
-} BattleOwnerKind;                      /* 0x24 bytes */
-
-typedef struct PanelOwner {
-    /* 0x00 */ u8  owner_index, unk_01;
-    /* 0x02 */ u16 panel_id;
-} PanelOwner;                           /* 4 bytes */
+} BattleOwner;                          /* 0x24 bytes */
 
 typedef struct BattleSelectionType {
     /* 0x00 */ u16 mask;
@@ -404,8 +394,8 @@ Source: [`include/battle/records.h`](https://github.com/raulcorreia7/bof3-decomp
 |`0x8000`|reload party|the reload path|the reload path clears it|
 
 The effect loading bit stays set from the action's effect stream request until the loader is ready
-(`Battle_FinishEffectLoad`). Bit `0x0008` is also used. `func_801D277C` and `func_8009B828` set it and
-`func_801D656C` clears it, but no reader is known, so it has no name.
+(`Battle_EndEffectLoad`). Bit `0x0008` is also used. `Battle_TurnSetupBegin` and `Battle_FailEscape` set it and
+`Battle_WaitVoiceSlots` clears it, but no reader is known, so it has no name.
 
 The damage word (enemy `+0x100`, player `+0x124`) and the action word (enemy `+0x104`, player `+0x128`)
 carry their own flags.
@@ -439,14 +429,14 @@ A reprisal is the struck battler's immediate physical answer. The hit's ending s
 
 |Step|Function|Rule|
 |-|-|-|
-|Hit ending of the struck battler|`func_801E020C`, `func_801E414C`|The target was knocked out: clear pending and go to step 6, sub-step 4. Else pending was set: clear pending and set done. Else, when the action targets one battler rather than a side: a physical action sets pending when the reprisal roll passes; an ability whose type mask has `0x800` and whose type flag `0x10` is clear sets pending when the roll passes.|
-|Closing step of the turn|`func_801D43EC`|Clear done. When pending is set, swap the 16 action-state bytes of the acting battler and the target, set the command state to physical, and restart the acting battler at step 0, sub-step 1.|
+|Hit ending of the struck battler|`Battle_PartyDamageEnd`, `Battle_EnemyDamageEnd`|The target was knocked out: clear pending and go to step 6, sub-step 4. Else pending was set: clear pending and set done. Else, when the action targets one battler rather than a side: a physical action sets pending when the reprisal roll passes; an ability whose type mask has `0x800` and whose type flag `0x10` is clear sets pending when the roll passes.|
+|Closing step of the turn|`Battle_TurnEnd`|Clear done. When pending is set, swap the 16 action-state bytes of the acting battler and the target, set the command state to physical, and restart the acting battler at step 0, sub-step 1.|
 
 The party roll is `reprisal_chance` (character record offset `0x35`) out of 100
-(`func_801DD448 (emi/battle/battle/03@0x801DD448)`). Damage-word bit 15 forces it, and ability `0xA1`
+(`Battle_CanPartyReprisal (emi/battle/battle/03@0x801DD448)`). Damage-word bit 15 forces it, and ability `0xA1`
 never lets a party member answer. The enemy roll passes when the event flags bit 2 is set and either
 damage-word bit 15 is set or a flat 70 percent roll passes
-(`func_801E4368 (emi/battle/battle/03@0x801E4368)`).
+(`Battle_CanEnemyReprisal (emi/battle/battle/03@0x801E4368)`).
 
 ## Dispatch tables
 
@@ -454,15 +444,15 @@ The battle code copies a table to the stack and indexes it. Names follow the sel
 
 |Table|Address|Rows|Index selects|Reader|
 |-|-:|-:|-|-|
-|`g_BattlePhases`|`0x801D0C04`|6|battle mode `0x801462E0`|`Battle_DispatchMode (emi/battle/battle/03@0x801D112C)`|
+|`g_BattleModeHandlers`|`0x801D0C04`|6|battle mode `0x801462E0`|`Battle_DispatchMode (emi/battle/battle/03@0x801D112C)`|
 |`g_BattleEntrances`|`0x801D0C1C`|4|sub-step `0x801462E2`|`Battle_DispatchEntrance (emi/battle/battle/03@0x801D17C4)`|
 |`g_BattleEvents`|`0x801D0C84`|5|event slot's type bit|`Battle_UpdateEvents (emi/battle/battle/03@0x801DE43C)`|
-|`g_BattleEffectStages`|`0x801D0CC0`|4|queued slot mode `+0x06`|`Battle_UpdateEffects (emi/battle/battle/03@0x801E5824)`|
-|`g_BattleEffectStage0Funcs`|`0x801D0CD0`|19|queued slot handler index `+0x05`, mode 0|`func_801E5AF4`|
-|`g_BattleEffectStage1Funcs`|`0x801D0D1C`|110|queued slot handler index `+0x05`, mode 1|`func_801E5B8C`|
-|`g_BattleEffectStage3Funcs`|`0x801D0ED4`|8|queued slot handler index `+0x05`, mode 3|`func_801E5C1C`|
-|`g_BattlePanelFuncs`|`0x801D0F80`|8|panel task type `+0x02`|`func_801E9074`|
-|`g_BattlePanelTaskForwarders`|`0x801D0FEC`|3|caller's selector byte|`func_801EA1E0`|
+|`g_BattleEffectModeHandlers`|`0x801D0CC0`|4|queued slot mode `+0x06`|`Battle_UpdateEffects (emi/battle/battle/03@0x801E5824)`|
+|`g_BattleBattlerEffectStepHandlers`|`0x801D0CD0`|19|queued slot handler index `+0x05`, mode 0|`Battle_RunBattlerEffect`|
+|`g_BattleMagicEffectStepHandlers`|`0x801D0D1C`|110|queued slot handler index `+0x05`, mode 1|`Battle_RunMagicEffect`|
+|`g_BattleBossEffectStepHandlers`|`0x801D0ED4`|8|queued slot handler index `+0x05`, mode 3|`Battle_RunBossEffect`|
+|`g_BattlePanelModeHandlers`|`0x801D0F80`|8|panel task type `+0x02`|`Battle_UpdatePanel`|
+|`g_BattlePanelTaskForwarders`|`0x801D0FEC`|3|caller's selector byte|`Battle_DispatchPanelTaskStep`|
 |`g_BattleRecallAbilities`|`0x801EAC58`|32|`rand() & 0x1F`; the row is an ability id|`Battle_PickTarget (emi/battle/battle/03@0x801D3844)`|
 |`g_BattleMagicShuffleAbilities`|`0x801EAC78`|32|`rand() & 0x1F`; the row is an ability id|`Battle_PickTarget (emi/battle/battle/03@0x801D3844)`|
 
@@ -470,7 +460,7 @@ The two recall tables hold pick weights, not padding. Ability `0x76` (`Burn`) fi
 and 8 rows of the second, so it is the likeliest pick. The panel forwarders take seven arguments and a
 selector. A four-entry result-ring icon table of function pointers sits at `0x801D1004`, and the
 battle effects read the same shape from their own module head. The boss-battle event hook takes a mode
-(0-6 from `emi/battle/battle/03`) and returns a byte. `func_801D656C` treats `0xFF` as pending.
+(0-6 from `emi/battle/battle/03`) and returns a byte. `Battle_WaitVoiceSlots` treats `0xFF` as pending.
 
 ## Ability effect modules
 

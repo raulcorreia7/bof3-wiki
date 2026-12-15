@@ -47,7 +47,7 @@ In `S_XA00.STR`, after the first 463 sectors, each 8-sector period holds one sec
 
 `SND_XAResolveStream (exe/slus_004_22@0x80163744)` turns a sound request key into the first and last sector of one cue.
 
-The key is `(stream << 12) | cue_index`. Stream 0 is `S_XA00.STR`, 1 is `MAGIC00.STR`, 2 is `VOICE.STR`. The slot ids are in `D_80183230` (`0x2A9`, `0x1B2`, `0x2AA`); the file start is `g_EmiSlotLbas[slot]` ([executables](../exe/#the-disc-file-table)). `D_8018323C[stream]` points to the stream's `u16` cue array in the executable, at `0x801839C4`, `0x801832C4` and `0x80183298`.
+The key is `(stream << 12) | cue_index`. Stream 0 is `S_XA00.STR`, 1 is `MAGIC00.STR`, 2 is `VOICE.STR`. The slot ids are in `g_SndXAStreamSlots` (`0x2A9`, `0x1B2`, `0x2AA`); the file start is `g_EmiSlotLbas[slot]` ([executables](../exe/#the-disc-file-table)). `g_SndXACues[stream]` points to the stream's `u16` cue array in the executable, at `0x801839C4`, `0x801832C4` and `0x80183298`.
 
 The resolver reads the array like this:
 

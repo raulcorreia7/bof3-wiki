@@ -35,7 +35,7 @@ The area's dialogue: a little-endian `u16` slot array, then the records.
 
 A message is addressed by its slot index. Two slots may share one record, and unused slots point at the end of the payload; 185 of the 200 payloads have at least one such slot, 182 have two or more. All 200 area entries load at this address. 197 are message tables and 165 of those are text tables (see [text types](../assets/#message-tables)): 162 at entry 11, 2 at entry 7, 1 at entry 12. The other 35 payloads are the 32 non-text tables at entry 11 and the 3 fishing payloads at entry 18, which are not tables. [Game text](../../data/text/#message-table) defines both terms and the record bytes and control codes.
 
-The code at `@0x801514D0` forms `D_80010000[g_MessageRequest] + 0x80010000`; `@0x8014F800` is the text draw entry.
+The code at `@0x801514D0` forms `g_TextArenaOffsets[g_UIMessageRequest] + 0x80010000`; `@0x8014F800` is the text draw entry.
 
 ## `0x80032000`: packed 4-bit cell grid
 
@@ -70,14 +70,14 @@ record
 
 Example: `dir_bytes = 0x10`, so `L = 4` and the directory is `0x10`, `0x80`, `0x120`, `0x1A0`. Section 2 starts at table offset `0x120`. If its first halfword is `0x08`, its table is 8 bytes (`M = 4` offsets) and record 0 starts at section offset `0x08`. If its table entry 3 is `0x40`, record 3 is at section offset `0x40`, table offset `0x160`.
 
-`Script_Begin (exe/slus_004_22@0x8014D6DC)` resolves a record through the pointer `g_ScriptBank`:
+`Script_Begin (exe/slus_004_22@0x8014D6DC)` resolves a record through the pointer `g_Scripts`:
 
 ```text
 section = u32[table + 4 * lhu(work + 0x2C)]
 record  = table + section + u16[table + section + 2 * lbu(work + 0x4B)]
 ```
 
-`SYS_StartFrontend (exe/slus_004_22@0x8014EA80)` sets the pointer to `0x800D3800`. The battle handlers swap in `0x800F0800` around each handler call and restore `0x800D3800` afterwards (`func_801E6724 (emi/battle/battle/03@0x801E6724)`, `func_801E6C84 (emi/battle/battle/03@0x801E6C84)`). When bit 0 of work `+0x24` is set, `Script_Begin` takes the record from the actor's character table (work `+0x4C`) through `Actor_SelectSprite (exe/slus_004_22@0x8014DC08)` instead, and the same step code reads it. No record stores its length; the table offsets are the only record boundaries. `Script_CopyRecord (exe/slus_004_22@0x8014D54C)` does not read this table: it selects a record through `Actor_SelectSprite` and copies a byte count its caller passes: `0xA00` from `Game_BattleLoadPartyScripts (emi/etc/game/00@0x801BEE5C)` and `0x1800` from `Battle_ReloadPartyBank (emi/battle/battle/03@0x801D6F28)` and `func_801DEFE4 (emi/battle/battle/03@0x801DEFE4)`.
+`SYS_StartFrontend (exe/slus_004_22@0x8014EA80)` sets the pointer to `0x800D3800`. The battle handlers swap in `0x800F0800` around each handler call and restore `0x800D3800` afterwards (`Battle_UpdatePoseActor (emi/battle/battle/03@0x801E6724)`, `Battle_UpdateAilmentActor (emi/battle/battle/03@0x801E6C84)`). When bit 0 of work `+0x24` is set, `Script_Begin` takes the record from the actor's character table (work `+0x4C`) through `Actor_SelectSprite (exe/slus_004_22@0x8014DC08)` instead, and the same step code reads it. No record stores its length; the table offsets are the only record boundaries. `Script_CopyRecord (exe/slus_004_22@0x8014D54C)` does not read this table: it selects a record through `Actor_SelectSprite` and copies a byte count its caller passes: `0xA00` from `Game_BattleLoadPartyScripts (emi/etc/game/00@0x801BEE5C)` and `0x1800` from `Battle_ReloadPartySprites (emi/battle/battle/03@0x801D6F28)` and `Battle_PartyPickAnimScript (emi/battle/battle/03@0x801DEFE4)`.
 
 `u16[0]` is both the table size and record 0's offset, so every section describes itself. In all 2,380 sections the distinct offsets of a table increase strictly, and the spans between them tile the section from the table end to its end. 308 of the 2,380 tables contain a descent (51 byte-identical tables, the most used 23 times, across 88 archives) and 225 more contain only equal words. An entry may repeat an earlier offset and then shares that record.
 
@@ -127,7 +127,7 @@ Source: [`engine/slus/slus.h`](https://github.com/raulcorreia7/bof3-decomp/blob/
 
 ## `0x800E3800`: scene/step table
 
-The actors of the area: for each, an id to match and setup bytes, including which script section it runs. It opens with a `u32` count equal to `(size - 4) / 8` in 200 of 200 payloads (4 to 51), then `count` 8-byte records. Bytes 1 to 3 of the count are always zero, so the code reads it with `lbu`. The record array base is published as `D_801459F4 = 0x800E3800 + 4`.
+The actors of the area: for each, an id to match and setup bytes, including which script section it runs. It opens with a `u32` count equal to `(size - 4) / 8` in 200 of 200 payloads (4 to 51), then `count` 8-byte records. Bytes 1 to 3 of the count are always zero, so the code reads it with `lbu`. The record array base is published as `g_SceneActorDefs = 0x800E3800 + 4`.
 
 |Offset|Size|Type|Meaning|
 |-:|-:|-|-|
@@ -151,7 +151,7 @@ typedef struct AreaActorDef {
 
 Source: [`include/area/area.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/area/area.h)
 
-`+0x7` is a section index, not a record ordinal. With `L = u32[script_table] / 4`, `max(+0x7) < L` and the values cover `0` to `L-1` in 200 of 200 payloads. The special values 9 and 10 belong to the actor member `+0x06` ([actor members](../../data/field/)), not this byte: `func_80167E00` reads it, 9 gates the draw mode and 10 calls `func_8015A944`.
+`+0x7` is a section index, not a record ordinal. With `L = u32[script_table] / 4`, `max(+0x7) < L` and the values cover `0` to `L-1` in 200 of 200 payloads. The special values 9 and 10 belong to the actor member `+0x06` ([actor members](../../data/field/)), not this byte: `Area_AssignDrawLayers` reads it, 9 gates the draw mode and 10 calls `Actor_ProjectForDraw`.
 
 ## `0x800E4000`: encounters and enemy records
 
@@ -159,21 +159,21 @@ Each area carries its own enemies. The block is 1,160 bytes in every area: 8 enc
 
 |Offset|Size|Type|Meaning|
 |-:|-:|-|-|
-|`0x000`|72|`Encounter[8]`|8 `Encounter` (9 bytes: `enemy_indexes[8]`, `appearance_rate`)|
+|`0x000`|72|`EncounterFormation[8]`|8 `EncounterFormation` (9 bytes: `enemies[8]`, `weight`)|
 |`0x048`|1,088|`Enemy[8]`|8 `Enemy` (136 bytes: `name[8]` first, `ai[4]` at `+0x34`)|
 
 ```c
-typedef struct Encounter {
-    /* 0x00 */ u8 enemy_indexes[ENCOUNTER_ENEMY_COUNT]; /* 8 */
-    /* 0x08 */ u8 appearance_rate;
-} Encounter;
+typedef struct EncounterFormation {
+    /* 0x00 */ u8 enemies[ENCOUNTER_ENEMY_COUNT]; /* 8 */
+    /* 0x08 */ u8 weight;
+} EncounterFormation;
 ```
 
 Source: [`include/game/enemy.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/game/enemy.h)
 
-An encounter lists up to eight indexes into the block's own enemy records (`0xFF` is empty) and an appearance rate. Only indexes 0 to 6 occur on the disc. The picker `emi/etc/game/00@0x801C6A7C` walks the 9-byte records with `sum += base[8]` until the sum reaches a threshold of 1 to 16 from `rand()`. Its caller `@0x801C60E0` stores the selected `0x800E4000 + 9*idx` into `D_801CD8CC`. A battle setup, `@0x800AC218`, copies the enemy record into the 280-byte runtime slot `D_801EB630 + slot*280`, and the byte at `D_801EB710 + slot*280` holds the record index. No overlay or resident program stores to the block. [Game records](../../data/records/#the-enemy-record) owns the enemy record (136 bytes) and its 16-byte action blocks.
+An encounter lists up to eight indexes into the block's own enemy records (`0xFF` is empty) and an appearance rate. Only indexes 0 to 6 occur on the disc. The picker `emi/etc/game/00@0x801C6A7C` walks the 9-byte records with `sum += base[8]` until the sum reaches a threshold of 1 to 16 from `rand()`. Its caller `@0x801C60E0` stores the selected `0x800E4000 + 9*idx` into `D_801CD8CC`. A battle setup, `@0x800AC218`, copies the enemy record into the 280-byte runtime slot `g_BattleEnemyBattlers + slot*280`, and the byte at `D_801EB710 + slot*280` holds the record index. No overlay or resident program stores to the block. [Game records](../../data/records/#the-enemy-record) owns the enemy record (136 bytes) and its 16-byte action blocks.
 
-HP `0xFFFF` appears in 10 of the 448 non-empty enemy records: Worker (two blocks), Operator, Miner, Engineer, Foreman, Gary, Mogu, Nina and Garr (`enemy_id` 1108, the party-member variant that [records](../../data/records/) lists). It is a sentinel, not a large HP. The battle setup `Battle_LoadEnemyBattler (emi/battle/battle/15@0x800AC218)` loads the halfword at `0x800E4068 + index x 0x88` (`@0x800AC448`) and stores it at battler `+0xC0` and in the `D_801EB6C4` row (`@0x800AC450` and `@0x800AC45C`) without a check. The damage step `Battle_ApplyDamage (emi/battle/battle/03@0x801DBB78)` then skips the whole enemy HP change when the battler's HP at `+0x94` is `0xFFFF`, so the battler takes no damage. Two boss handlers also test it: `func_800C1A00 (emi/boss/boss002/16@0x800C1A00)` and `func_800C1CDC (emi/boss/boss033/16@0x800C1CDC)` set the action type to 3 when the current enemy's HP is `0xFFFF`. The other `0xFFFF` immediates in the battle overlays are the default-element argument of `Battle_CalcDamage (emi/battle/battle/03@0x801DC044)`. The script that ends these fights is `[unknown]`.
+HP `0xFFFF` appears in 10 of the 448 non-empty enemy records: Worker (two blocks), Operator, Miner, Engineer, Foreman, Gary, Mogu, Nina and Garr (`enemy_id` 1108, the party-member variant that [records](../../data/records/) lists). It is a sentinel, not a large HP. The battle setup `Battle_LoadEnemyBattler (emi/battle/battle/15@0x800AC218)` loads the halfword at `0x800E4068 + index x 0x88` (`@0x800AC448`) and stores it at battler `+0xC0` and in the `D_801EB6C4` row (`@0x800AC450` and `@0x800AC45C`) without a check. The damage step `Battle_ApplyDamage (emi/battle/battle/03@0x801DBB78)` then skips the whole enemy HP change when the battler's HP at `+0x94` is `0xFFFF`, so the battler takes no damage. Two boss handlers also test it: `Boss_TriggerRetreat (emi/boss/boss002/16@0x800C1A00)` and `Boss_TriggerRetreat (emi/boss/boss033/16@0x800C1CDC)` set the action type to 3 when the current enemy's HP is `0xFFFF`. The other `0xFFFF` immediates in the battle overlays are the default-element argument of `Battle_CalcDamage (emi/battle/battle/03@0x801DC044)`. The script that ends these fights is `[unknown]`.
 
 ## Neighboring buffers
 
@@ -281,7 +281,7 @@ The area's CLUT entries fill slices of one 16 KiB CLUT arena (256 units of 64 by
 
 Readers take the arena base and index it in 64-byte units. `0x80035800` has no literal reader.
 
-The `+0x200` CLUT block (`ETC/BATE.EMI#3` and its copies) is also read on the CPU. `battle/battle/03` (`@0x801D8AE4`, `@0x801D8DF8`, `@0x801D9AB4` and `@0x801D9C80`) and `etc/game/00` (`@0x801AEBA0`) take word 4 of the 16-color CLUT `D_80144952 * 2 + shade`, at `0x80033A08 + ((D_80144952 * 2 + shade) << 5)`, as the RGB of a flat panel primitive.
+The `+0x200` CLUT block (`ETC/BATE.EMI#3` and its copies) is also read on the CPU. `battle/battle/03` (`@0x801D8AE4`, `@0x801D8DF8`, `@0x801D9AB4` and `@0x801D9C80`) and `etc/game/00` (`@0x801AEBA0`) take word 4 of the 16-color CLUT `g_WindowStyle * 2 + shade`, at `0x80033A08 + ((g_WindowStyle * 2 + shade) << 5)`, as the RGB of a flat panel primitive.
 
 ## `0x80104000`: map bundle
 
@@ -293,39 +293,39 @@ Width and height are `u8` at bytes 0 and 1. Every other header field is a `u16` 
 |-:|-|-|-|
 |`0x00`|`u8`|`width`|width in cells|
 |`0x01`|`u8`|`height`|height in cells|
-|`0x02`|`u16`|`grid_off4_02`|cell grid; `(0x30 + W*H*4 + align4(W*H)) / 4`|
-|`0x04-0x13`|`u16[4][2]`|`tile_table_offsets_04[4][2]`|eight offsets: table A rectangles and table B quads, per selector|
-|`0x14`|`u16`|`byte_code_off4_14`|per-cell byte codes; equals `W*H + 12` in 200 of 200|
-|`0x16`, `0x18`|`u16`|`zero_16`, `zero_18`|zero in 200 of 200, no reader|
-|`0x1A`|`u16[2]`|`color_1A[2]`|runtime color words; written by `@0x801583BC`|
-|`0x1E`|`u16`|`scroll_1E`|nonzero in 76 of 200 and 0 in the rest. Nonzero is the starting vertical scroll offset; 0 derives it from the ground height and the offset then follows the height. The range is unresolved: one measurement gives `0xEC00`-`0xFFA0` and another `0xF300`-`0xFA90`|
-|`0x20`|`u16`|`list_base_20`|record list, opcode byte `& 0x3F`|
-|`0x22`|`u16`|`list_base_22`|record list, opcode byte `& 0x7F`|
-|`0x24`|`u16`|`record_region_24`|record cells, ids in `g_AreaCellGrid`|
-|`0x26`|`u16`|`zero_26`|zero in 200 of 200, no reader|
+|`0x02`|`u16`|`grid_offset`|cell grid; `(0x30 + W*H*4 + align4(W*H)) / 4`|
+|`0x04-0x13`|`u16[4][2]`|`tile_offsets[4][2]`|eight offsets: table A rectangles and table B quads, per selector|
+|`0x14`|`u16`|`byte_code_offset`|per-cell byte codes (`g_AreaCellCodes`); equals `W*H + 12` in 200 of 200|
+|`0x16`, `0x18`|`u16`|`reserved_16`, `reserved_18`|zero in 200 of 200, no reader|
+|`0x1A`|`u16[2]`|`color[2]`|runtime color words; written by `@0x801583BC`|
+|`0x1E`|`u16`|`scroll`|nonzero in 76 of 200 and 0 in the rest. Nonzero is the starting vertical scroll offset; 0 derives it from the ground height and the offset then follows the height. The range is unresolved: one measurement gives `0xEC00`-`0xFFA0` and another `0xF300`-`0xFA90`|
+|`0x20`|`u16`|`opcode_list_offset`|record list, opcode byte `& 0x3F`|
+|`0x22`|`u16`|`record_list_offset`|record list, opcode byte `& 0x7F`|
+|`0x24`|`u16`|`cell_record_offset`|record cells, ids in `g_AreaCellGrid`|
+|`0x26`|`u16`|`reserved_26`|zero in 200 of 200, no reader|
 |`0x28`|`u16`|`object_list_28`|object list, tag plus body size|
-|`0x2A`|`u16`|`height_off4_2A`|height bytes; `u16[+0x2A]*4 == size` in 187 bundles and `size - W*H` in 13|
-|`0x2C`, `0x2E`|`u16`|`zero_2C`, `zero_2E`|zero in 200 of 200, no reader|
+|`0x2A`|`u16`|`height_offset`|height bytes; `u16[+0x2A]*4 == size` in 187 bundles and `size - W*H` in 13|
+|`0x2C`, `0x2E`|`u16`|`reserved_2C`, `reserved_2E`|zero in 200 of 200, no reader|
 
 ```c
 typedef struct AreaMapBundle {
-    u8  width;                 /* 0x00 */
-    u8  height;                /* 0x01 */
-    u16 grid_off4_02;          /* 0x02 */
-    u16 tile_table_offsets_04[4][2]; /* 0x04 */
-    u16 byte_code_off4_14;     /* 0x14 */
-    u16 zero_16;               /* 0x16 */
-    u16 zero_18;               /* 0x18 */
-    u16 color_1A[2];           /* 0x1A */
-    u16 scroll_1E;             /* 0x1E */
-    u16 list_base_20;          /* 0x20 */
-    u16 list_base_22;          /* 0x22 */
-    u16 record_region_24;      /* 0x24 */
-    u16 zero_26;               /* 0x26 */
-    u16 object_list_28;        /* 0x28 */
-    u16 height_off4_2A;        /* 0x2A */
-    u16 zero_2C;               /* 0x2C */
-    u16 zero_2E;               /* 0x2E */
+    u8  width;              /* 0x00 */
+    u8  height;             /* 0x01 */
+    u16 grid_offset;        /* 0x02 */
+    u16 tile_offsets[4][2]; /* 0x04 */
+    u16 byte_code_offset;   /* 0x14 */
+    u16 reserved_16;        /* 0x16 */
+    u16 reserved_18;        /* 0x18 */
+    u16 color[2];           /* 0x1A */
+    u16 scroll;             /* 0x1E */
+    u16 opcode_list_offset; /* 0x20 */
+    u16 record_list_offset; /* 0x22 */
+    u16 cell_record_offset; /* 0x24 */
+    u16 reserved_26;        /* 0x26 */
+    u16 object_list_28;     /* 0x28 */
+    u16 height_offset;      /* 0x2A */
+    u16 reserved_2C;        /* 0x2C */
+    u16 reserved_2E;        /* 0x2E */
 } AreaMapBundle;
 ```
 
@@ -334,23 +334,25 @@ Source: [`include/area/area.h`](https://github.com/raulcorreia7/bof3-decomp/blob
 The sections follow the header in this order:
 
 ```text
-+0x0030             W*H*4       per-cell records (four s8 corner heights)
-+byte_code_off4*4   align4(W*H) per-cell byte codes
-+grid_off4*4        2*W*H       cell grid (one u16 per cell; 0 is empty)
-(next)              n*4         tile descriptors: one 4-byte word each, up to the first tile table
-+tile_table_offsets[0]*4  n*4  table A rectangles, then the other tile tables
-+list_base_20*4     n*4         record list, opcode & 0x3F
-+list_base_22*4     n*4         record list, opcode & 0x7F
-+object_list*4      n*4         object list
-+record_region_24*4 n*4         record cells
-+height_off4*4      W*H or 0    height bytes
++0x0030                W*H*4       per-cell records (four s8 corner heights)
++byte_code_offset*4    align4(W*H) per-cell byte codes (AreaCellType in high nibble)
++grid_offset*4         2*W*H       cell grid (one u16 per cell; 0 is empty)
+(next)                 n*4         tile descriptors: one 4-byte word each, up to the first tile table
++tile_offsets[0][0]*4  n*4         table A rectangles, then the other tile tables
++opcode_list_offset*4  n*4         record list, opcode & 0x3F
++record_list_offset*4  n*4         record list, opcode & 0x7F
++object_list_28*4      n*4         object list
++cell_record_offset*4  n*4         record cells
++height_offset*4       W*H or 0    height bytes
 ```
+
+Per-cell byte-code high nibbles (`Area_CellGetCode & 0xF0`, `AreaCellType`): `0x00` open floor, `0x10` solid obstacle/push-block (`0x11`), `0x20` split-layer boundary (`0x20`/`0x21`), `0x30` counter (blocks walk, interact reaches one cell past), `0x40` blocked terrain, `0x50` examinable (`0x50`-`0x55`), `0x60` walkable terrain, `0x70` jump-down ledge, `0x80` hazard floor (`0x80`-`0x8A`), `0xA0` exit/warp (`0xA4` fall-through, `0xAE` warp), `0xB0` ladder (facing in low nibble), `0xC0` exit threshold, `0xF0` tall prop/personal-action target.
 
 In all 200 bundles `u16[+0x14] == W*H + 12`, `u16[+0x02]*4 == 0x30 + W*H*4 + align4(W*H)`, and every offset from the first tile table offset to `height_off4` is in region order. The tile descriptor table sits between the cell grid and the first tile table. A grid value indexes it, and the largest grid value is below the descriptor count in all 200 bundles. Descriptor 0 is empty.
 
 ### Tile descriptor
 
-`func_80155560 (exe/slus_004_22@0x80155560)` reads it:
+`Area_ApplyTileToQuad (exe/slus_004_22@0x80155560)` reads it:
 
 |Bits|Meaning|
 |-|-|
@@ -383,7 +385,7 @@ Over the 200 retail bundles there are 1,263,531 cells, and 688,714 (54.5 percent
 
 Readers: `@0x80153DE8` (area init, publishes `g_AreaCellCodes`), `@0x80166CB0` (byte code), `@0x8015477C` (height query, 538 direct call sites: 7 in the executable and 531 across the overlay images), `@0x801530D0`, `@0x8015684C` and `@0x80157CE4` (mesh), `@0x80154438` and `@0x80158400` (grid), `@0x801576FC`, `@0x80157F98`, `@0x801580A4` and `@0x80158B24` (record lists), `@0x80155560` (tile tables) and `@0x80156ED4` (inline colors). `emi/etc/game/00` reads the grid at `@0x8019C4F0`, `@0x8019C794` and `@0x8019EC20`, and writes the byte code at `@0x801A4BC0`. Writers are limited to the byte-code table, the height table, the runtime color words and the record fields. No loader fixup exists.
 
-The `+0x20` and `+0x22` lists use a header word whose byte 3 is the dispatcher opcode and byte 2 the size in words. The dispatch tables are `D_8017F8F0` (mask `0x3F`) and `g_BundleRecordOpcodes` (mask `0x7F`). The `+0x24` cells start with `{y, x, size}`, and the `+0x28` objects start with `{tag, body_words}`.
+The `+0x20` and `+0x22` lists use a header word whose byte 3 is the dispatcher opcode and byte 2 the size in words. The dispatch tables are `g_BundleOpcodes` (mask `0x3F`) and `g_BundleRecordOpcodes` (mask `0x7F`). The `+0x24` cells start with `{y, x, size}`, and the `+0x28` objects start with `{tag, body_words}`.
 
 ### Not decoded
 
@@ -410,7 +412,7 @@ Nineteen payloads hold no `addiu $sp` and no `jr $ra` at any word offset, so the
 
 |Question|What would settle it|
 |-|-|
-|Names behind byte-code values; operands of the `+0x20` and `+0x22` record lists|the dispatch tables `D_8017F8F0` and `g_BundleRecordOpcodes` and their handlers|
+|Names behind byte-code values; operands of the `+0x20` and `+0x22` record lists|the dispatch tables `g_BundleOpcodes` and `g_BundleRecordOpcodes` and their handlers|
 |Value range of header word `scroll` (map bundle `+0x1E`)|a re-measurement of the 76 nonzero values|
 |Which battle background upload a battle draws, and its palette|the battle code that selects a `BATL_*` upload|
 |The loader and palette of the world-map uploads in `AREA000` and the 11 world-map areas|the code that reads entries 5 and 7|

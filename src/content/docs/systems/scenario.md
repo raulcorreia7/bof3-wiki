@@ -11,19 +11,19 @@ The event stage, a smaller layer, runs one-off handlers selected by an event id.
 
 `Scene_Start (emi/etc/game/00@0x801A7704)` takes a scenario number `n` and does four things:
 
-1. Writes `n` to `g_SceneState.scenario_id` and zeroes the rest of the state (`mode_02`, `state_04`, `step_05`, `timer_06`, `flags_01`).
+1. Writes `n` to `g_ScenarioState.scenario_id` and zeroes the rest of the state (`mode_02`, `state_04`, `step_05`, `timer_06`, `flags_01`).
 2. Clears the first 32 flags of scenario `n`'s flag word and points `g_SceneFlags` at that word.
-3. Streams the scenario's code from EMI slot `n + 0x295` (`Scene_LoadOverlay`), waiting with `CallbackWait(1)` until `EMI_IsReady` reports done. During the wait it calls `func_801992B8` each frame once an area is loaded and the game state index is not 5.
+3. Streams the scenario's code from EMI slot `n + 0x295` (`Scene_LoadOverlay`), waiting with `SYS_ThreadWait(1)` until `EMI_IsReady` reports done. During the wait it calls `Area_RunLoadingFrame` each frame once an area is loaded and the game state index is not 5.
 4. Runs `Game_ScenarioUpdate` once.
 
-`Game_UpdateField (emi/etc/game/00@0x80197378)` runs `Game_ScenarioUpdate` once per field frame, then `g_SceneStates[D_801448EA]()` runs the event stage. `func_80199230` and `Game_UpdateMenuFrame` also call it. `Game_ScenarioUpdate` calls `g_ScenarioHandlers[n]->entry_00()`.
+`Game_UpdateField (emi/etc/game/00@0x80197378)` runs `Game_ScenarioUpdate` once per field frame, then `g_SceneStates[D_801448EA]()` runs the event stage. `Area_RunScenarioFrame` and `Game_MenuUpdateFrame` also call it. `Game_ScenarioUpdate` calls `g_ScenarioHandlers[n]->entry_00()`.
 
 Three places start a scenario:
 
 |Caller|Argument|When|
 |-|-|-|
-|`Title_StartSelectedGame (emi/etc/game/01@0x801D0E54)`|16|The title selection ends. It also registers `Game_RunMain` in callback slot 0.|
-|`Menu_StartNewGame (emi/etc/start/08@0x801E2584)`|0|New Game. It sets `D_801448EA = 0`, `g_GameAreaId = 0xFFFF`, clears the 20 flag words, then `CallbackReplace(Game_RunMain)`.|
+|`Title_StartSelectedGame (emi/etc/game/01@0x801D0E54)`|16|The title selection ends. It also registers `Game_UpdateMain` in callback slot 0.|
+|`Menu_StartNewGame (emi/etc/start/08@0x801E2584)`|0|New Game. It sets `D_801448EA = 0`, `g_GameAreaId = 0xFFFF`, clears the 20 flag words, then `SYS_ThreadReplace(Game_UpdateMain)`.|
 |`Game_EnterArea (emi/etc/game/00@0x8019FAA0)`|`scenario_id + 1`, skipping 16|Chapter advance, below.|
 
 ## The controller overlay
@@ -38,50 +38,52 @@ The pointer in `g_ScenarioHandlers` leads to a handler block of five code pointe
 |-:|-|-|-|-|
 |`0x00`|`void*`|`entry_00`|Per-frame controller. `SCENA00` and `SCENA16` read `mode_02` and jump through a mode table.|`Game_ScenarioUpdate`|
 |`0x04`|`void*`|`entry_04`|`void (record)`. The player talks to or touches an entity whose `callback_index` is set.|`Game_ScenarioDispatchRecord`|
-|`0x08`|`void*`|`entry_08`|`s8 (x, y)`. A nonzero result blocks the step into the cell. Zero falls back to `func_801A8728`, a switch on the area id.|`func_801B0E44` through `Area_IsStepBlocked`|
-|`0x0C`|`void*`|`entry_0C`|`s8 (x, y)`. A nonzero result overrides the cell test. Zero falls back to `func_801A8B84`.|`func_801B146C` through `func_801A79A4`|
-|`0x10`|`void*`|`entry_10`|`s8 (a, b)`, optional. A negative or null result falls back to `Game_CallAreaHandler`, which reads the area hook table `D_801C86F8`.|`func_801B6258` through `Game_ScenarioCall`|
+|`0x08`|`void*`|`entry_08`|`s8 (x, y)`. A nonzero result blocks the step into the cell. Zero falls back to `Area_RunCellHook`, a switch on the area id.|`Actor_StepWalk` through `Area_IsStepBlocked`|
+|`0x0C`|`void*`|`entry_0C`|`s8 (x, y)`. A nonzero result overrides the cell test. Zero falls back to `Scene_RunReturnPointHook`.|`Actor_EndFieldStep` through `Area_TestStepHooks`|
+|`0x10`|`void*`|`entry_10`|`s8 (a, b)`, optional. A negative or null result falls back to `Game_CallArea`, which reads the area hook table `g_AreaHooks`.|`Game_RequestInteract` through `Game_ScenarioCall`|
 
-The wrappers are `Area_IsStepBlocked (emi/etc/game/00@0x801A7914)`, `func_801A79A4`, `Game_ScenarioCall (emi/etc/game/00@0x801A7A34)` and `Game_ScenarioDispatchRecord (emi/etc/game/00@0x801A7878)`. A scenario overrides only what differs from the default; the fallbacks cover the rest.
+The wrappers are `Area_IsStepBlocked (emi/etc/game/00@0x801A7914)`, `Area_TestStepHooks`, `Game_ScenarioCall (emi/etc/game/00@0x801A7A34)` and `Game_ScenarioDispatchRecord (emi/etc/game/00@0x801A7878)`. A scenario overrides only what differs from the default; the fallbacks cover the rest.
 
-In `SCENA00` the five words are at `0x801FC9FC` and the mode table follows at `0x801FCA10`. `entry_00` (`0x801F913C`) loads `D_80146872` (`mode_02`) and jumps through that table. `SCENA16` stores its handler block as one array: slots 0 to 4, then mode handlers from index 5, then state handlers from index 8, then three `(record, state)` event handlers. The other 18 controllers are not decoded. That their `entry_00` starts with a `mode_02` jump is `[inferred]`.
+In `SCENA00` the five words are at `0x801FC9FC` and the mode table follows at `0x801FCA10`. `entry_00` (`0x801F913C`) loads `g_ScenarioMode` (`mode_02`) and jumps through that table. `SCENA16` stores its handler block as one array: slots 0 to 4, then mode handlers from index 5, then state handlers from index 8, then three `(record, state)` event handlers. The other 18 controllers are not decoded. That their `entry_00` starts with a `mode_02` jump is `[inferred]`.
 
 ### Scenario state
 
-`g_SceneState` (`0x80146870`, 16 bytes) is the controller's working memory. The table lists its fields by offset.
+`g_ScenarioState` (`0x80146870`, 16 bytes) is the controller's working memory. The table lists its fields by offset.
 
 |Offset|Type|Name|Meaning|
 |-:|-|-|-|
 |`0x00`|`s8`|`scenario_id`|Index into `g_ScenarioHandlers` and the EMI slot offset.|
-|`0x01`|`u8`|`flags_01`|Bit `0x80` requests a chapter advance. Bit `0x20` is set by `Camera_PanAngleStart`; no reader is known.|
-|`0x02`|`u8`|`mode_02`|Dispatch byte of the controller.|
-|`0x04`|`s8`|`state_04`|Second-level state, used by `SCENA16` and others.|
-|`0x05`|`u8`|`step_05`|Third-level step.|
-|`0x06`|`u16`|`timer_06`|Countdown for the step.|
+|`0x01`|`u8`|`flags_01`|`ScenarioStateFlags`: bit `0x80` requests a chapter advance; bit `0x40` (`SCENARIO_STATE_SCRIPT_ACTIVE`) marks an active script; bit `0x20` (`SCENARIO_STATE_CAMERA_MOVING`) is set by `Camera_PanAngleStart` and cleared by `Camera_PanAngleEnd`.|
+|`0x02`|`u8`|`mode`|Dispatch byte of the controller.|
+|`0x03`|`u8`|`staged_actor_slot`|Staged actor slot index.|
+|`0x04`|`s8`|`step`|Second-level state, used by `SCENA16` and others.|
+|`0x05`|`u8`|`sub_step`|Third-level step.|
+|`0x06`|`u16`|`timer`|Countdown for the step.|
+|`0x08`|`u16`|`last_encounter_steps`|Encounter step count at the last check.|
 
 ```c
-typedef struct SceneState {
-    s8  scenario_id; /* 0x00 */
-    u8  flags_01;    /* 0x01 */
-    u8  mode_02;     /* 0x02 */
-    u8  unk_03;      /* 0x03 */
-    s8  state_04;    /* 0x04 */
-    u8  step_05;     /* 0x05 */
-    u16 timer_06;    /* 0x06 */
-    u16 unk_08;      /* 0x08 */
-    u8  pad_0A[6];   /* 0x0A */
-} SceneState;
+typedef struct ScenarioState {
+    s8  scenario_id;          /* 0x00 */
+    u8  flags_01;             /* 0x01 */
+    u8  mode;                 /* 0x02 */
+    u8  staged_actor_slot;    /* 0x03 */
+    s8  step;                 /* 0x04 */
+    u8  sub_step;             /* 0x05 */
+    u16 timer;                /* 0x06 */
+    u16 last_encounter_steps; /* 0x08 */
+    u8  pad_0A[6];            /* 0x0A */
+} ScenarioState;
 ```
 
 Source: [`include/scenario/state.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/scenario/state.h)
 
-`SAVE_RunLoadRestore (emi/etc/start/08@0x801E5FD4)` copies 16 bytes from `D_801448D8` into `g_SceneState` on load. The flag words (block `+0x5B0`) and the event-flag block (block `+0x650`) lie inside the persistent block ([state](../state/#one-persistent-block)), so the card file carries both ([saving](../saving/#saving)). `g_SceneState` itself lies outside the block; the save copies it into the block's first 16 bytes.
+`SAVE_RunLoadRestore (emi/etc/start/08@0x801E5FD4)` copies 16 bytes from `g_SaveData` into `g_ScenarioState` on load. The flag words (block `+0x5B0`) and the event-flag block (block `+0x650`) lie inside the persistent block ([state](../state/#one-persistent-block)), so the card file carries both ([saving](../saving/#saving)). `g_ScenarioState` itself lies outside the block; the save copies it into the block's first 16 bytes.
 
 ## Chapter advance
 
 `Scene_RequestChapterAdvance (emi/etc/game/00@0x801A78F8)` sets bit `0x80` of `flags_01`; a controller calls it when its chapter is done. On the next area load, `Game_EnterArea` sees the bit, increments `scenario_id` (16 becomes 17), and calls `Scene_Start`, which clears `flags_01`, so one request advances one chapter. The test is at `0x8019FD18..0x8019FD68`.
 
-`Game_EnterArea` also sets `mode_02 = 1` just before it calls `Game_ScenarioUpdate`, so a controller sees mode 1 on every arrival in a new area.
+`Game_EnterArea` also sets `mode = 1` just before it calls `Game_ScenarioUpdate`, so a controller sees mode 1 on every arrival in a new area.
 
 `SCENA00` to `SCENA15` each call `Scene_RequestChapterAdvance`; `SCENA16` to `SCENA19` do not. The result is a linear chain `SCENA00` to `SCENA15`, then `SCENA17`. The title selection starts `SCENA16` directly.
 
@@ -93,10 +95,10 @@ All 20 images are `scenario/scenaNN` entries. The largest, `SCENA08`, fills the 
 |-|-|
 |`SCENA00`|New Game start. Calls `Game_RequestAreaChange(9, 0x570000, 0x40000, 7)` ([phases](../phases/)).|
 |`SCENA07`, `SCENA08`|Stream slots `0x254` (`A085SE2`) and `0x255` (`A108SE2`).|
-|`SCENA10`|Streams slot `0x290` (`SCE10EFF`) into `0x801D0C00`, waits 30 frames (`g_SceneState.timer_06 = 0x1E`), then calls `UI_MessageStartArea`.|
+|`SCENA10`|Streams slot `0x290` (`SCE10EFF`) into `0x801D0C00`, waits 30 frames (`g_ScenarioState.timer = 0x1E`), then calls `UI_MessageStartArea`.|
 |`SCENA15`|Streams slots `0x291`, `0x292` and `0x294`, the `SCE15EF*` effect overlays.|
-|`SCENA16`|Started by the title selection. Enters area 4 at `(0x1A0000, 0x88000)` with BGM 6. Mode 1 branches on the area id (2, 4 or 31). Three-level `mode_02`, `state_04`, `step_05` machine. Its role as the title attract or intro scene is `[inferred]`.|
-|`SCENA17`|Streams `0x260` (`ENDKANJI`) and `0x266` (`SHOP`). Its role as the ending is `[inferred]`.|
+|`SCENA16`|Title intro/attract sequence, started by title selection. Enters `AREA_ID_DAUNA_MINE_INTRO` (area 4) at `(0x1A0000, 0x88000)` with BGM 6, branching on area 2, 4 or 31 (`AREA_ID_TITLE_INTRO`) through `mode`, `step` and `sub_step`.|
+|`SCENA17`|Ending sequence: desert flyover (`g_EndingFlyoverSteps`), credits roll (`ENDKANJI`, `0x260`, with XA audio), epilogue (`g_SceneStateHandlers`), clear-save menu (`SHOP`, `0x266`), and return to frontend (`Scene_EndingStartFrontend`).|
 |`SCENA18`, `SCENA19`|Stubs: mode setters and an empty handler.|
 |others|`[unknown]`; not decoded.|
 
@@ -107,9 +109,9 @@ The effect overlays run in the shared window at `0x801D0C00`. `Scene_UpdateEffec
 The event stage is a two-state machine that sits beside the controller. `Game_UpdateScene (emi/etc/game/00@0x801A7BF0)` indexes the two-entry table `g_SceneStates` by `D_801448EA`.
 
 - State 0 is `Scene_ResetEventState (emi/etc/game/00@0x801A7C2C)`. It sets `D_801448EA = 1`, clears the event bytes `D_801448E8..F0`, and reloads the first 16 bytes of `g_SceneEventFlags` from `s_EventFlagsReset` (`08 00 00 0A`, then zeros).
-- State 1 is `Scene_UpdateEvent (emi/etc/game/00@0x801A7CAC)`. It calls `g_SceneEvents[D_801448EB]`.
+- State 1 is `Scene_UpdateEvent (emi/etc/game/00@0x801A7CAC)`. It calls `g_SceneEvents[g_SceneEventState]`.
 
-`D_801448EB` is the event id. Field code writes it (`func_801B6674` writes `0x37` and `0x1B`). Handler 0, `Scene_StepIdle`, is the idle handler, so id 0 means no event. Each active handler returns the stage to idle by clearing `D_801448EB`, and keeps its own sub-step in `D_801448EC`.
+`g_SceneEventState` is the event id. Field code writes it (`Game_WorldMapRequest` writes `0x37` and `0x1B`). Handler 0, `Scene_StepIdle`, is the idle handler, so id 0 means no event. Each active handler returns the stage to idle by clearing `g_SceneEventState`, and keeps its own sub-step in `g_SceneEventStep`.
 
 `g_SceneEvents` has 64 entries. The ones known:
 
@@ -117,7 +119,7 @@ The event stage is a two-state machine that sits beside the controller. `Game_Up
 |-:|-|-|
 |0|`Scene_StepIdle`|Idle `[inferred]`.|
 |4|`UI_PanelOpenMaster`|Master screen: streams `SISYOU`, then `Menu_UpdateMaster`, and restores the party archive.|
-|5, 6, 10, 27, 44, 55|`Scene_RunMineEntry`, `Message_RunAreaMessage`, `Scene_RunInn`, `WorldMap_RunLocationGuide`, `Scene_RunGeneFound`, `WorldMap_RunFairyEntry`|Resident event handlers. 10 is the inn.|
+|5, 6, 10, 27, 44, 55|`Scene_RunMineEntry`, `Message_RunAreaMessage`, `Scene_RunInn`, `WorldMap_UpdateLocationGuide`, `Scene_RunGeneFound`, `WorldMap_RunFairyEntry`|Resident event handlers. 10 is the inn.|
 |others|Addresses in `0x801F....`|Code at fixed addresses inside the scenario window.|
 
 `Scene_DispatchObject (emi/etc/game/00@0x801A86D4)` does the same for entities: it runs `g_SceneObjects[callback_index](record, g_SceneEventFlags)`, which `Game_ScenarioDispatchRecord` uses when `unk_7C & 0x4000` is set in the record. `g_SceneObjects` has 66 entries. The setup stream writes `callback_index` with opcode `D` ([area](../areas/#setup-stream)).
@@ -151,9 +153,7 @@ A scenario word has 64 bits. The test does not check the bit against the word, s
 |Story meaning of each scenario and each flag bit|Read each controller's mode table and the `SYS_SetFlag` sites.|
 |Mode and state counts of the 18 undecoded controllers|Read the five-word block and the table after it for each.|
 |Caller that enters `Scene_UpdateEffect`, and the `SCE15EF*` overlays|Find the call into `0x801D0C10` from `SCENA10` and `SCENA15`.|
-|Purpose of `SCENA16` and `SCENA17`|Trace the title idle path and the ending path.|
-|Roles of event ids 5, 6, 10, 27, 44, 55 and the `0x801F....` handlers|Read each handler and the writers of `D_801448EB` (`func_801B6674` and others).|
-|Reader of the `flags_01 & 0x20` bit set by `Camera_PanAngleStart`|Find its readers.|
+|Roles of event ids 5, 6, 10, 27, 44, 55 and the `0x801F....` handlers|Read each handler and the writers of `g_SceneEventState` (`Game_WorldMapRequest` and others).|
 
 ## Sources and confidence
 
@@ -164,7 +164,7 @@ A scenario word has 64 bits. The test does not check the bit against the word, s
 
 - [Areas and the field](../areas/): the area load that advances a chapter, and the doors that test scenario flags.
 - [Game phases](../phases/): where the scenario entry sits among the entry states.
-- [Persistent state](../state/): the block that holds the flag words and `g_SceneState`.
+- [Persistent state](../state/): the block that holds the flag words and `g_ScenarioState`.
 - [Loading](../../concepts/loading/): how the scenario slots stream into the window.
 - [Edit maps and scripts](../../guides/maps/): what to keep when you change a scenario.
 - [Area formats](../../formats/area/): the script and scene tables a scenario reads.

@@ -40,20 +40,21 @@ mods/
     CAPCOM30.STR
 ```
 
-By default, `bof3-enhanced` loads `mods/` from your user data folder (or beside `bof3-enhanced` in portable mode).
-You can also point at any mod pack directory on the command line:
+By default, `bof3-enhanced` loads `mods/` from beside the executable (or your configured mods directory).
+You can also point at a custom mods directory or local replacement folder on the command line:
 
 ```sh
-bof3-enhanced --mods /path/to/my-mod-pack
+bof3-enhanced --mods-dir /path/to/my-mods
+bof3-enhanced --asset-pack /path/to/my-mod-pack
 ```
 
 ## Verifying active overrides
 
-Run `bof3 --doctor` (with `--mods DIR` if using a custom folder) to confirm how many override files
+Run `bof3-enhanced --doctor` (with `--mods-dir DIR` if using a custom folder) to confirm which mods and overrides
 were discovered before launching:
 
 ```sh
-bof3-enhanced --doctor --mods /path/to/my-mod-pack
+bof3-enhanced --doctor --mods-dir /path/to/my-mods
 ```
 
 ## Testing on real PlayStation hardware

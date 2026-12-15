@@ -119,12 +119,12 @@ The slot id is not the entry slot, the TOC index inside one archive. The caller 
 |Directory|Caller that picks the slot|
 |-|-|
 |`BATTLE/*`|fixed ids 0-8 in `emi/battle/battle/03` and `emi/battle/battle/15`|
-|`BENEMY`|`func_801D1228 (emi/battle/battle/03@0x801D1228)`: `g_GameAreaId + 9`|
+|`BENEMY`|`Battle_Reset (emi/battle/battle/03@0x801D1228)`: `g_GameAreaId + 9`|
 |`BGM`|`SND_BGMRequest (exe/slus_004_22@0x80161BBC)`: the table `g_BGMTracks[id]` holds the slot (`0xD1`-`0x121`)|
 |`BMAGIC`|`Battle_LoadSelectionEffect (emi/battle/battle/15@0x800AE1F8)` and `func_800AE2D4 (emi/battle/battle/15@0x800AE2D4)`: `BattleSelection.id` from the table at `0x800B65F8` (`0x122`-`0x1B1`)|
 |`BMAG_XA`|`SND_XAStartStream`, key `0x1000 + n`|
-|`BOSS`|`Battle_LoadBattleArchive (emi/etc/game/00@0x80197C94)`: the slot comes from `g_BossArchiveSlots`, indexed by the encounter record (`0x1B3`-`0x1DA`)|
-|`BPLCHAR`|`EMI_ArchiveLoadFamily` families 1 and 2 (`BPLD`, `BPLU`, party combination 0-18); `func_801E7948 (emi/battle/battle/03@0x801E7948)` (`BRTD`/`BRTU` `0x201`-`0x208` for combinations 7, 13, 14, 15; tables `D_800B4A64`, `D_800B4A68`); `func_801E75B0` (`REI`, `0x23C`-`0x23F`); `BMagic_Effect` (`RT`, `0x240`-`0x243`)|
+|`BOSS`|`Game_BattleLoadArchive (emi/etc/game/00@0x80197C94)`: the slot comes from `g_BossArchiveSlots`, indexed by the encounter record (`0x1B3`-`0x1DA`)|
+|`BPLCHAR`|`EMI_ArchiveLoadFamily` families 1 and 2 (`BPLD`, `BPLU`, party combination 0-18); `Battle_StartCharacterLoad (emi/battle/battle/03@0x801E7948)` (`BRTD`/`BRTU` `0x201`-`0x208` for combinations 7, 13, 14, 15; tables `D_800B4A64`, `D_800B4A68`); `Battle_GhostLoad` (`REI`, `0x23C`-`0x23F`); `BMagic_Effect` (`RT`, `0x240`-`0x243`)|
 |`ETC/*`|fixed ids (`0x256`-`0x25F`, `0x260` in `scena17`, `0x262`, `0x265`-`0x269`) in `emi/etc/game/00`, `emi/etc/game/01`, `emi/etc/commu00/00`, `emi/battle/battle/03` and `emi/scenario/scena17/00`|
 |`PLCHAR`|`EMI_ArchiveLoadFamily` families 0 and 3 (`PL`, `PLP`, party combination 0-18)|
 |`SCENARIO`|`Scene_LoadOverlay (emi/etc/game/00@0x801A7804)`: `scenario_id + 661` (`0x295` is `SCENA00`)|
@@ -151,11 +151,11 @@ Every archive read runs `EMI_ArchiveLoad`, `EMI_ArchiveGetSector`, `EMI_ArchiveS
 |Type|Handler chain|
 |-|-|
 |header|`EMI_ReadToc` checks `MATH_TBL` and builds the cumulative sector offsets in `g_EmiSlotSectors[]`|
-|`0`|`EMI_LoadToRam`, then `EMI_CopySectorData` (each sector goes straight to the load argument)|
-|`1`|`EMI_LoadCompressed`, then `EMI_SectorDecompress` (`@0x80163238`, starts the decoder with `LZ77_DecodeBegin`), then `EMI_CopySectorToScratchpad` (`@0x8016327C`, copies two 1,024-byte halves to the scratchpad and runs `LZ77_DecodeStep`)|
-|`3`|`EMI_LoadToVram` (descriptor `col:row:count`), then `EMI_SectorUploadImage` (`@0x80163378`, one `LoadImage` of a 32x32-word rectangle)|
-|`6`|`EMI_VabLoadHeader` copies the VH and closes the bank's previous owner|
-|`7`|`EMI_VabLoadBody` (`SsVabOpenHeadSticky`), then `EMI_VabUploadBody` (`SsVabTransBodyPartly`)|
+|`0`|`EMI_LoadToRam`, then `EMI_SectorCopy` (each sector goes straight to the load argument)|
+|`1`|`EMI_LoadCompressed`, then `EMI_SectorDecompress` (`@0x80163238`, starts the decoder with `LZ77_DecodeBegin`), then `EMI_SectorCopyToScratchpad` (`@0x8016327C`, copies two 1,024-byte halves to the scratchpad and runs `LZ77_DecodeStep`)|
+|`3`|`EMI_LoadToVRAM` (descriptor `col:row:count`), then `EMI_SectorUploadImage` (`@0x80163378`, one `LoadImage` of a 32x32-word rectangle)|
+|`6`|`EMI_VABLoadHeader` copies the VH and closes the bank's previous owner|
+|`7`|`EMI_VABLoadBody` (`SsVabOpenHeadSticky`), then `EMI_VABUploadBody` (`SsVabTransBodyPartly`)|
 |`8`|`EMI_LoadSE` copies the table to `0x801486A0 + 124 * bank`|
 |`9`, `10`|`EMI_LoadSequence` copies the payload to the bank record's alternate destination|
 

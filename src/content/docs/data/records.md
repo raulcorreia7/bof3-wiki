@@ -63,17 +63,17 @@ typedef struct Weapon {
 
 typedef struct Armor {
     /* 0x00 */ ItemHeader header;
-    /* 0x0E */ u8         equip_type;
+    /* 0x0E */ u8         type;
     /* 0x0F */ u8         weight;
     /* 0x10 */ u8         power;
-    /* 0x11 */ u8         pad_11;
+    /* 0x11 */ u8         unk_11;
     /* 0x12 */ u16        description;
     /* 0x14 */ u16        price;
 } Armor;                            /* 0x16 bytes */
 
 typedef struct Accessory {
     /* 0x00 */ ItemHeader header;
-    /* 0x0E */ u8         icon;
+    /* 0x0E */ u8         type;
     /* 0x0F */ u8         weight;
     /* 0x10 */ u16        description;
     /* 0x12 */ u16        price;
@@ -112,7 +112,7 @@ typedef struct LevelGrowth {
     /* 0x02 */ u8  hp;
     /* 0x03 */ u8  ap;
     /* 0x04 */ u8  power_defense;
-    /* 0x05 */ u8  agility_intellect;
+    /* 0x05 */ u8  agility_intelligence;
     /* 0x06 */ u8  ability;
     /* 0x07 */ u8  extra_ability;
 } LevelGrowth;                      /* 8 bytes */
@@ -122,7 +122,7 @@ Source: [`include/game/character.h`](https://github.com/raulcorreia7/bof3-decomp
 
 How to read the fields:
 
-- `kind`: the low nibble selects the icon (`Item_GetKind`, `exe/slus_004_22`). `sound` is a cue-table index that the battle overlay reads in `func_800AB834` and `func_800AB910` (`emi/battle/battle/15`).
+- `kind`: the low nibble selects the icon (`Item_GetIcon`, `exe/slus_004_22`). `sound` is a cue-table index that the battle overlay reads in `Battle_PlayActionSound` and `Battle_StartHitEffect` (`emi/battle/battle/15`).
 - `equipability`: one bit per character, listed under [masks](#masks-and-value-ranges).
 - `equip type` (armor): 0 nothing, 2 shield, 3 helmet, 4 body. The character record has one slot for each (weapon, shield, helmet, armor, two accessories).
 - `type` (ability): the low two bits select heal, assist, attack or skill. [Ability targeting](#ability-targeting) lists the targeting flags.
@@ -194,7 +194,7 @@ typedef struct Character {
     /* 0x00 */ u8          name[CHARACTER_NAME_LENGTH];
     /* 0x05 */ u8          character_id;
     /* 0x06 */ u8          level;
-    /* 0x07 */ u8          unk_07;
+    /* 0x07 */ u8          party_flags;
     /* 0x08 */ u32         exp;
     /* 0x0C */ u16         status;
     /* 0x0E */ Equipment   equip;
@@ -204,7 +204,7 @@ typedef struct Character {
     /* 0x3C */ Stats       base;
     /* 0x5C */ AbilitySet  abilities;
     /* 0x84 */ u8          master_level;
-    /* 0x85 */ u8          level_up_modifiers[CHARACTER_LEVEL_MODIFIER_COUNT];
+    /* 0x85 */ s8          level_up_modifiers[CHARACTER_LEVEL_MODIFIER_COUNT];
     /* 0x8B */ u8          unk_8B[0x19];
 } Character;                      /* 0xA4 bytes */
 ```
@@ -230,7 +230,7 @@ Whelp stores character id 10 in its record, not 7. Every starting record has `ma
 
 The level-growth table has 693 rows: seven blocks of 99, one for each of character slots 0 to 6. Slot 7 (Whelp) has no block. Row `character × 99 + n - 1` belongs to level `n`. Its experience field is the experience needed to go from level `n-1` to `n`. A character's level is the first `L` for which the character's experience is below the sum of the experience fields of block rows 1 to `L`. The level caps at 99. Row 0 of each block is the level-1 row, and the level-up routine does not apply it.
 
-`func_801ADDD4 (emi/etc/game/00@0x801ADDD4)` recomputes the level from the experience. For each level gained, from the old level up to the new one minus one, it adds the row's stats to the base stats at `0x3C`-`0x46`: HP and AP in full, and the four packed stats as nibbles. It adds the signed modifier byte at `0x85`-`0x8A` to each gain, floors the gain at 0 and caps the stat at 999. It then passes the row's two ability bytes to `Char_AddAbility` (`exe/slus_004_22`), stores the new level at `+0x06` and recalculates the live stats. All 693 `extra ability` bytes in the shipped table are zero. The `ability` byte is nonzero in 70 rows.
+`Char_ApplyLevelUps (emi/etc/game/00@0x801ADDD4)` recomputes the level from the experience. For each level gained, from the old level up to the new one minus one, it adds the row's stats to the base stats at `0x3C`-`0x46`: HP and AP in full, and the four packed stats as nibbles. It adds the signed modifier byte at `0x85`-`0x8A` to each gain, floors the gain at 0 and caps the stat at 999. It then passes the row's two ability bytes to `Char_AbilityAdd` (`exe/slus_004_22`), stores the new level at `+0x06` and recalculates the live stats. All 693 `extra ability` bytes in the shipped table are zero. The `ability` byte is nonzero in 70 rows.
 
 ### Masters
 
@@ -238,8 +238,8 @@ A master is a trainer that changes stat growth and teaches skills. Master ids in
 
 - `MasterSkills` rows are six pairs of `level | ability << 8`. A high byte of `0xFF` marks an empty pair and a low byte of `0x63` marks an unused level. The first row, for example, begins level 2 with ability `0xAA`, level 5 with ability `0x27`.
 - `MasterStats` rows are six `s8` bonuses: HP, AP, power, defense, agility and intellect.
-- `func_801D2CA4 (emi/etc/sisyou/00@0x801D2CA4)` assigns a master. It stores the master id at `+0x1B`, stores the character's current level at `+0x84`, and copies the six `MasterStats` bytes into the level-up modifiers at `+0x85`.
-- `func_801D3A24 (emi/etc/sisyou/00@0x801D3A24)` checks the skills a master has granted. It compares each pair's level byte against the levels gained since assignment, which is the level minus the byte at `+0x84`. Masters 11 to 14 are special cases that grant a reward after three levels gained. The other masters follow the skill pairs.
+- `Master_Enroll (emi/etc/sisyou/00@0x801D2CA4)` assigns a master. It stores the master id at `+0x1B`, stores the character's current level at `+0x84`, and copies the six `MasterStats` bytes into the level-up modifiers at `+0x85`.
+- `Master_LessonGrant (emi/etc/sisyou/00@0x801D3A24)` checks the skills a master has granted. It compares each pair's level byte against the levels gained since assignment, which is the level minus the byte at `+0x84`. Masters 11 to 14 are special cases that grant a reward after three levels gained. The other masters follow the skill pairs.
 - The names are 17 packed null-terminated strings in the game's text encoding. Byte `0x8E` is the apostrophe in `D'lonzo`.
 - `DragonPointers` is ten `u32` addresses in the `0x801D5xxx` range of the status overlay window. What they point to is `[unknown]`.
 
@@ -272,8 +272,8 @@ Community save editors use a second origin at the zenny field: editor offset = s
 |`+0x85E`||hide-and-seek flags (participation `0x04`, Lee `0x01`, Wynn `0x02`)|`[inferred]`|
 |`+0x878`|`0x000`|zenny (`g_Zenny`)||
 |`+0x881`||formation unlock flags|`[inferred]`|
-|`+0x882`||three character ids (`D_80144F5A`), indexing `g_CharSlot`||
-|`+0x885`||three character ids (`D_80144F5D`), swapped against `D_80144F5A`||
+|`+0x882`||three character ids (`g_PartyFieldOrder`), indexing `g_CharSlot`||
+|`+0x885`||three character ids (`g_PartyBattleOrder`), swapped against `g_PartyFieldOrder`||
 |`+0x8E8`||running clock, `Clock` format (`g_PlayClock`)||
 |`+0x90C`||best catch per fish (`g_FishingBestCatch`)||
 |`+0xE70`|`0x5F8`|dragon genes|`[inferred]`|
@@ -321,45 +321,41 @@ An encounter is eight enemy slots (`+0x00`-`+0x07`, `0xFF` empty) and an appeara
 |`0x10`|`u16`|`zenny`||
 |`0x12`|`u16`|`exp`||
 |`0x14`|`u16`|`level`||
-|`0x16`|`u8[2]`|`unk_16`||
+|`0x16`|`u16`|`scene_id`|scene record `Area_SceneSelectRecord` selects for the enemy|
 |`0x18`|`u8[8]`|`initial_skills`||
-|`0x20`|`u16[6]`|`hp`, `ap`, `power`, `defense`, `agility`, `intellect`||
+|`0x20`|`u16[6]`|`hp`, `ap`, `power`, `defense`, `agility`, `intelligence`||
 |`0x2C`|`EnemyDrop[2]`|`drops`||
-|`0x34`|`EnemyAIBlock[4]`|`ai`|four blocks of 16 bytes: condition, 7 parameters, 8 skills|
-|`0x74`|`u8[4]`|`unk_74`||
+|`0x34`|`EnemyAIRule[4]`|`ai`|four blocks of 16 bytes: condition, 7 parameters, 8 skills|
+|`0x74`|`u8[4]`|`panel_offset`|x pair then y pair rotated by facing (`Battle_SetEnemyPanelOffset`)|
 |`0x78`|`u8[9]`|`resistances`|`RES_INDEX_COUNT` levels|
 |`0x81`|`u8`|`status`|`StatusFlags`|
-|`0x82`|`u8`|`reach`|footprint size for encounter placement, see the notes below `[inferred]` name|
-|`0x83`|`u8`|`height`|vertical offset in pixels, see the notes below `[inferred]` name|
-|`0x84`|`u8[4]`|`unk_84`||
+|`0x82`|`u8`|`reach`|footprint size for encounter placement, see the notes below|
+|`0x83`|`u8`|`height`|vertical offset in pixels, see the notes below|
+|`0x84`|`u8[4]`|`script_args`|`[0..1]` go to battler; `[2..3]` are script args for AI and bosses|
 
 ```c
 typedef struct Enemy {
-    /* 0x00 */ u8           name[ENEMY_NAME_LENGTH];
-    /* 0x08 */ EnemyIdCode  enemy_id;
-    /* 0x0A */ u8           choice_ai;
-    /* 0x0B */ u8           unk_0B[3];
-    /* 0x0E */ u16          event_flags;
-    /* 0x10 */ u16          zenny, exp;
-    /* 0x14 */ u16          level;
-    /* 0x16 */ u8           unk_16[2];
-    /* 0x18 */ u8           initial_skills[ENEMY_SKILL_COUNT];
-    /* 0x20 */ u16          hp, ap, power, defense, agility, intellect;
-    /* 0x2C */ EnemyDrop    drops[2];
-    /* 0x34 */ EnemyAIBlock ai[ENEMY_AI_COUNT];
-    /* 0x74 */ u8           unk_74[4];
-    /* 0x78 */ u8           resistances[RES_INDEX_COUNT];
-    /* 0x81 */ u8           status;
-    /* 0x82 */ u8           reach;
-    /* 0x83 */ u8           height;
-    /* 0x84 */ u8           unk_84[4];
-} Enemy;                        /* 0x88 bytes */
+    /* 0x00 */ u8          name[ENEMY_NAME_LENGTH];
+    /* 0x08 */ EnemyIdCode enemy_id;
+    /* 0x0A */ u8          choice_ai;
+    /* 0x0B */ u8          unk_0B[3];
+    /* 0x0E */ u16         event_flags;
+    /* 0x10 */ u16         zenny, exp, level, scene_id;
+    /* 0x18 */ u8          initial_skills[ENEMY_SKILL_COUNT];
+    /* 0x20 */ u16         hp, ap, power, defense, agility, intelligence;
+    /* 0x2C */ EnemyDrop   drops[2];
+    /* 0x34 */ EnemyAIRule ai[ENEMY_AI_COUNT];
+    /* 0x74 */ u8          panel_offset[4];
+    /* 0x78 */ u8          resistances[RES_INDEX_COUNT];
+    /* 0x81 */ u8          status, reach, height;
+    /* 0x84 */ u8          script_args[4];
+} Enemy;                   /* 0x88 bytes */
 
-typedef struct EnemyAIBlock {
+typedef struct EnemyAIRule {
     /* 0x00 */ u8 condition;
     /* 0x01 */ u8 parameters[ENEMY_AI_PARAMETER_COUNT];
     /* 0x08 */ u8 skills[ENEMY_SKILL_COUNT];
-} EnemyAIBlock;                 /* 0x10 bytes */
+} EnemyAIRule;             /* 0x10 bytes */
 ```
 
 Source: [`include/game/enemy.h`](https://github.com/raulcorreia7/bof3-decomp/blob/main/include/game/enemy.h)
@@ -370,7 +366,7 @@ Notes on the fields:
 - The enemy id is in the range `0x0001`-`0x04A8`. There are 175 ids for 168 names, and the pointer index is not the id. Six names carry two or three ids: Ammonite `0x95`/`0x96`, Beyd `0x58`/`0x59`, Garr `0x454`/`0x465`, Golem `0x4C`/`0x4D`, Nue `0x0D`/`0x0E` and ToxicMan `0x7F`/`0xAE`/`0xAF`.
 - Resistances run in the order Fire, Frost, Thunder, Earth, Wind, Holy, Psionic, Status, Death. Each value is a level from 0 to 7.
 - The two item rows are 4 bytes each. A battle copies them unchanged to the battler's two drop rows at battler `+0x98` and `+0x9C`, and at the end of the battle both rows roll the same way ([drops](#drops)). The row has two views: [battle records](../battle/#drops) reads the same four bytes as a `u16` item id, a `u8` rate and a `u8` flags byte. Pilfer and Steal take the first row ([steal](#steal)).
-- `Enemy +0x82` (reach) and `+0x83` (height) are the two bytes at block `+0xCA` and `+0xCB` of the `0x800E4000` encounter block (`0x48 + 0x82 = 0xCA`). Placement reads both through `func_801C7064 (emi/etc/game/00@0x801C7064)`: reach sets the probe step `(reach + 1) << 14` in 16.16 units, and each of the four probe points must project inside the 320 by 240 screen. A final probe must project to a screen y of at least height plus 8. Reach alone feeds the overlap test `func_801C7498 (emi/etc/game/00@0x801C7498)` between two candidates, with half-extent `(reach + 1) << 15`. The battle panels subtract height plus 8 from an enemy's y, and at least one spell effect adds it to a y cell.
+- `Enemy +0x82` (reach) and `+0x83` (height) are the two bytes at block `+0xCA` and `+0xCB` of the `0x800E4000` encounter block (`0x48 + 0x82 = 0xCA`). Placement reads both through `Area_IsFootprintOnScreen (emi/etc/game/00@0x801C7064)`: reach sets the probe step `(reach + 1) << 14` in 16.16 units, and each of the four probe points must project inside the 320 by 240 screen. A final probe must project to a screen y of at least height plus 8. Reach alone feeds the overlap test `Area_IsWithinReach (emi/etc/game/00@0x801C7498)` between two candidates, with half-extent `(reach + 1) << 15`. The battle panels subtract height plus 8 from an enemy's y, and at least one spell effect adds it to a y cell.
 - A chest with item type `0xFF` gives zenny: `item_index × 40`.
 - Manillo fish items start at item index `0x38`.
 
@@ -404,7 +400,7 @@ The fairy roster (9-byte rows) is separate from the reward tables. The `COMMU00`
 
 The status word tests or clears bits `0x01`, `0x02`, `0x04`, `0x08`, `0x10`, `0x40`, `0x80`, `0x800`, `0x2000` and `0x4000`. The code uses the rejection mask `0x4944` and the heal mask `0xEF`. The map loader clears bit `0x20` for the party, and the code restores it later. That behavior is why the bit is named confused `[inferred]`.
 
-The item flags byte (item `+0x0C`, read through `Item_GetFlags`, `exe/slus_004_22@0x80165F68`) has the bit layout of the [ability targeting](#ability-targeting) byte. The list predicate `func_801AF494 (emi/etc/game/00@0x801AF494)` tests bit 0 for the camp menu's item list (mode 1, `emi/etc/start/08`), bit 1 for the battle item list (mode 2, `emi/battle/battle/15`) and a clear bit 3 for the shop's sell list (mode 3, `emi/etc/shop/00`). The Faerie Tiara also needs the party on cell code `0xAE` in mode 1. When bit 2 is set, `func_801DFCB4` and `func_801E3C14` (`emi/battle/battle/03`) skip the hit reaction, as they do for an ability's bit 2. The battle target comes from bits 4 to 7 in `func_800989FC (emi/battle/battle/15@0x800989FC)`:
+The item flags byte (item `+0x0C`, read through `Item_GetFlags`, `exe/slus_004_22@0x80165F68`) has the bit layout of the [ability targeting](#ability-targeting) byte. The list predicate `Item_PassesTest (emi/etc/game/00@0x801AF494)` tests bit 0 for the camp menu's item list (mode 1, `emi/etc/start/08`), bit 1 for the battle item list (mode 2, `emi/battle/battle/15`) and a clear bit 3 for the shop's sell list (mode 3, `emi/etc/shop/00`). The Faerie Tiara also needs the party on cell code `0xAE` in mode 1. When bit 2 is set, `Battle_PartyDamageStart` and `Battle_EnemyDamageStart` (`emi/battle/battle/03`) skip the hit reaction, as they do for an ability's bit 2. The battle target comes from bits 4 to 7 in `Battle_RouteItemTarget (emi/battle/battle/15@0x800989FC)`:
 
 - Bit 6 set: the player picks one battler, or one side when bit 4 is set. Bit 5 starts the cursor on the enemies (battler slot 3 and up), and bit 7 lets it move to the other side `[inferred]`.
 - Bit 6 clear and bit 7 set: both sides (selector `0xC0`).
@@ -446,7 +442,7 @@ Rate 0 never drops because the code skips the row. Rate 1 and rate 0 hold the sa
 
 ### Steal
 
-Pilfer (ability 65) and Steal (ability 216) take the target's first drop row. The roll is in each ability's effect overlay, not in the battle overlays: `func_801EEC90 (emi/bmagic/magic065/00@0x801EEC90)` for Pilfer and `func_801EECDC (emi/bmagic/magic216/00@0x801EECDC)` for Steal run the same code. The roll passes when `rand() & 0xFF` is less than `steal rate × factor`, so the probability is `steal rate × factor / 256`. The row's rate byte (battler `+0x9A`) indexes an eight-byte steal-rate table in the overlay.
+Pilfer (ability 65) and Steal (ability 216) take the target's first drop row. The roll is in each ability's effect overlay, not in the battle overlays: `BMagic_PilferStart (emi/bmagic/magic065/00@0x801EEC90)` for Pilfer and `BMagic_StealRoll (emi/bmagic/magic216/00@0x801EECDC)` for Steal run the same code. The roll passes when `rand() & 0xFF` is less than `steal rate × factor`, so the probability is `steal rate × factor / 256`. The row's rate byte (battler `+0x9A`) indexes an eight-byte steal-rate table in the overlay.
 
 |Rate|0|1|2|3|4|5|6|7|
 |-|-:|-:|-:|-:|-:|-:|-:|-:|
@@ -472,7 +468,7 @@ A passed roll on a non-zero item adds one of it to the inventory (`Item_Add`, `e
 |enemies and encounters|each `WORLDn/AREAnnn.EMI`|
 |chests, genes, chrysms, Manillo trades|selected area archives|
 
-`BENEMY` archives hold enemy audio, not enemy code. `ENEMYnnn.EMI` is the enemy sound bank of `AREAnnn`, not of an enemy id: a random battle streams slot `0x9 + g_GameAreaId` ([battle engine](../../systems/battle/#mode-0-reset-and-entrance)). An enemy's cues in that bank are `0x600 | 2n` and `0x601 | 2n`, where `n` is the index of its record in the area's enemy block. `Battle_LoadEnemyBattler (emi/battle/battle/15@0x800AC218)` stores `n` at enemy battler `+0xE0`, and `func_801E3A44`, `func_801E4C7C` (`emi/battle/battle/03`) and `func_800AFC98` (`emi/battle/battle/15`) play the cues only in a random battle.
+`BENEMY` archives hold enemy audio, not enemy code. `ENEMYnnn.EMI` is the enemy sound bank of `AREAnnn`, not of an enemy id: a random battle streams slot `0x9 + g_GameAreaId` ([battle engine](../../systems/battle/#mode-0-reset-and-entrance)). An enemy's cues in that bank are `0x600 | 2n` and `0x601 | 2n`, where `n` is the index of its record in the area's enemy block. `Battle_LoadEnemyBattler (emi/battle/battle/15@0x800AC218)` stores `n` at enemy battler `+0xE0`, and `Battle_EnemyPlayStrikeSEAfterAnim`, `Battle_EnemyPlayCastSE` (`emi/battle/battle/03`) and `Battle_PlayActiveBattlerSE` (`emi/battle/battle/15`) play the cues only in a random battle.
 
 ## Community RAM map
 

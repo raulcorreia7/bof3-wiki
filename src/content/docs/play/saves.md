@@ -25,21 +25,21 @@ in-game diary saves on `card1.mcr` or `card2.mcr` as your permanent backups.
 
 ## Exporting and importing saves
 
-`bof3-enhanced` includes a built-in `save` command that converts any memory card slot into a human-readable
-TOML or JSON file and writes edited files back with a valid PlayStation checksum.
+`bof3-enhanced` includes built-in `--save-export` and `--save-import` options that convert any memory card slot into a human-readable
+TOML or JSON file and write edited files back with a valid PlayStation checksum.
 
 ### Export a slot to TOML or JSON
 
 ```sh
-bof3-enhanced save export saves/card1.mcr my-save.toml --slot 0 --format toml
-bof3-enhanced save export saves/card1.mcr my-save.json --slot 0 --format json
+bof3-enhanced --save-export saves/card1.mcr my-save.toml --slot 0 --format toml
+bof3-enhanced --save-export saves/card1.mcr my-save.json --slot 0 --format json
 ```
 
 ### Import a slot back into a memory card
 
 ```sh
-bof3-enhanced save import saves/card1.mcr my-save.toml --slot 0 --format toml
-bof3-enhanced save import saves/card1.mcr my-save.json --slot 0 --format json
+bof3-enhanced --save-import saves/card1.mcr my-save.toml --slot 0 --format toml
+bof3-enhanced --save-import saves/card1.mcr my-save.json --slot 0 --format json
 ```
 
 - `--slot N` selects the zero-based *Breath of Fire III* save slot (`0`, `1` or `2`).

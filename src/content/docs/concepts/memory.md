@@ -29,7 +29,7 @@ Addresses ascend. "Up to" is the largest entry over every archive; other sizes a
 |`0x80010000`|up to 21,547|area archive|per-area text table|
 |`0x8001A000`|up to 16,872|`FIRST`, `BATTLE`, `BOSS` archives|text resource table|
 |`0x80020000..0x80032000`|73,728|`SYS_PrepareFrame`|two primitive banks of 36,864 bytes, picked by the buffer index|
-|`0x80032000`|5,000|area archive|area table, read as nibbles by `func_801C6FD4`|
+|`0x80032000`|5,000|area archive|area table, read as nibbles by `Area_GetWidth`|
 |`0x800327A0`|-|`LZ77_DecodeBegin`|LZ77 decoder context|
 |`0x80033800`|16,384|`GFX_PaletteReset`|palette arena; archives load CLUT slices at `0x80033A00`, `0x80033C00`, `0x80033E00`, `0x80035800`, `0x80036C00`, `0x80036E00`|
 |`0x80037800`|16,384|`g_GraphicsPaletteDst`|palette work area: 32 rows of 512 bytes, uploaded by `GFX_PaletteUpload`|
@@ -46,7 +46,7 @@ Addresses ascend. "Up to" is the largest entry over every archive; other sizes a
 |`0x80104000`|up to 84,584|area archive|map bundle|
 |`0x80117000`|up to 5,964|9 area archives|auxiliary area module|
 |`0x8011A000..0x8012C000`|73,728|`SND_SetBankLayout`|sound bank RAM; the end depends on the layout `[inferred]`|
-|`0x80143B40..0x801448D8`|3,480|`exe/slus_004_22`|work variables below the persistent block, such as `D_80143B40`; the lower bound is the lowest one seen|
+|`0x80143B40..0x801448D8`|3,480|`exe/slus_004_22`|work variables below the persistent block, such as `g_SysThreads`; the lower bound is the lowest one seen|
 |`0x801448D8..0x80145988`|4,272|`exe/slus_004_22`|the persistent block: party, flags, clock and scenario state ([persistent state](../../systems/state/#one-persistent-block))|
 |`0x80145988..0x80149800`|15,992|`exe/slus_004_22`|work variables above the persistent block, such as `g_EmiRingBase`|
 |`0x80149800..0x8018B2B4`|268,980|`exe/slus_004_22`|rodata, data and code; the last non-zero word is at `0x8018B2B0`|
@@ -60,7 +60,7 @@ Addresses ascend. "Up to" is the largest entry over every archive; other sizes a
 |`0x801F2C00`|up to 16,324|area program window|the program of the current area, from 200 archives|
 |`0x801F6C00`|up to 32,384|scenario window|the controller of the current scenario, one of 20, ends at `0x801FEA80`|
 |`0x801FF000`|-|`SYS_StartLogo`|stack for the `Exec` of `LOGO.EXE`|
-|`0x801FF400..0x801FFC00`|2,048|`CallbackInitThreads`|four 512-byte callback thread stacks|
+|`0x801FF400..0x801FFC00`|2,048|`SYS_ThreadInit`|four 512-byte callback thread stacks|
 
 ## Overlay windows
 
@@ -77,9 +77,9 @@ Each window holds one occupant at a time.
 
 Resident code reaches overlay code through tables of function pointers:
 
-- The scene-object handler table `g_ActorHandlers` (187 entries, one per object type; [areas](../../systems/areas/#staged-scene-objects)) and the scene event table `g_SceneEvents` mix handlers in the resident program (`0x8019xxxx`, `0x801Axxxx`) with handlers in the scene window (`0x801Dxxxx`), the area program window and the scenario window.
+- The scene-object handler table `g_ActorTypes` (187 entries, one per object type; [areas](../../systems/areas/#staged-scene-objects)) and the scene event table `g_SceneEvents` mix handlers in the resident program (`0x8019xxxx`, `0x801Axxxx`) with handlers in the scene window (`0x801Dxxxx`), the area program window and the scenario window.
 - `g_ScenarioHandlers (emi/etc/game/00@0x801C8454)` holds 20 pointers into the scenario window, and `Game_ScenarioUpdate (emi/etc/game/00@0x801A782C)` calls `entry_00` of the selected one.
-- `g_GameBattleSteps (emi/etc/game/00@0x801C7B54)` holds `Battle_Update (emi/battle/battle/03@0x801D1014)` at index 5.
+- `g_GameBattleStepHandlers (emi/etc/game/00@0x801C7B54)` holds `Battle_Update (emi/battle/battle/03@0x801D1014)` at index 5.
 - `battle/03` (`0x801D0C00`) and `battle/15` (`0x80096800`) come from one battle archive and coexist.
 
 The logo (`0x801CE000..0x801EB800`) overlaps only the character window and the scene window. Both are empty while the logo runs, because no overlay loads before it. `[inferred]`
@@ -100,7 +100,7 @@ The scratchpad is the 1 KiB of fast RAM at `0x1F800000`. `g_Self` is a pointer c
 |-|-|-|
 |Main|`0x80200000`|`stup1`; it replaces the header value `0x801FFFF0`|
 |`LOGO.EXE` `Exec`|`0x801FF000`|`SYS_StartLogo`|
-|Callback slot `i` (0 to 3)|`0x801FF400 + 0x200 * (i + 1)`|`CallbackInitThreads`|
+|Callback slot `i` (0 to 3)|`0x801FF400 + 0x200 * (i + 1)`|`SYS_ThreadInit`|
 
 `stup1` leaves 32,768 bytes for the main stack: the heap ends at `0x801F8004`. The range `0x801F8000..0x80200000` already holds most of the scenario window and the thread stacks, which end at `0x801FFC00`, so the main stack has 1,024 bytes above them. A deeper main stack writes into slot 3's stack. `[inferred]` The real depth is `[unknown]`. The `Exec` stack is used only while the logo runs.
 
@@ -114,7 +114,7 @@ The scratchpad is the 1 KiB of fast RAM at `0x1F800000`. `g_Self` is a pointer c
 
 ## Sound memory
 
-`SND_SetBankLayout (exe/slus_004_22@0x80161808)` starts at `0x8011A000` and advances by two per-bank size tables, `D_8018239C` and `D_801823F0`. The SPU RAM address of each bank comes from `D_80182348[3][7]`. The sums put the end of the bank RAM at `0x8012C000` (layout 0), `0x8012B840` (layout 1) and `0x8012B5E0` (layout 2). `[inferred]`
+`SND_SetBankLayout (exe/slus_004_22@0x80161808)` starts at `0x8011A000` and advances by two per-bank size tables, `g_SndBankHeaderSize` and `g_SndBankSequenceSize`. The SPU RAM address of each bank comes from `g_SndBankSPUAddress[3][7]`. The sums put the end of the bank RAM at `0x8012C000` (layout 0), `0x8012B840` (layout 1) and `0x8012B5E0` (layout 2). `[inferred]`
 
 The [audio system](../../systems/audio/#ram-and-spu-budget-per-layout) lists the three layouts with their banks, window sizes and SPU addresses. All three put bank 0 at SPU address `0x1010`, so a layout change reuses SPU RAM. XA audio bypasses main RAM: the CD hardware sends it straight to the SPU.
 
@@ -137,16 +137,16 @@ The full split of VRAM between frame buffers, textures and palettes is `[unknown
 |Meaning of the stamp words `6` to `0xF` in the executable|Find a reader, or compare with the linker map|
 |Whether the area table at `0x80032000` is live while the LZ77 context at `0x800327A0` is in use|The two ranges overlap; trace their uses during an area load|
 |The final VRAM split|A VRAM dump during play|
-|The field that each per-bank size block feeds; the real end of used SPU RAM; the real main stack depth|A trace of `SND_SetBankLayout` users, an SPU dump, a stack watermark|
-|Whether anything between `0x8012C000` and `0x80143B40` is in use|`g_AreaCellPrims`, the cell-row pool, is the one symbol seen there; search the assembly for others|
+|The real end of used SPU RAM and the real main stack depth|An SPU dump and a stack watermark|
 |Whether a load into a window can start while its previous overlay still runs|No guard was found; a runtime watch on the loader|
 |Which occupant of a shared window is live at a given moment|The code does not record it; a runtime watch on the loader|
-|Callers of the `BOSS` slot `0x1B3`|No immediate use of `0x1B3` exists in the assembly; find where a caller builds the slot id|
+
+Note: `0x8012C000..0x80143B40` is occupied by the area cell renderer tables (`g_AreaCells` at `0x8012C000`, `g_AreaCellPrims` at `0x8012D880`, `g_AreaCellGrid` at `0x80141880`, `g_AreaCellPrimFreeSlots` at `0x801424C0`, `g_AreaCellPacketLists` at `0x80142CC0`, and `g_AreaCellPackets` at `0x80143740`). `BOSS` archive slot `0x1B3` onward is indexed indirectly through `g_BossArchiveSlots` (`0x801CD86C`) by `s_BattleEncounters[encounter].boss_slot`.
 
 ## Sources and confidence
 
 - **Confidence:** medium. The ranges and sizes are measured on every archive, but the stack depth, the SPU end addresses, the VRAM split and which occupant a window holds are `[inferred]` or `[unknown]`.
-- **Evidence:** the load address and size of every entry over all archives on the disc; the executable header and the code of `stup1`, `stup2`, `SYS_PrepareFrame`, `LZ77_DecodeBegin`, `GFX_PaletteReset`, `SND_SetBankLayout` and `CallbackInitThreads`.
+- **Evidence:** the load address and size of every entry over all archives on the disc; the executable header and the code of `stup1`, `stup2`, `SYS_PrepareFrame`, `LZ77_DecodeBegin`, `GFX_PaletteReset`, `SND_SetBankLayout` and `SYS_ThreadInit`.
 
 ## Related
 

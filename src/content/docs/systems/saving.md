@@ -29,10 +29,10 @@ The save staging buffer `g_SaveBuffer (emi/etc/shop/00@0x800C1A00)` is the paylo
 
 The save screen opens from the field, runs inside the main loop, and returns to the field. The driver reads and writes through `SAVE_AccessFile`.
 
-- Scene event 10 is the inn, `Scene_RunInn (emi/etc/game/00@0x801A802C)`, entry 10 of `g_SceneEvents (emi/etc/game/00@0x801C84BC)`. Its cases 6 and 23 set `D_8014865C = -2` and `g_GameEntryState = 7`. The scripts or objects that select event 10 are not traced `[unknown]`.
-- `g_GameModes[7]` is `Game_ShopUpdate`. It runs `g_GameStateHandlers[g_GameEntrySubstate]`. Substate 0, `Game_ShopLoadOverlay (emi/etc/game/00@0x80198270)`, streams the `SHOP` slot `0x266`. Substate 1, `func_80199398`, runs the field frame and `Menu_DispatchScreen`. Substate 2, `Game_ReturnFromShop`, reloads the character archive and returns to entry state 2.
-- `Menu_DispatchScreen` dispatches `D_801E5144` by `D_80148650`. `Menu_SelectScreen` sets `D_80148650` to `D_80148698 + 2`, which is 3 for the save case. That selects `Menu_RunInn`, and entry 3 of its table `D_801E52C4` is `SAVE_DispatchState (emi/etc/shop/00@0x801D46A4)`. It dispatches `D_801E530C` by `D_80148652`.
-- The overwrite path first opens the existing file with mode 1 and size 1, a read of the first 128 bytes. Success shows the file exists (`func_801D51B8`).
+- Scene event 10 is the inn, `Scene_RunInn (emi/etc/game/00@0x801A802C)`, entry 10 of `g_SceneEvents (emi/etc/game/00@0x801C84BC)`. Its cases 6 and 23 set `g_MenuFontParam = -2` and `g_GameMode = 7`. The scripts or objects that select event 10 are not traced `[unknown]`.
+- `g_GameModeHandlers[7]` is `Game_ShopUpdate`. It runs `g_GameShopStepHandlers[g_GameEntrySubstate]`. Substate 0, `Game_ShopLoadOverlay (emi/etc/game/00@0x80198270)`, streams the `SHOP` slot `0x266`. Substate 1, `Game_RunFieldFrame`, runs the field frame and `Menu_DispatchScreen`. Substate 2, `Game_ShopReturn`, reloads the character archive and returns to entry state 2.
+- `Menu_DispatchScreen` dispatches `g_MenuScreenStepHandlers` by `g_MenuStep`. `Menu_SelectScreen` sets `g_MenuStep` to `D_80148698 + 2`, which is 3 for the save case. That selects `Menu_UpdateInn`, and entry 3 of its table `g_InnSubStepHandlers` is `SAVE_DispatchState (emi/etc/shop/00@0x801D46A4)`. It dispatches `g_SaveStepHandlers` by `g_MenuPhaseState`.
+- The overwrite path first opens the existing file with mode 1 and size 1, a read of the first 128 bytes. Success shows the file exists (`Menu_SaveOverwriteSlot`).
 - The new-file path calls `SAVE_AccessFile` with mode `0x200`. The driver creates the file, closes it, reopens it with mode 1 and issues a zero-length read.
 
 ### Building the image
@@ -48,64 +48,64 @@ The write size is 4,784 bytes (a 512-byte header plus the 4,272-byte block). `SA
 
 ### Save machine states
 
-`D_801E530C` has 21 states, selected by `D_80148652`.
+`g_SaveStepHandlers` has 21 states, selected by `g_MenuPhaseState`.
 
 |State|Function|Role|
 |-:|-|-|
-|0|`func_801D46E0`|draw, advance|
-|1|`func_801D472C`|set the text id `0x17`, go through wait state 19|
-|2|`func_801D47AC`|probe port 0 and port 1; pick the usable one or fail with a message|
-|3|`func_801D4970`|slide animation|
-|4|`func_801D4A3C`|port select (up, down); confirm goes to 5, cancel to 6|
-|5|`func_801D4BBC`|scan the directory; BOF3 files found go to 6, otherwise status 5 or 4 and 12|
-|6|`func_801D4CF0`|slide out|
-|7|`func_801D4DB4`|slide in the slot list|
-|8|`func_801D4E74`|slot select; empty row goes to 13 if a block is free, else error 4; used to 9|
-|9|`func_801D50C0`|overwrite confirm, then 10|
-|10|`func_801D51B8`|overwrite write|
-|11|`func_801D5390`|cancel animation|
-|12|`func_801D543C`|message for `g_SaveCardStatus`, then the next state by status (see below)|
-|13|`func_801D5790`|new-file confirm, then 14|
-|14|`func_801D5894`|create and write|
-|15|`func_801D5AD0`|unformatted card prompt|
-|16|`func_801D5BB0`|format confirm, then 17|
-|17|`func_801D5CB0`|format the card|
-|18|`func_801D5D98`|leave the machine or ask to continue|
-|19|`func_801D5E88`|timed wait, then jump to `D_801E6094`|
-|20|`func_801D6018`|continue prompt|
+|0|`Menu_SaveBegin`|draw, advance|
+|1|`Menu_SaveWaitCardCheck`|set the text id `0x17`, go through wait state 19|
+|2|`Menu_SaveCheckCards`|probe port 0 and port 1; pick the usable one or fail with a message|
+|3|`Menu_SavePortTabsIn`|slide animation|
+|4|`Menu_SaveChoosePort`|port select (up, down); confirm goes to 5, cancel to 6|
+|5|`Menu_SaveScanPort`|scan the directory; BOF3 files found go to 6, otherwise status 5 or 4 and 12|
+|6|`Menu_SavePortTabsOut`|slide out|
+|7|`Menu_SaveSlotsIn`|slide in the slot list|
+|8|`Menu_SaveChooseSlot`|slot select; empty row goes to 13 if a block is free, else error 4; used to 9|
+|9|`Menu_SaveConfirmOverwrite`|overwrite confirm, then 10|
+|10|`Menu_SaveOverwriteSlot`|overwrite write|
+|11|`Menu_SaveSlotsOut`|cancel animation|
+|12|`Menu_SaveReportResult`|message for `g_SaveCardStatus`, then the next state by status (see below)|
+|13|`Menu_SaveConfirmCreate`|new-file confirm, then 14|
+|14|`Menu_SaveCreateSlot`|create and write|
+|15|`Menu_SaveAskFormat`|unformatted card prompt|
+|16|`Menu_SaveConfirmFormat`|format confirm, then 17|
+|17|`Menu_SaveFormatCard`|format the card|
+|18|`Menu_SaveAskNext`|leave the machine or ask to continue|
+|19|`Menu_SaveWaitMessage`|timed wait, then jump to `D_801E6094`|
+|20|`Menu_SaveWaitAnswer`|continue prompt|
 
 State 12 picks its next state from the status. A press of any button, or the timeout for statuses 8 and 10, advances it. Status 5 (no save file) and 9 (format done) clear the slot list to three empty rows with 15 free blocks and go to state 8. Statuses 8 and 10 (saved) go to state 11. Status 2 (new card) goes to state 15. Every other status goes to state 18.
 
 ## Loading
 
-The load screen runs only from the start menu, before any game exists. `Title_Leave` registers `Game_RunCampMenu`, which streams `START` (slot `0x268`) and runs the continue menu (camp substate 1), then the load screens (camp substate 3). Continue is `D_801ED7EC` 0.
+The load screen runs only from the start menu, before any game exists. `Title_Leave` registers `Game_UpdateCampMenu`, which streams `START` (slot `0x268`) and runs the continue menu (camp substate 1), then the load screens (camp substate 3). Continue is `D_801ED7EC` 0.
 
 ### The continue menu
 
-The continue menu is camp substate 1 (`D_801ED11C`, 7 states). `func_801E411C` calls `func_801E7348`, which scans each port and returns one status byte per port. A port with a BOF3 file gives 0, a usable card with no BOF3 file gives 1 (3 when all 15 blocks are used), and a missing card gives 2. When either port has a file the menu allows Continue. Otherwise it forces New Game. `D_801ED7EC` is 0 for Continue and nonzero for New Game, and `func_801E45CC` sends the first to substate 3 and the second to substate 2.
+The continue menu is camp substate 1 (`g_MenuCampChoiceStepHandlers`, 7 states). `Menu_CampChoiceScanCards` calls `Menu_ScanSaveCards`, which scans each port and returns one status byte per port. A port with a BOF3 file gives 0, a usable card with no BOF3 file gives 1 (3 when all 15 blocks are used), and a missing card gives 2. When either port has a file the menu allows Continue. Otherwise it forces New Game. `D_801ED7EC` is 0 for Continue and nonzero for New Game, and `Menu_CampChoiceEnd` sends the first to substate 3 and the second to substate 2.
 
 ### Load screen states
 
-`D_801ED148` has 17 states, selected by `D_801ED860` and run by `func_801E4ED4` as camp substate 3.
+`g_MenuLoadGameStepHandlers` has 17 states, selected by `g_MenuCampStep` and run by `Menu_UpdateLoadGame` as camp substate 3.
 
 |State|Function|Role|
 |-:|-|-|
-|0|`func_801E4F10`|`UI_ModeSet(1)`|
-|1|`func_801E4F50`|panel slide-in|
-|2|`func_801E4FFC`|message wait, then to state 3|
-|3|`func_801E5078`|probe port 0 and port 1|
-|4|`func_801E524C`|slide|
-|5|`func_801E5320`|port select; confirm goes to 6, cancel to substate 1|
-|6|`func_801E54A4`|scan directory, build rows|
-|7|`func_801E55B8`|slide|
-|8|`func_801E5674`|slide in the slot list|
-|9|`func_801E5738`|slot select; an empty row plays the error cue|
-|10|`Battle_AllocEffect`|confirm|
+|0|`Menu_LoadGameFadeIn`|`UI_ModeSet(1)`|
+|1|`Menu_LoadGameHeaderIn`|panel slide-in|
+|2|`Menu_LoadGameShowChecking`|message wait, then to state 3|
+|3|`Menu_LoadGameScanCards`|probe port 0 and port 1|
+|4|`Menu_LoadGameCardPanelIn`|slide|
+|5|`Menu_LoadGameChooseCard`|port select; confirm goes to 6, cancel to substate 1|
+|6|`Menu_LoadGameReadDirectory`|scan directory, build rows|
+|7|`Menu_LoadGameCardPanelOut`|slide|
+|8|`Menu_LoadGameSlotsIn`|slide in the slot list|
+|9|`Menu_LoadGameChooseSlot`|slot select; an empty row plays the error cue|
+|10|`Menu_LoadGameConfirm`|confirm|
 |11|`SAVE_RunLoadVerify`|read, copy, verify|
-|12|`func_801E5BCC`|slide back, to state 2|
-|13|`func_801E5C68`|message for `g_SaveCardStatus`|
-|14|`func_801E5E30`|timed wait, then `D_801ED800`|
-|15|`func_801E5F34`|`UI_ModeSet(0)`, 30-frame wait|
+|12|`Menu_LoadGameSlotsOut`|slide back, to state 2|
+|13|`Menu_LoadGameReportStatus`|message for `g_SaveCardStatus`|
+|14|`Menu_LoadGameShowMessage`|timed wait, then `g_MenuStartReturnStep`|
+|15|`Menu_LoadGameFadeOut`|`UI_ModeSet(0)`, 30-frame wait|
 |16|`SAVE_RunLoadRestore`|rebuild and hand over|
 
 After a good read, state 13 shows its message for up to 60 frames or until a button press. State 15 then waits 30 frames.
@@ -118,12 +118,12 @@ After a good read, state 13 shows its message for up to 60 frames or until a but
 2. Set `g_PartySize` from the field order array (`Party_CountOrder(0)`).
 3. Stream the `PLP` and `PL` character archives for `g_EmiLoadedCharacterIndex`.
 4. `Party_BattlersBuild(0)`: build the party rows in `g_BattlePartyBattlers` from the loaded records.
-5. Copy the first 16 block bytes into `g_SceneState` and point `g_SceneFlags` at the scenario's flag word.
+5. Copy the first 16 block bytes into `g_ScenarioState` and point `g_SceneFlags` at the scenario's flag word.
 6. Restore the four script variable bytes.
 7. `Scene_LoadOverlay`: stream the scenario overlay for `scenario_id`.
 8. Set camp substate 4.
 
-`Menu_ExitCamp (emi/etc/start/08@0x801E62A8)` then runs `func_801E7210` and `Char_RebuildStats` for each of the eight records, so all live stats come from base stats and equipment. It calls `CallbackReplace(Game_RunMain)`. `Game_RunMain` starts at entry state 0, `Game_NewGame`. That function reads the saved area id, position and type from the block and sets `g_GameAreaId = 0xFFFF`. It calls `Game_RequestAreaChange` to store the entry context and set `g_GameStateIndex = 5`, then advances to entry state 1. See [area](../areas/) for the load that follows.
+`Menu_ExitCamp (emi/etc/start/08@0x801E62A8)` then runs `func_801E7210` and `Char_RebuildStats` for each of the eight records, so all live stats come from base stats and equipment. It calls `SYS_ThreadReplace(Game_UpdateMain)`. `Game_UpdateMain` starts at entry state 0, `Game_NewGame`. That function reads the saved area id, position and type from the block and sets `g_GameAreaId = 0xFFFF`. It calls `Game_RequestAreaChange` to store the entry context and set `g_GameRequest = 5`, then advances to entry state 1. See [area](../areas/) for the load that follows.
 
 `SAVE_RunLoadVerify (emi/etc/start/08@0x801E5A00)` also restores `g_GameFlags` from `D_80145025`. On a match it sets stereo or mono sound from the byte at `0x80144951`, a block field (`SsSetStereo` or `SsSetMono`).
 
@@ -170,7 +170,7 @@ Values used by the screens and the driver:
 |Slots|3 rows, one card block each. The file name is in [save format](../../formats/save/#file-summary).|
 |Free blocks `D_801E60FC` (`shop/00`)|15 minus the blocks all files on the card use. `func_801D6F00` sums each file as size divided by 8,192, plus one if there is a remainder.|
 |`g_SaveCardPort`|Selected port 0 or 1. The card id passed to PsyQ is `port * 0x10`.|
-|`D_8018E990`|15-entry directory table, 24 bytes each (name 20 bytes, size). The scan keeps names that match the first 16 characters of the file name.|
+|`g_SaveCardDirectory`|15-entry directory table, 24 bytes each (name 20 bytes, size). The scan keeps names that match the first 16 characters of the file name.|
 |`g_SaveSlots`|Three slot-list rows. Byte `0xFF` marks an empty row.|
 |`g_SaveSlotFirst`, `g_SaveSlotCount`|Cursor and count, in both screen images.|
 |`0x800C1800`, `0x800C1A00`|Staging buffer, header and payload halves.|
@@ -182,7 +182,7 @@ An edited save must keep the checksum rule and a file name that the directory sc
 
 ## Open questions
 
-- Which scripts or objects select scene event 10, and whether other callers set `D_8014865C = -2`. Settled by: searching the scenario and area event data for the event byte.
+- Which scripts or objects select scene event 10, and whether other callers set `g_MenuFontParam = -2`. Settled by: searching the scenario and area event data for the event byte.
 - Any game-over, continue or autosave path to the card. None was found. Settled by: searching for other callers of `SAVE_AccessFile`.
 - The setter of save status 11, `D_801E6110` and `D_80143BB4` in state 18, and the strings behind each message. Settled by: reading the writers and decoding the text resources `0x85` and `0xA6` onward.
 - Whether a load resumes the save-point event: bytes `0x801448EB` to `0x801448ED` are inside the saved block. Settled by: saving during the event, then tracing `Scene_UpdateEvent` after the load.

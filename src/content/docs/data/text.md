@@ -23,7 +23,7 @@ space. The plain ASCII space `0x20` belongs to the interface font of
 
 `UI_TextDrawGlyphs (exe/slus_004_22@0x8014F84C)` maps a byte to a cell of the 31-column message
 atlas: `u = ((c - 0x30) % 31) * 8` and `v = ((c - 0x30) / 31) * 12 + 0x48`. The cell number is
-`c - 0x30`, so the digit row starts at slot 0. `func_8014FC00 (exe/slus_004_22@0x8014FC00)` selects the
+`c - 0x30`, so the digit row starts at slot 0. `UI_TextAddDrawMode (exe/slus_004_22@0x8014FC00)` selects the
 font texture page.
 
 |Byte range|Characters|Glyph slots|
@@ -71,7 +71,7 @@ the string: `0x48` is `H`, `0x69` is `i`, `0x5D` is `!`, `0x01` starts a new lin
 
 ## Control codes
 
-Both text drawers switch on the same byte. `UI_TextDrawGlyphs (exe/slus_004_22@0x8014F84C)` draws a line; the message engine, `func_8015083C (exe/slus_004_22@0x8015083C)` with `UI_MessageDrawScript` (exe/slus_004_22@0x80150470), steps the window state. A control byte is written as a tag such as `{NEWLINE}`; an operand byte follows as `{COLOR:03}`.
+Both text drawers switch on the same byte. `UI_TextDrawGlyphs (exe/slus_004_22@0x8014F84C)` draws a line; the message engine, `UI_MessageRunScript (exe/slus_004_22@0x8015083C)` with `UI_MessageDrawScript` (exe/slus_004_22@0x80150470), steps the window state. A control byte is written as a tag such as `{NEWLINE}`; an operand byte follows as `{COLOR:03}`.
 
 |Byte|Tag|Behavior|
 |-|-|-|
@@ -131,7 +131,7 @@ ends with a `{END}`. Slot 3 starts at `0x14` and runs to the end of the payload.
 A payload is a message table when `offset[0]` is even, at least 4 and no larger than the payload, every slot is at least `offset[0]` and no larger than the payload, and the slots never decrease. A table is a text table when at least half of its first 64 distinct records read as text. A record reads as text when, after its trailing zeros, it has at least 3 bytes and either 4 letters that make up 40 percent or more of it, or 3 letters and a `0xFF` space.
 
 The 200 entries that load at `0x80010000` hold 152 distinct payloads. 197 entries are tables. The three fishing entries (`AREA030`, `AREA089` and `AREA129`, entry 18) are one identical 4,293-byte payload whose slots do not ascend, so they hold other data in that slot. 165 of the 197 tables are text tables: 162 at entry 11, 2 at entry 7 and 1 at entry 12, and 33, 33, 29, 30 and 40 in WORLD00 to WORLD04. The other 32 tables (31 of 1,022 bytes and one of 512 bytes) hold only short or empty records. The 165 text tables hold 10,510 messages, a message being one distinct slot value below the payload size. 10,494 of them are proven strings: they do not start with a zero byte and have at least 3 bytes before their terminator. All 197 tables hold 11,006 messages, and the three other payloads add 330, which makes 11,336 for the 200 entries. The engine resolves a message as
-`u16[0x80010000 + 2 * g_MessageRequest] + 0x80010000`, and the loader descriptor table at
+`u16[0x80010000 + 2 * g_UIMessageRequest] + 0x80010000`, and the loader descriptor table at
 `0x8014677C` stages the payload. The largest table is 21,547 bytes.
 
 ### Fixed-width name tables
