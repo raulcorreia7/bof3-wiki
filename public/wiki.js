@@ -1,6 +1,47 @@
-// Reading helpers: sticky scroll wrappers for tables, inline code token pills,
-// heading copy-link feedback, and a header reading-progress indicator.
+// Reading helpers: BOF3 window-style switcher, sticky scroll wrappers for tables,
+// inline code token pills, heading copy-link feedback, and HP/AP/EXP reading-progress rail.
 (() => {
+  const VALID_WINDOWS = new Set(['sapphire', 'slate', 'chrysm', 'crimson']);
+  const STORAGE_KEY = 'bof3-window-style';
+  const root = document.documentElement;
+
+  const applyWindowStyle = (raw, persist = false) => {
+    const style = VALID_WINDOWS.has(raw) ? raw : 'sapphire';
+    root.dataset.bofWindow = style;
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_KEY, style);
+      } catch {
+        // Ignore storage errors in private browsing modes.
+      }
+    }
+    for (const btn of document.querySelectorAll('[data-bof-window-btn]')) {
+      const active = btn.getAttribute('data-bof-window-btn') === style;
+      btn.setAttribute('aria-pressed', String(active));
+    }
+  };
+
+  let initial = root.dataset.bofWindow || 'sapphire';
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (VALID_WINDOWS.has(saved)) initial = saved;
+  } catch {
+    // Fallback to attribute value.
+  }
+  applyWindowStyle(initial, false);
+
+  for (const btn of document.querySelectorAll('[data-bof-window-btn]')) {
+    btn.addEventListener('click', () => {
+      applyWindowStyle(btn.getAttribute('data-bof-window-btn'), true);
+    });
+  }
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY && VALID_WINDOWS.has(event.newValue)) {
+      applyWindowStyle(event.newValue, false);
+    }
+  });
+
   const DATA_HEADERS = new Set([
     'offset', 'address', 'size', 'type', 'bits', 'id', 'value', 'values', 'stride', 'count',
     'range', 'bytes', 'entry size', 'slot', 'mask', 'substate', 'mode', 'entries', 'selector',
@@ -62,8 +103,7 @@
     });
   }
 
-  // Update the reading-progress hairline along the header bottom border on docs pages.
-  const root = document.documentElement;
+  // Update the reading-progress gauge along the header bottom border on docs pages.
   if (root.hasAttribute('data-has-sidebar')) {
     let raf = 0;
     const update = () => {

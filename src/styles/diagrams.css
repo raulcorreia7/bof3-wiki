@@ -1,42 +1,119 @@
-/* Harmonious Mermaid diagram framing for dark and light modes.
+/* Harmonious BOF3 status-window Mermaid diagram framing across all 4 window styles and light mode.
  * Every surface, fill, and text color uses explicit hex/rgb() with >= 7:1 contrast
  * to satisfy tools/check_diagrams.mjs across 1440px and 390px viewports.
  */
 
 :root {
-  --wiki-mmd-bg: #181c21;
-  --wiki-mmd-node-bg: #142529;
-  --wiki-mmd-node-border: #33a3a0;
+  /* Dark Sapphire (default) */
+  --wiki-mmd-bg: #101c3a;
+  --wiki-mmd-node-bg: #162854;
+  --wiki-mmd-node-border: #4bc1e8;
+  --wiki-mmd-node-text: #f2f5fc;
+  --wiki-mmd-edge: #93a7cf;
+  --wiki-mmd-edge-text: #e4eaf7;
+  --wiki-mmd-cluster-bg: #132247;
+  --wiki-mmd-cluster-border: #5a74ad;
+  --wiki-mmd-actor-bg: #182b59;
+  --wiki-mmd-actor-border: #4bc1e8;
+  --wiki-mmd-actor-line: #7a8fb8;
+  --wiki-mmd-note-bg: #2a2013;
+  --wiki-mmd-note-border: #e2a23b;
+  --wiki-mmd-note-text: #fae5be;
+  --wiki-mmd-state-dot: #84e0fc;
+}
+
+:root[data-bof-window='slate']:not([data-theme='light']) {
+  --wiki-mmd-bg: #171c24;
+  --wiki-mmd-node-bg: #14272b;
+  --wiki-mmd-node-border: #38b8b4;
   --wiki-mmd-node-text: #eef4f2;
-  --wiki-mmd-edge: #83919c;
-  --wiki-mmd-edge-text: #dce2e6;
-  --wiki-mmd-cluster-bg: #1c2229;
-  --wiki-mmd-cluster-border: #4a5563;
-  --wiki-mmd-actor-bg: #16262a;
-  --wiki-mmd-actor-border: #38aaa7;
-  --wiki-mmd-actor-line: #687682;
-  --wiki-mmd-note-bg: #271e12;
-  --wiki-mmd-note-border: #d9933b;
-  --wiki-mmd-note-text: #f6e1bf;
-  --wiki-mmd-state-dot: #6fd3cf;
+  --wiki-mmd-edge: #8a97a6;
+  --wiki-mmd-edge-text: #dfe6ec;
+  --wiki-mmd-cluster-bg: #1c222c;
+  --wiki-mmd-cluster-border: #526073;
+  --wiki-mmd-actor-bg: #16292e;
+  --wiki-mmd-actor-border: #38b8b4;
+  --wiki-mmd-actor-line: #6d7b8c;
+  --wiki-mmd-note-bg: #292013;
+  --wiki-mmd-note-border: #e2a23b;
+  --wiki-mmd-note-text: #fae5be;
+  --wiki-mmd-state-dot: #78e0dd;
+}
+
+:root[data-bof-window='chrysm']:not([data-theme='light']) {
+  --wiki-mmd-bg: #0e2124;
+  --wiki-mmd-node-bg: #133236;
+  --wiki-mmd-node-border: #3ad1b6;
+  --wiki-mmd-node-text: #eefaf7;
+  --wiki-mmd-edge: #83b0aa;
+  --wiki-mmd-edge-text: #ddf0ec;
+  --wiki-mmd-cluster-bg: #11292d;
+  --wiki-mmd-cluster-border: #417d82;
+  --wiki-mmd-actor-bg: #14363b;
+  --wiki-mmd-actor-border: #3ad1b6;
+  --wiki-mmd-actor-line: #689993;
+  --wiki-mmd-note-bg: #2a2112;
+  --wiki-mmd-note-border: #e2a23b;
+  --wiki-mmd-note-text: #fae5be;
+  --wiki-mmd-state-dot: #82f2dc;
+}
+
+:root[data-bof-window='crimson']:not([data-theme='light']) {
+  --wiki-mmd-bg: #24111a;
+  --wiki-mmd-node-bg: #361926;
+  --wiki-mmd-node-border: #e89c4a;
+  --wiki-mmd-node-text: #faf0f3;
+  --wiki-mmd-edge: #b88c9b;
+  --wiki-mmd-edge-text: #f2dfe5;
+  --wiki-mmd-cluster-bg: #2d1520;
+  --wiki-mmd-cluster-border: #874761;
+  --wiki-mmd-actor-bg: #3b1c2a;
+  --wiki-mmd-actor-border: #e89c4a;
+  --wiki-mmd-actor-line: #9e7080;
+  --wiki-mmd-note-bg: #332012;
+  --wiki-mmd-note-border: #f0b05c;
+  --wiki-mmd-note-text: #fce6c2;
+  --wiki-mmd-state-dot: #ffd08c;
 }
 
 :root[data-theme='light'] {
-  --wiki-mmd-bg: #f1ece1;
-  --wiki-mmd-node-bg: #fbf9f4;
-  --wiki-mmd-node-border: #0d6c6a;
-  --wiki-mmd-node-text: #162221;
-  --wiki-mmd-edge: #5c564e;
-  --wiki-mmd-edge-text: #221f1b;
-  --wiki-mmd-cluster-bg: #e8e1d3;
-  --wiki-mmd-cluster-border: #9f9584;
-  --wiki-mmd-actor-bg: #e2f0ee;
-  --wiki-mmd-actor-border: #0d6c6a;
-  --wiki-mmd-actor-line: #6e675d;
-  --wiki-mmd-note-bg: #f6ead6;
-  --wiki-mmd-note-border: #a35f12;
-  --wiki-mmd-note-text: #462705;
-  --wiki-mmd-state-dot: #0d6c6a;
+  /* Light Parchment Watercolor-Ink */
+  --wiki-mmd-bg: #f1e8d6;
+  --wiki-mmd-node-bg: #fcf8ee;
+  --wiki-mmd-node-border: #1c4c96;
+  --wiki-mmd-node-text: #181f2e;
+  --wiki-mmd-edge: #5a5146;
+  --wiki-mmd-edge-text: #211c16;
+  --wiki-mmd-cluster-bg: #e8dec9;
+  --wiki-mmd-cluster-border: #998c75;
+  --wiki-mmd-actor-bg: #e3ecf7;
+  --wiki-mmd-actor-border: #1c4c96;
+  --wiki-mmd-actor-line: #6b6154;
+  --wiki-mmd-note-bg: #f6ead4;
+  --wiki-mmd-note-border: #a35d0d;
+  --wiki-mmd-note-text: #462604;
+  --wiki-mmd-state-dot: #1c4c96;
+}
+
+:root[data-theme='light'][data-bof-window='slate'] {
+  --wiki-mmd-node-border: #0d6a68;
+  --wiki-mmd-actor-bg: #e1efee;
+  --wiki-mmd-actor-border: #0d6a68;
+  --wiki-mmd-state-dot: #0d6a68;
+}
+
+:root[data-theme='light'][data-bof-window='chrysm'] {
+  --wiki-mmd-node-border: #106c58;
+  --wiki-mmd-actor-bg: #dff0e9;
+  --wiki-mmd-actor-border: #106c58;
+  --wiki-mmd-state-dot: #106c58;
+}
+
+:root[data-theme='light'][data-bof-window='crimson'] {
+  --wiki-mmd-node-border: #8f2438;
+  --wiki-mmd-actor-bg: #f5e3e7;
+  --wiki-mmd-actor-border: #8f2438;
+  --wiki-mmd-state-dot: #8f2438;
 }
 
 .sl-markdown-content pre.mermaid {
@@ -44,39 +121,42 @@
   display: flex;
   justify-content: safe center;
   margin-block: 1.65rem 1.85rem;
-  padding: 2rem 1.15rem 1.35rem;
+  padding: 2.25rem 1.2rem 1.4rem;
   overflow-x: auto;
   max-width: 100%;
   cursor: zoom-in;
-  border: 1px solid var(--wiki-border);
-  border-radius: 2px;
-  box-shadow: inset 0 0 0 1px var(--wiki-border-inner);
+  border: 1px solid var(--bof-window-border-outer);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px var(--sl-color-bg),
+    inset 0 0 0 2px color-mix(in srgb, var(--bof-window-border-inner) 46%, transparent),
+    var(--sl-shadow-sm);
   background-color: var(--wiki-mmd-bg) !important;
   background-image:
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
     linear-gradient(to right, var(--wiki-mmd-bg) 30%, transparent),
     linear-gradient(to left, var(--wiki-mmd-bg) 30%, transparent),
     radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.28), transparent),
     radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.28), transparent);
   background-repeat: no-repeat;
   background-size:
-    10px 1.5px, 1.5px 10px,
-    10px 1.5px, 1.5px 10px,
-    10px 1.5px, 1.5px 10px,
-    10px 1.5px, 1.5px 10px,
+    11px 1.5px, 1.5px 11px,
+    11px 1.5px, 1.5px 11px,
+    11px 1.5px, 1.5px 11px,
+    11px 1.5px, 1.5px 11px,
     2.5rem 100%, 2.5rem 100%, 0.9rem 100%, 0.9rem 100%;
   background-position:
-    0 0, 0 0,
-    100% 0, 100% 0,
-    0 100%, 0 100%,
-    100% 100%, 100% 100%,
+    1px 1px, 1px 1px,
+    calc(100% - 1px) 1px, calc(100% - 1px) 1px,
+    1px calc(100% - 1px), 1px calc(100% - 1px),
+    calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) calc(100% - 1px),
     0 0, 100% 0, 0 0, 100% 0;
   background-attachment:
     scroll, scroll, scroll, scroll, scroll, scroll, scroll, scroll,
@@ -85,17 +165,17 @@
 }
 
 .sl-markdown-content pre.mermaid::before {
-  content: 'DIAGRAM · CLICK TO EXPAND';
+  content: '◆ SCHEMATIC · CLICK TO EXPAND';
   position: absolute;
-  top: 0.48rem;
-  inset-inline-start: 0.85rem;
+  top: 0.56rem;
+  inset-inline-start: 0.95rem;
   font-family: var(--__sl-font-mono);
   font-size: 0.62rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.11em;
   color: var(--sl-color-gray-3);
   pointer-events: none;
-  opacity: 0.78;
+  opacity: 0.85;
   transition: color 0.16s ease, opacity 0.16s ease;
 }
 
@@ -126,7 +206,7 @@
       .statediagram-state rect.basic, g.statediagram-state rect) {
   fill: var(--wiki-mmd-node-bg) !important;
   stroke: var(--wiki-mmd-node-border) !important;
-  stroke-width: 1.25px !important;
+  stroke-width: 1.35px !important;
   filter: none !important;
 }
 
@@ -182,7 +262,7 @@
 :is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg rect.actor {
   fill: var(--wiki-mmd-actor-bg) !important;
   stroke: var(--wiki-mmd-actor-border) !important;
-  stroke-width: 1.25px !important;
+  stroke-width: 1.35px !important;
 }
 
 :is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg text.actor,
@@ -237,7 +317,7 @@
   opacity: 1 !important;
 }
 
-/* Native modal zoom dialog */
+/* Native modal zoom dialog: BOF3 full-screen status overlay */
 dialog.dz {
   max-width: min(96vw, 92rem);
   max-height: 92vh;
@@ -245,9 +325,12 @@ dialog.dz {
   padding: 2.9rem 1.75rem 1.75rem;
   color: var(--sl-color-text);
   background: var(--wiki-mmd-bg);
-  border: 1px solid var(--wiki-border-strong);
-  border-radius: var(--wiki-radius-lg);
-  box-shadow: var(--sl-shadow-lg);
+  border: 1px solid var(--bof-window-border-outer);
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 1px var(--sl-color-bg),
+    inset 0 0 0 2px color-mix(in srgb, var(--bof-window-border-inner) 55%, transparent),
+    var(--sl-shadow-lg);
 }
 
 dialog.dz::backdrop {
@@ -267,7 +350,7 @@ dialog.dz::backdrop {
   line-height: 1;
   color: var(--sl-color-white);
   background: var(--wiki-surface-raised);
-  border: 1px solid var(--wiki-border-strong);
+  border: 1px solid var(--bof-window-border-outer);
   border-radius: var(--wiki-radius);
   cursor: pointer;
 }

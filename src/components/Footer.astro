@@ -3,6 +3,7 @@ import EditLink from 'virtual:starlight/components/EditLink';
 import LastUpdated from 'virtual:starlight/components/LastUpdated';
 import Pagination from 'virtual:starlight/components/Pagination';
 import ChrysmMark from './ChrysmMark.astro';
+import WindowStyleSwitcher from './WindowStyleSwitcher.astro';
 import { BASE, REPO_LINKS } from '../lib/ecosystem';
 
 const WIKI_LINKS = [
@@ -87,11 +88,16 @@ const REFERENCE_LINKS = [
   </div>
 
   <div class="colophon__bar">
-    <span>428 / 428 PS1 code images matched</span>
-    <span aria-hidden="true">·</span>
-    <span>MIT License (bof3-decomp: CC0 1.0)</span>
-    <span aria-hidden="true">·</span>
-    <span>Target: SLUS-00422</span>
+    <div class="colophon__stats">
+      <span>428 / 428 PS1 code images matched</span>
+      <span aria-hidden="true">·</span>
+      <span>MIT License (bof3-decomp: CC0 1.0)</span>
+      <span aria-hidden="true">·</span>
+      <span>Target: SLUS-00422</span>
+    </div>
+    <div class="colophon__window print:hidden">
+      <WindowStyleSwitcher variant="labeled" />
+    </div>
   </div>
 </footer>
 
@@ -199,13 +205,26 @@ const REFERENCE_LINKS = [
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem 0.65rem;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
     padding: 0.9rem 0 0.5rem;
     border-top: 1px solid var(--wiki-border);
     font-family: var(--__sl-font-mono);
     font-size: 0.68rem;
     color: var(--sl-color-gray-3);
     font-variant-numeric: tabular-nums;
+  }
+
+  .colophon__stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+  }
+
+  .colophon__window {
+    display: flex;
+    align-items: center;
   }
 
   @media (max-width: 56rem) {

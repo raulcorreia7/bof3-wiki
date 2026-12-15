@@ -1,13 +1,36 @@
-/* Refined Starlight callouts / admonitions. */
+/* BOF3 1997 RPG dialog & alert box callouts (Starlight asides).
+ * Features authentic double-bevel outline, vertical window gradient, and
+ * classic golden downward continuation triangle (▼) in the bottom-right corner.
+ */
 
 .sl-markdown-content .starlight-aside {
-  margin-block: 1.45rem;
-  padding: 0.95rem 1.2rem;
-  border: 1px solid var(--wiki-border);
+  position: relative;
+  margin-block: 1.55rem;
+  padding: 1rem 1.3rem 1.12rem;
+  border: 1px solid var(--bof-window-border-outer);
   border-inline-start: 3px solid var(--sl-color-asides-border);
-  border-radius: var(--wiki-radius);
-  box-shadow: inset 0 0 0 1px var(--wiki-border-inner);
+  border-radius: 4px;
+  background-image:
+    repeating-linear-gradient(135deg, var(--bof-window-grain) 0 1px, transparent 1px 8px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.08));
+  box-shadow:
+    inset 0 0 0 1px var(--sl-color-bg),
+    inset 0 0 0 2px color-mix(in srgb, var(--bof-window-border-inner) 36%, transparent),
+    var(--sl-shadow-sm);
   color: var(--sl-color-gray-1);
+}
+
+/* Classic BOF3 golden ▼ dialog continuation marker at bottom-right */
+.sl-markdown-content .starlight-aside::after {
+  content: '▼';
+  position: absolute;
+  inset-inline-end: 0.72rem;
+  inset-block-end: 0.42rem;
+  font-size: 0.56rem;
+  line-height: 1;
+  color: var(--bof-dialog-tri);
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 .sl-markdown-content .starlight-aside--note {
@@ -34,7 +57,7 @@
   font-family: var(--__sl-font-mono);
   font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   gap: 0.48rem;
 }

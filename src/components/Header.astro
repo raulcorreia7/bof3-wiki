@@ -6,6 +6,7 @@ import SiteTitle from 'virtual:starlight/components/SiteTitle';
 import SocialIcons from 'virtual:starlight/components/SocialIcons';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 import EcosystemSwitcher from './EcosystemSwitcher.astro';
+import WindowStyleSwitcher from './WindowStyleSwitcher.astro';
 import { BASE } from '../lib/ecosystem';
 
 const { hasSidebar } = Astro.locals.starlightRoute;
@@ -41,6 +42,7 @@ const SPLASH_QUICK_LINKS = [
 
     <div class="desktop-controls">
       <div class="social-icons"><SocialIcons /></div>
+      <WindowStyleSwitcher variant="compact" />
       <ThemeSelect />
       <LanguageSelect />
     </div>
@@ -60,6 +62,9 @@ const SPLASH_QUICK_LINKS = [
             ))}
           </ul>
           <EcosystemSwitcher variant="list" />
+          <div class="mobile-splash-window">
+            <WindowStyleSwitcher variant="labeled" />
+          </div>
           <div class="mobile-splash-prefs">
             <div class="social-icons"><SocialIcons /></div>
             <ThemeSelect />
@@ -216,6 +221,12 @@ const SPLASH_QUICK_LINKS = [
   .mobile-splash-links a:hover {
     background-color: var(--wiki-surface-hover);
     color: var(--sl-color-text-accent);
+  }
+
+  .mobile-splash-window {
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--wiki-border);
   }
 
   .mobile-splash-prefs {

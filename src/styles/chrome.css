@@ -1,48 +1,132 @@
-/* Site chrome: BOF3 menu-frame motif, header, sidebar, TOC, content panels, focus polish. */
+/* Site chrome: authentic 1997 BOF3 double-bevel RPG window chrome,
+ * header, HP/AP/EXP reading-progress rail, sidebar, TOC, pagination, and focus polish.
+ */
 
 html,
 body {
   overflow-x: clip;
 }
 
-/* Full-bleed subtle ambient gradient on splash pages (no boxed seam, no overflow) */
+/* Subtle parchment watercolor grain in light mode & deep Chrysm-night weave in dark mode */
+body {
+  background-image:
+    radial-gradient(circle at 12% 0%, var(--wiki-hero-glow-teal), transparent 46%),
+    radial-gradient(circle at 88% 8%, var(--wiki-hero-glow-amber), transparent 42%);
+  background-attachment: fixed;
+}
+
+/* Full-bleed ambient Chrysm glow on splash pages */
 html[data-has-hero] .main-frame {
   background-image:
-    radial-gradient(ellipse 46% 36rem at 18% 10rem, var(--wiki-hero-glow-teal), transparent 72%),
-    radial-gradient(ellipse 38% 32rem at 82% 14rem, var(--wiki-hero-glow-amber), transparent 72%);
+    radial-gradient(ellipse 48% 36rem at 16% 9rem, var(--wiki-hero-glow-teal), transparent 72%),
+    radial-gradient(ellipse 40% 32rem at 84% 13rem, var(--wiki-hero-glow-amber), transparent 72%);
   background-repeat: no-repeat;
 }
 
-/* Subtle BOF3 menu-frame inspired hairline border with crisp corner L-ticks.
- * Applied selectively to focal containers (hero plate, provenance strip, diagrams, matrix).
+/* Authentic 1997 BOF3 PS1 RPG double-bevel window frame.
+ * Echoes BOF3's UI_WindowDrawPanelBox: translucent vertical gradient + 16x16 subtle weave,
+ * bright ivory/ink inner border, recessed outer bevel, and 4 golden corner notch ticks.
  */
-.bof-frame {
+.bof-frame,
+.bof-window {
   position: relative;
-  border: 1px solid var(--wiki-border);
-  border-radius: 2px;
-  box-shadow: inset 0 0 0 1px var(--wiki-border-inner);
+  border: 1px solid var(--bof-window-border-outer);
+  border-radius: 4px;
+  background-color: var(--wiki-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--sl-color-bg),
+    inset 0 0 0 2px color-mix(in srgb, var(--bof-window-border-inner) 52%, transparent),
+    inset 0 1px 0 2px var(--bof-window-bevel-hi),
+    inset 0 -1px 0 2px var(--bof-window-bevel-lo),
+    var(--sl-shadow-sm);
   background-image:
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
-    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick));
-  background-repeat: no-repeat;
+    /* 4 corner pixel/rivet L-notches */
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    linear-gradient(var(--bof-window-rivet), var(--bof-window-rivet)),
+    /* Subtle 16px PS1 window weave + vertical gradient */
+    repeating-linear-gradient(
+      135deg,
+      var(--bof-window-grain) 0 1px,
+      transparent 1px 8px
+    ),
+    linear-gradient(180deg, var(--bof-window-grad-top), var(--bof-window-grad-bot));
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat,
+    no-repeat, no-repeat, no-repeat, no-repeat,
+    repeat, no-repeat;
   background-origin: padding-box;
   background-clip: padding-box;
   background-size:
-    10px 1.5px, 1.5px 10px,
-    10px 1.5px, 1.5px 10px,
-    10px 1.5px, 1.5px 10px,
-    10px 1.5px, 1.5px 10px;
+    11px 1.5px, 1.5px 11px,
+    11px 1.5px, 1.5px 11px,
+    11px 1.5px, 1.5px 11px,
+    11px 1.5px, 1.5px 11px,
+    16px 16px, 100% 100%;
   background-position:
-    0 0, 0 0,
-    100% 0, 100% 0,
-    0 100%, 0 100%,
-    100% 100%, 100% 100%;
+    1px 1px, 1px 1px,
+    calc(100% - 1px) 1px, calc(100% - 1px) 1px,
+    1px calc(100% - 1px), 1px calc(100% - 1px),
+    calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) calc(100% - 1px),
+    0 0, 0 0;
+}
+
+/* Reusable BOF3 pixel-bevel HP / AP / EXP gauge bars */
+.bof-gauge {
+  position: relative;
+  height: 7px;
+  width: 100%;
+  border-radius: 1px;
+  background-color: var(--bof-gauge-track);
+  border: 1px solid var(--bof-gauge-border);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.bof-gauge__fill {
+  display: block;
+  height: 100%;
+  border-radius: 0;
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.bof-gauge__fill--hp {
+  background: linear-gradient(90deg, var(--bof-hp-start), var(--bof-hp-end));
+}
+
+.bof-gauge__fill--ap {
+  background: linear-gradient(90deg, var(--bof-ap-start), var(--bof-ap-end));
+}
+
+.bof-gauge__fill--exp {
+  background: linear-gradient(90deg, var(--bof-exp-start), var(--bof-exp-end));
+}
+
+/* Classic golden BOF3 downward continuation triangle marker */
+.bof-dialog-tri {
+  display: inline-block;
+  font-size: 0.62rem;
+  line-height: 1;
+  color: var(--bof-dialog-tri);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  animation: bof-tri-bob 1.5s ease-in-out infinite;
+}
+
+@keyframes bof-tri-bob {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translateY(2px);
+    opacity: 1;
+  }
 }
 
 /* Global accessible focus ring */
@@ -52,22 +136,29 @@ html[data-has-hero] .main-frame {
   border-radius: 2px;
 }
 
-/* Header bar & reading-progress hairline */
+/* Header bar & HP/AP/EXP reading-progress gauge rail */
 header.header {
   background-color: var(--wiki-header-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--wiki-border);
+  border-bottom: 1px solid var(--wiki-border-strong);
+  box-shadow: 0 1px 0 var(--sl-color-hairline-shade);
 }
 
 header.header::after {
   content: '';
   position: absolute;
   inset-inline-start: 0;
-  inset-block-end: -1px;
-  height: 2px;
+  inset-block-end: -2px;
+  height: 3px;
   width: 100%;
-  background: linear-gradient(90deg, var(--sl-color-accent), var(--chrysm-amber));
+  background: linear-gradient(
+    90deg,
+    var(--bof-hp-start) 0%,
+    var(--bof-ap-end) 52%,
+    var(--bof-exp-end) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transform-origin: left center;
   transform: scaleX(var(--scroll-progress, 0));
   pointer-events: none;
@@ -76,20 +167,21 @@ header.header::after {
 }
 
 html[data-scrolled] header.header::after {
-  opacity: 0.92;
+  opacity: 0.96;
 }
 
 /* Refined search trigger inside header */
 header.header site-search button[data-open-modal] {
-  border-color: var(--wiki-border);
+  border-color: var(--wiki-border-strong);
   background-color: var(--wiki-surface);
   color: var(--sl-color-gray-3);
   border-radius: var(--wiki-radius);
+  box-shadow: inset 0 1px 0 var(--bof-window-bevel-hi);
   transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
 }
 
 header.header site-search button[data-open-modal]:hover {
-  border-color: var(--wiki-border-strong);
+  border-color: var(--sl-color-accent);
   color: var(--sl-color-white);
   background-color: var(--wiki-surface-raised);
 }
@@ -103,7 +195,7 @@ header.header site-search kbd {
 
 header.header site-search kbd > kbd {
   padding: 0.08rem 0.3rem;
-  border-radius: 3px;
+  border-radius: 2px;
   background-color: var(--wiki-surface-raised);
   border: 1px solid var(--wiki-border);
   color: var(--sl-color-gray-3);
@@ -113,17 +205,29 @@ header.header site-search kbd > kbd {
 }
 
 /* Mobile menu toggle button (matches splash mobile menu trigger) */
-starlight-menu-button button[aria-expanded] {
-  background-color: var(--wiki-surface);
-  border: 1px solid var(--wiki-border);
-  color: var(--sl-color-white);
-  box-shadow: none;
-  border-radius: var(--wiki-radius);
+starlight-menu-button button[aria-expanded],
+starlight-menu-button button {
+  background-color: var(--wiki-surface) !important;
+  border: 1px solid var(--wiki-border-strong) !important;
+  color: var(--sl-color-white) !important;
+  box-shadow: inset 0 1px 0 var(--bof-window-bevel-hi) !important;
+  border-radius: var(--wiki-radius) !important;
 }
 
-starlight-menu-button button[aria-expanded]:hover {
-  border-color: var(--wiki-border-strong);
-  background-color: var(--wiki-surface-raised);
+starlight-menu-button button[aria-expanded]:hover,
+starlight-menu-button button:hover {
+  border-color: var(--sl-color-accent) !important;
+  background-color: var(--wiki-surface-raised) !important;
+}
+
+/* Expressive Code blocks: subtle BOF3 window bevel */
+.sl-markdown-content .expressive-code .frame {
+  border: 1px solid var(--bof-window-border-outer);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px var(--wiki-border-inner),
+    var(--sl-shadow-sm);
+  overflow: hidden;
 }
 
 /* Content panels: tighten divider between PageTitle panel and body */
@@ -139,19 +243,20 @@ starlight-menu-button button[aria-expanded]:hover {
   padding-top: 1.65rem;
 }
 
-/* Splash page drops extra sidebar offset padding and aligns cleanly */
 [data-has-hero] .content-panel {
   padding-top: 0;
   border-top: 0;
 }
 
-/* Sidebar pane */
+/* Sidebar pane: BOF3 vertical command drawer */
 .sidebar-pane {
   background-color: var(--sl-color-bg-sidebar);
-  border-inline-end-color: var(--wiki-border);
+  background-image: linear-gradient(180deg, var(--sl-color-bg-nav), var(--sl-color-bg-sidebar));
+  border-inline-end-color: var(--wiki-border-strong);
+  box-shadow: inset -1px 0 0 var(--wiki-border-inner);
 }
 
-/* Right-hand table of contents */
+/* Right-hand table of contents with BOF3 selection cursor */
 .right-sidebar {
   border-inline-start-color: var(--wiki-border);
 }
@@ -162,28 +267,51 @@ starlight-menu-button button[aria-expanded]:hover {
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--sl-color-gray-3);
+  color: var(--chrysm-amber-high);
   margin-bottom: 0.65rem;
 }
 
 .right-sidebar-panel a {
+  position: relative;
   font-size: 0.8125rem;
   line-height: 1.42;
   color: var(--sl-color-gray-3);
-  border-inline-start: 1px solid transparent;
-  padding-inline-start: 0.65rem;
+  border-inline-start: 2px solid transparent;
+  padding-inline-start: 0.8rem;
   padding-block: 0.24rem;
   transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.right-sidebar-panel a::before {
+  content: '▸';
+  position: absolute;
+  inset-inline-start: 0.2rem;
+  color: var(--chrysm-amber);
+  font-size: 0.72rem;
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
 }
 
 .right-sidebar-panel a:hover {
   color: var(--sl-color-white);
 }
 
+.right-sidebar-panel a:hover::before {
+  opacity: 0.85;
+  transform: translateX(0);
+}
+
 .right-sidebar-panel a[aria-current='true'] {
   color: var(--sl-color-text-accent);
   border-inline-start-color: var(--sl-color-accent);
-  font-weight: 550;
+  font-weight: 600;
+}
+
+.right-sidebar-panel a[aria-current='true']::before {
+  opacity: 1;
+  color: var(--bof-dialog-tri);
+  transform: translateX(0);
 }
 
 /* Mobile TOC bar */
@@ -198,18 +326,23 @@ mobile-starlight-toc summary {
   border-bottom-color: var(--wiki-border);
 }
 
-/* Pagination cards */
+/* Pagination cards: BOF3 mini command windows */
 .pagination-links a {
-  border-color: var(--wiki-border);
+  border: 1px solid var(--bof-window-border-outer);
   background-color: var(--wiki-surface);
-  border-radius: var(--wiki-radius);
-  box-shadow: none;
-  transition: border-color 0.14s ease, background-color 0.14s ease;
+  background-image: linear-gradient(180deg, var(--bof-window-grad-top), var(--bof-window-grad-bot));
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px var(--sl-color-bg),
+    inset 0 0 0 2px color-mix(in srgb, var(--bof-window-border-inner) 36%, transparent);
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .pagination-links a:hover {
   border-color: var(--sl-color-accent);
-  background-color: var(--wiki-surface-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--sl-color-bg),
+    inset 0 0 0 2px color-mix(in srgb, var(--sl-color-accent) 55%, transparent);
 }
 
 .pagination-links .link-title {
@@ -228,17 +361,27 @@ mobile-starlight-toc summary {
   header.header::after,
   header.header site-search button[data-open-modal],
   .right-sidebar-panel a,
+  .right-sidebar-panel a::before,
   .pagination-links a {
     transition: none;
+  }
+
+  .bof-dialog-tri {
+    animation: none;
   }
 }
 
 @media print {
+  body {
+    background-image: none;
+  }
+
   header.header::after {
     display: none;
   }
 
-  .bof-frame {
+  .bof-frame,
+  .bof-window {
     background-image: none;
     box-shadow: none;
   }

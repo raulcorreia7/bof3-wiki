@@ -1,17 +1,22 @@
-/* Sticky, scrollable technical data tables with tabular numerals. */
+/* Sticky, scrollable technical data tables styled after BOF3's
+ * equipment, item, and master status windows with tabular numerals.
+ */
 
 .sl-markdown-content .table-wrap {
   max-height: min(78vh, 56rem);
-  margin-block: 1.4rem 1.8rem;
+  margin-block: 1.45rem 1.85rem;
   overflow: auto;
-  border: 1px solid var(--wiki-table-border);
-  border-radius: var(--wiki-radius);
+  border: 1px solid var(--bof-window-border-outer);
+  border-radius: 4px;
   background-color: var(--wiki-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--wiki-border-inner),
+    var(--sl-shadow-sm);
   background-image:
     linear-gradient(to right, var(--wiki-surface) 30%, transparent),
     linear-gradient(to left, var(--wiki-surface) 30%, transparent),
-    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.24), transparent),
-    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.24), transparent);
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.28), transparent),
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.28), transparent);
   background-repeat: no-repeat;
   background-size: 1.75rem 100%, 1.75rem 100%, 0.65rem 100%, 0.65rem 100%;
   background-position: 0 0, 100% 0, 0 0, 100% 0;
@@ -30,7 +35,7 @@
 }
 
 .sl-markdown-content .table-wrap :is(th, td) {
-  padding: 0.52rem 0.85rem !important;
+  padding: 0.54rem 0.85rem !important;
   border-bottom: 1px solid var(--wiki-table-border);
   border-inline-end: 1px solid transparent;
   vertical-align: top;
@@ -41,13 +46,16 @@
   top: 0;
   z-index: 2;
   background-color: var(--wiki-table-head);
-  color: var(--sl-color-gray-1);
-  box-shadow: 0 1px 0 var(--wiki-border-strong);
+  background-image: linear-gradient(180deg, var(--bof-window-grad-top), var(--wiki-table-head));
+  color: var(--sl-color-white);
+  box-shadow:
+    inset 0 1px 0 var(--bof-window-bevel-hi),
+    0 2px 0 color-mix(in srgb, var(--chrysm-amber) 55%, var(--wiki-border-strong));
   border-bottom: 0;
   font-family: var(--__sl-font-mono);
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -58,6 +66,10 @@
 
 .sl-markdown-content .table-wrap tbody tr:hover td {
   background-color: var(--wiki-table-hover);
+}
+
+.sl-markdown-content .table-wrap tbody tr:hover td:first-child {
+  box-shadow: inset 2px 0 0 var(--chrysm-amber);
 }
 
 .sl-markdown-content .table-wrap tbody tr:last-child td {
@@ -118,5 +130,6 @@
     max-height: none;
     overflow: visible;
     background-image: none;
+    box-shadow: none;
   }
 }

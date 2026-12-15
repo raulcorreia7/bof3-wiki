@@ -1,0 +1,127 @@
+---
+interface Props {
+  variant?: 'compact' | 'labeled';
+}
+
+const { variant = 'compact' } = Astro.props;
+
+const STYLES = [
+  { id: 'sapphire', label: 'Sapphire', swatch: '#1d4596', rim: '#84e0fc' },
+  { id: 'slate', label: 'Slate', swatch: '#2b3444', rim: '#78e0dd' },
+  { id: 'chrysm', label: 'Chrysm', swatch: '#144c4d', rim: '#82f2dc' },
+  { id: 'crimson', label: 'Crimson', swatch: '#6d1e33', rim: '#ffd08c' },
+] as const;
+---
+
+<div
+  class:list={['bof-win-switcher', `bof-win-switcher--${variant}`]}
+  role="group"
+  aria-label="Breath of Fire III window style"
+>
+  {variant === 'labeled' && <span class="bof-win-switcher__label">Window</span>}
+  <div class="bof-win-switcher__track">
+    {STYLES.map((style) => (
+      <button
+        type="button"
+        class="bof-win-btn"
+        data-bof-window-btn={style.id}
+        aria-pressed={style.id === 'sapphire' ? 'true' : 'false'}
+        title={`Window style: ${style.label}`}
+        aria-label={`Window style: ${style.label}`}
+      >
+        <span
+          class="bof-win-btn__swatch"
+          style={`--swatch-bg: ${style.swatch}; --swatch-rim: ${style.rim};`}
+          aria-hidden="true"
+        ></span>
+        {variant === 'labeled' && <span class="bof-win-btn__text">{style.label}</span>}
+      </button>
+    ))}
+  </div>
+</div>
+
+<style>
+  .bof-win-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .bof-win-switcher__label {
+    font-family: var(--__sl-font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+
+  .bof-win-switcher__track {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    padding: 0.18rem;
+    border: 1px solid var(--wiki-border-strong);
+    border-radius: var(--wiki-radius);
+    background-color: var(--wiki-surface);
+    box-shadow: inset 0 1px 0 var(--bof-window-bevel-hi);
+  }
+
+  .bof-win-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    padding: 0.18rem 0.22rem;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .bof-win-switcher--labeled .bof-win-btn {
+    padding: 0.24rem 0.48rem;
+  }
+
+  .bof-win-btn:hover {
+    background-color: var(--wiki-surface-hover);
+    color: var(--sl-color-white);
+  }
+
+  .bof-win-btn[aria-pressed='true'] {
+    border-color: var(--bof-window-rivet);
+    background-color: var(--wiki-surface-raised);
+    color: var(--sl-color-white);
+    font-weight: 600;
+  }
+
+  .bof-win-btn__swatch {
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--swatch-bg);
+    border: 1px solid var(--swatch-rim);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+
+  .bof-win-switcher--labeled {
+    flex-wrap: wrap;
+  }
+
+  .bof-win-switcher--labeled .bof-win-switcher__track {
+    flex-wrap: wrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bof-win-btn {
+      transition: none;
+    }
+  }
+</style>
