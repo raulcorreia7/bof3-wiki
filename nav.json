@@ -1,6 +1,6 @@
 [
   {
-    "label": "For gamers",
+    "label": "Play",
     "items": [
       "play/getting-started",
       "play/controls-and-overlay",
@@ -9,11 +9,24 @@
     ]
   },
   {
-    "label": "For modders",
+    "label": "Mod",
     "items": [
       "modding/getting-started",
       "modding/formats-and-tools",
       "modding/save-editing"
+    ]
+  },
+  {
+    "label": "Editing guides",
+    "items": [
+      "guides",
+      "guides/text",
+      "guides/items",
+      "guides/characters",
+      "guides/sound",
+      "guides/maps",
+      "guides/graphics",
+      "guides/saves"
     ]
   },
   {
@@ -70,19 +83,6 @@
       "data/battle",
       "data/field",
       "data/code-map"
-    ]
-  },
-  {
-    "label": "Guides",
-    "items": [
-      "guides",
-      "guides/text",
-      "guides/items",
-      "guides/characters",
-      "guides/sound",
-      "guides/maps",
-      "guides/graphics",
-      "guides/saves"
     ]
   },
   {

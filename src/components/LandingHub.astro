@@ -1,0 +1,89 @@
+---
+import { BASE } from '../lib/ecosystem';
+---
+
+<div class="intent-grid not-content">
+  <article class="intent-card intent-card--teal">
+    <div class="intent-card__meta">
+      <span class="intent-card__num">01 · PLAY</span><span class="sr-only"> — </span><span>NATIVE PC PORTS</span>
+    </div>
+    <h3 class="intent-card__title">Classic → Enhanced</h3>
+    <p class="intent-card__copy">
+      Run your own US retail disc natively on Windows, macOS, and Linux without an emulator. Play
+      console-faithful Classic, or step up to Enhanced for widescreen, shaders, save states, and
+      mod packs.
+    </p>
+    <div class="edition-track" aria-label="Edition progression">
+      <span class="edition-track__step">Retail Disc</span>
+      <span class="edition-track__arrow" aria-hidden="true">→</span>
+      <span class="edition-track__step">Classic</span>
+      <span class="edition-track__arrow" aria-hidden="true">→</span>
+      <span class="edition-track__step edition-track__step--active">Enhanced</span>
+    </div>
+    <ul class="intent-card__links">
+      <li><a href={`${BASE}/play/getting-started/`}>Getting started</a></li>
+      <li><a href={`${BASE}/play/controls-and-overlay/`}>Controls &amp; overlay</a></li>
+      <li><a href={`${BASE}/play/video-and-audio/`}>Video &amp; audio</a></li>
+      <li><a href={`${BASE}/play/saves/`}>Saves &amp; memory cards</a></li>
+    </ul>
+  </article>
+
+  <article class="intent-card intent-card--amber">
+    <div class="intent-card__meta">
+      <span class="intent-card__num">02 · MOD</span><span class="sr-only"> — </span><span>OVERRIDES &amp; MOD PACKS</span>
+    </div>
+    <h3 class="intent-card__title">Loose mods, packs &amp; tools</h3>
+    <p class="intent-card__copy">
+      Drop replacement files into <code>mods/</code> or install <code>.pk4</code> packs from
+      <code>bof3-mods</code> on Enhanced without repacking a disc. Unpack EMI archives, textures,
+      and audio with <code>bof3-tools</code>.
+    </p>
+    <ul class="intent-card__links">
+      <li><a href={`${BASE}/modding/getting-started/`}>Modding with mods/</a></li>
+      <li><a href={`${BASE}/modding/formats-and-tools/`}>Formats &amp; tools</a></li>
+      <li><a href={`${BASE}/modding/save-editing/`}>Save editing</a></li>
+      <li><a href={`${BASE}/guides/`}>Hex editing guides</a></li>
+    </ul>
+  </article>
+
+  <article class="intent-card intent-card--teal">
+    <div class="intent-card__meta">
+      <span class="intent-card__num">03 · REVERSE-ENGINEERING</span><span class="sr-only"> — </span><span>36 SPEC PAGES</span>
+    </div>
+    <h3 class="intent-card__title">Formats, data tables &amp; systems</h3>
+    <p class="intent-card__copy">
+      Every byte layout, RAM window, cooperative callback slot, and runtime state machine read
+      directly from the retail executable and overlays. Unconfirmed claims carry explicit tags.
+    </p>
+    <ul class="intent-card__links">
+      <li><a href={`${BASE}/concepts/architecture/`}>Architecture overview</a></li>
+      <li><a href={`${BASE}/concepts/memory/`}>Memory map</a></li>
+      <li><a href={`${BASE}/systems/phases/`}>Game phases</a></li>
+      <li><a href={`${BASE}/systems/battle/`}>Battle flow</a></li>
+      <li><a href={`${BASE}/formats/emi/`}>EMI container</a></li>
+      <li><a href={`${BASE}/data/records/`}>Game records</a></li>
+    </ul>
+  </article>
+
+  <article class="intent-card intent-card--amber">
+    <div class="intent-card__meta">
+      <span class="intent-card__num">04 · DECOMP</span><span class="sr-only"> — </span><span>CC0 1.0 · C89</span>
+    </div>
+    <h3 class="intent-card__title">428 / 428 PS1 byte-match</h3>
+    <p class="intent-card__copy">
+      <code>bof3-decomp</code> compiles <code>SLUS_004.22</code>, <code>LOGO.EXE</code>, and all
+      426 PlayStation overlays back to the exact retail bytes. Build and contributor guides live in
+      each repository.
+    </p>
+    <ul class="intent-card__links">
+      <li><a href={`${BASE}/data/code-map/`}>Code map</a></li>
+      <li><a href={`${BASE}/data/programs/`}>Programs &amp; overlays</a></li>
+      <li><a href={`${BASE}/appendix/version/`}>Game version &amp; hashes</a></li>
+      <li>
+        <a href="https://github.com/raulcorreia7/bof3-decomp" target="_blank" rel="noopener noreferrer">
+          bof3-decomp repo ↗
+        </a>
+      </li>
+    </ul>
+  </article>
+</div>

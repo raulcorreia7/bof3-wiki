@@ -1,0 +1,331 @@
+/* Landing page (template: splash) layout & bespoke editorial blocks. */
+
+[data-has-hero] .sl-markdown-content {
+  margin-top: 0;
+}
+
+[data-has-hero] .sl-markdown-content > :is(p, ul, ol) {
+  max-width: 68ch;
+}
+
+[data-has-hero] .sl-markdown-content .sl-heading-wrapper.level-h2 {
+  margin-top: 3.5rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--wiki-border);
+}
+
+[data-has-hero] .sl-markdown-content .sl-heading-wrapper.level-h2 h2 {
+  font-size: clamp(1.55rem, 1.3rem + 0.85vw, 2.05rem);
+  font-weight: 500;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Section kickers above landing H2 headings */
+.landing-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 3.5rem;
+}
+
+.landing-section-head + .sl-heading-wrapper,
+.landing-section-head + .sl-heading-wrapper h2,
+.landing-section-head + h2 {
+  margin-top: 0.2rem !important;
+}
+
+.landing-kicker {
+  font-family: var(--__sl-font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--chrysm-amber-high);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.landing-kicker::before {
+  content: '◆';
+  font-size: 0.55rem;
+  color: var(--sl-color-accent);
+}
+
+.landing-lead {
+  color: var(--sl-color-gray-3);
+  font-size: 0.98rem;
+  max-width: 66ch;
+  margin-top: 0.45rem;
+  margin-bottom: 1.35rem;
+}
+
+/* Four-pillar intent hub */
+.intent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+  margin-block: 1.35rem 0.5rem;
+}
+
+.intent-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.4rem 1.5rem 1.35rem;
+  border: 1px solid var(--wiki-border);
+  border-radius: var(--wiki-radius);
+  background-color: var(--wiki-surface);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.intent-card:hover {
+  border-color: var(--wiki-border-strong);
+  background-color: var(--wiki-surface-raised);
+}
+
+.intent-card--teal {
+  border-top: 2px solid var(--sl-color-accent);
+}
+
+.intent-card--amber {
+  border-top: 2px solid var(--chrysm-amber);
+}
+
+.intent-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--__sl-font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+}
+
+.intent-card__num {
+  color: var(--chrysm-amber-high);
+}
+
+.intent-card--teal .intent-card__num {
+  color: var(--sl-color-text-accent);
+}
+
+.intent-card__title {
+  margin: 0 !important;
+  font-family: var(--wiki-font-display) !important;
+  font-size: 1.42rem !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  color: var(--sl-color-white) !important;
+}
+
+.intent-card__copy {
+  margin: 0 !important;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--sl-color-gray-2);
+}
+
+.intent-card__copy code {
+  font-family: var(--__sl-font-mono);
+  font-size: 0.85em;
+  padding: 0.06em 0.34em;
+  border: 1px solid var(--wiki-code-border);
+  border-radius: var(--wiki-radius-sm);
+  background-color: var(--sl-color-bg-inline-code);
+  color: var(--wiki-code-text);
+}
+
+/* Progression track inside Play pillar */
+.edition-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--__sl-font-mono);
+  font-size: 0.72rem;
+  margin-top: 0.1rem;
+}
+
+.edition-track__step {
+  padding: 0.18rem 0.5rem;
+  border: 1px solid var(--wiki-border);
+  border-radius: var(--wiki-radius-sm);
+  background-color: var(--sl-color-bg);
+  color: var(--sl-color-gray-1);
+}
+
+.edition-track__step--active {
+  border-color: var(--wiki-chrysm-border);
+  background-color: var(--wiki-chrysm-tint);
+  color: var(--sl-color-text-accent);
+  font-weight: 600;
+}
+
+.edition-track__arrow {
+  color: var(--sl-color-gray-3);
+}
+
+.intent-card__links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.38rem 0.85rem;
+  list-style: none !important;
+  margin: auto 0 0 !important;
+  padding: 0.85rem 0 0 !important;
+  border-top: 1px solid var(--wiki-border);
+}
+
+.intent-card__links li {
+  margin: 0 !important;
+}
+
+.intent-card__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.855rem;
+  font-weight: 500;
+  color: var(--sl-color-text-accent);
+  text-decoration: none;
+  padding-block: 0.12rem;
+}
+
+.intent-card__links a::before {
+  content: '›';
+  color: var(--chrysm-amber);
+  font-weight: 700;
+  transition: transform 0.14s ease;
+}
+
+.intent-card__links a:hover {
+  color: var(--sl-color-white);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.intent-card__links a:hover::before {
+  transform: translateX(2px);
+}
+
+/* Quick-reference compact 6-card grid */
+.qref-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-block: 1.25rem 0.5rem;
+}
+
+.qref-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--wiki-border);
+  border-radius: var(--wiki-radius);
+  background-color: var(--wiki-surface);
+  text-decoration: none !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.qref-card:hover {
+  border-color: var(--sl-color-accent);
+  background-color: var(--wiki-surface-raised);
+}
+
+.qref-card__tag {
+  font-family: var(--__sl-font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--wiki-addr-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.qref-card__title {
+  font-family: var(--wiki-font-display);
+  font-size: 1.12rem;
+  font-weight: 500;
+  color: var(--sl-color-white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.qref-card__arrow {
+  font-family: var(--__sl-font-mono);
+  font-size: 0.8rem;
+  color: var(--sl-color-gray-3);
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.qref-card:hover .qref-card__arrow {
+  color: var(--sl-color-text-accent);
+  transform: translateX(2px);
+}
+
+.qref-card__desc {
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: var(--sl-color-gray-3);
+}
+
+/* Legal notice colophon box on landing page */
+.legal-box {
+  margin-top: 1.25rem;
+  padding: 1.05rem 1.25rem;
+  border: 1px solid var(--wiki-border);
+  border-inline-start: 2px solid var(--chrysm-amber);
+  border-radius: var(--wiki-radius);
+  background-color: var(--wiki-surface);
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: var(--sl-color-gray-2);
+}
+
+.legal-box p {
+  margin: 0 !important;
+  max-width: none !important;
+}
+
+@media (max-width: 62rem) {
+  .qref-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 50rem) {
+  .intent-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .intent-card {
+    padding: 1.15rem 1.15rem 1.1rem;
+  }
+
+  .qref-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 28rem) {
+  .intent-card__links {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intent-card,
+  .intent-card__links a::before,
+  .qref-card,
+  .qref-card__arrow {
+    transition: none;
+  }
+}

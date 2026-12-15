@@ -1,139 +1,114 @@
 ---
 title: "Breath of Fire III wiki"
-description: "Plain-English guides for playing, modding and developing Breath of Fire III (US, PlayStation), plus complete file-format and runtime specifications."
+description: "Guides for playing, modding, and developing Breath of Fire III (US, PlayStation), plus complete file-format and runtime specifications."
 template: splash
 sidebar:
   label: Overview
 hero:
-  tagline: Play Breath of Fire III natively on modern PCs, mod its archives without repacking a disc, or explore every byte of the PlayStation release.
-  actions:
-    - text: Play on PC
-      link: ./play/getting-started/
-      icon: right-arrow
-    - text: Explore the specs
-      link: ./concepts/architecture/
-      variant: minimal
+  tagline: Play your legal US PlayStation disc natively on modern PCs, override archives without repacking an ISO, or inspect every verified byte of SLUS-00422.
 ---
 
-import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+import LandingHub from "../../components/LandingHub.astro";
+import QuickRef from "../../components/QuickRef.astro";
+import EditionMatrix from "../../components/EditionMatrix.astro";
 
-This wiki covers the entire *Breath of Fire III* (US, PlayStation, `SLUS-00422`) project. Whether
-you want to play your legal retail disc on a modern PC, swap textures and audio without repacking an
-ISO, contribute to the decompilation or native 64-bit port, or look up exact binary layouts, start
-from your section below.
+<div class="landing-section-head">
+  <span class="landing-kicker">Entry hub</span>
+</div>
 
 ## Choose your path
 
-<CardGrid>
-  <LinkCard
-    title="For gamers"
-    description="Set up your retail disc, configure controls and button glyphs, pick a visual preset, tune audio latency, and manage save states and memory cards."
-    href="./play/getting-started/"
-  />
-  <LinkCard
-    title="For modders"
-    description="Drop loose replacement files into mods/ without repacking a .cue image, inspect EMI archives with bof3-tools, and edit exported TOML or JSON saves."
-    href="./modding/getting-started/"
-  />
-  <LinkCard
-    title="For developers"
-    description="Build the 428/428 byte-matching C89 decompilation and the native port: the guides live in each repository."
-    href="https://github.com/raulcorreia7/bof3-decomp"
-  />
-  <LinkCard
-    title="Game specifications"
-    description="Read the deep PlayStation reference: memory map, scheduler, systems, file formats, RAM tables, and verified record layouts."
-    href="./concepts/architecture/"
-  />
-</CardGrid>
+This wiki covers the *Breath of Fire III* (US, PlayStation, `SLUS-00422`) ecosystem: native PC
+ports, modding workflows, the 428/428 byte-matching decompilation, and exact binary layouts. Pick
+the track that matches what you want to build or play.
 
-## How the repositories fit together
+<LandingHub />
 
-The project is split into focused repositories, pinned together under the `bof3` meta-repo so every
-piece stays testable on its own.
+<div class="landing-section-head">
+  <span class="landing-kicker">High-frequency specs</span>
+</div>
+
+## Quick reference
+
+Jump straight to the tables, containers, and memory windows cited most often across the codebase.
+
+<QuickRef />
+
+<div class="landing-section-head">
+  <span class="landing-kicker">Editions</span>
+</div>
+
+## Compare editions
+
+Select an edition below to highlight its stack, renderer, modding surface, and license side by side.
+For most players, **Enhanced** is the right starting point; **Classic** keeps console rules and 4:3
+output untouched.
+
+<EditionMatrix />
+
+<div class="landing-section-head">
+  <span class="landing-kicker">Repository map</span>
+</div>
+
+## Architecture overview
+
+The project splits into focused public repositories so each layer builds and tests on its own. Click
+the diagram to inspect it full-size.
 
 ```mermaid
 flowchart TD
-    meta["bof3 (meta-repo)"]
-    decomp["bof3-decomp (428/428 PS1 C89)"]
-    classic["bof3-classic (console-faithful port)"]
-    enhanced["bof3-enhanced (PC features and mods)"]
-    openbof3["openbof3 (C++23 EnTT engine)"]
-    player["bof3-player (PS1 audio player)"]
-    tools["bof3-tools (CLI and GUI editor)"]
-    status["bof3-status (progress dashboard)"]
-    wiki["bof3-wiki (guides and specs)"]
+    decomp["bof3-decomp<br/>428/428 PS1 C89"]
+    classic["bof3-classic<br/>faithful PC port"]
+    enhanced["bof3-enhanced<br/>PC features & mods"]
+    mods["bof3-mods<br/>public mod releases"]
+    tools["bof3-tools<br/>CLI & GUI editor"]
+    player["bof3-player<br/>PS1 audio player"]
+    wiki["bof3-wiki<br/>guides & specs"]
 
-    meta --> decomp
-    meta --> player
-    meta --> status
-    meta --> wiki
-    meta --> openbof3
-    decomp --> tools
     decomp --> classic
     decomp --> enhanced
-    decomp --> status
+    decomp --> tools
+    enhanced --> mods
+    wiki -. "documents" .-> decomp
+    wiki -. "documents" .-> player
 ```
 
 | Repository | Role |
 | --- | --- |
-| `bof3` | Workspace meta-repo that pins every submodule and provides shared `make` targets |
-| `bof3-decomp` | Byte-matching C89 decompilation of all 428 PlayStation code images (`SLUS_004.22`, `LOGO.EXE` and 426 overlays) |
-| `bof3-classic` | Native 64-bit desktop port of `bof3-decomp` that keeps the original console presentation and rules |
-| `bof3-enhanced` | Native 64-bit C++23 port built from `bof3-decomp` with widescreen, visual presets, overlay, save states and mod packs |
-| `openbof3` | C++23 EnTT engine, public SDK and ground-up *Breath of Fire III* reimplementation |
-| `bof3-player` | Standalone disc audio player (VAB, SEQ/SEP and XA) |
-| `bof3-tools` | Rust CLI (`bof3`) and desktop GUI editor (`bof3-edit`) for inspecting, unpacking and repacking discs, EMI archives, textures and audio |
-| `bof3-status` | Live progress dashboard tracking decompilation coverage and matching status |
-| `bof3-wiki` | This documentation hub: player, modder and developer guides plus the complete PS1 specifications |
+| [`bof3-decomp`](https://github.com/raulcorreia7/bof3-decomp) | Byte-matching C89 decompilation of all 428 PlayStation code images (`SLUS_004.22`, `LOGO.EXE`, and 426 overlays) |
+| [`bof3-classic`](https://github.com/raulcorreia7/bof3-classic) | Native desktop port of `bof3-decomp` that keeps console presentation and rules |
+| [`bof3-enhanced`](https://github.com/raulcorreia7/bof3-enhanced) | Native C++23 port built from `bof3-decomp` with widescreen, visual presets, overlay, save states, and mod packs |
+| [`bof3-mods`](https://github.com/raulcorreia7/bof3-mods) | Public mod pack releases for `bof3-enhanced` |
+| [`bof3-tools`](https://github.com/raulcorreia7/bof3-tools) | Rust CLI (`bof3`) and GUI editor (`bof3-edit`) for discs, EMI archives, textures, and audio |
+| [`bof3-player`](https://github.com/raulcorreia7/bof3-player) | Standalone disc audio player (VAB, SEQ/SEP, and XA) |
+| [`bof3-wiki`](https://github.com/raulcorreia7/bof3-wiki) | This documentation hub: player and modder guides plus the complete PS1 specifications |
 
-## Sitemap
-
-<CardGrid>
-  <Card title="For gamers" icon="rocket">
-    Getting started with your retail disc, controls, pause overlay, visual presets, audio latency,
-    save states, rewind, fast-forward and save export/import.
-  </Card>
-  <Card title="For modders" icon="puzzle">
-    Loose file overrides in `mods/`, EMI/LZ77/TIM/VAB format overview, `bof3-tools` workflows and
-    TOML/JSON save editing.
-  </Card>
-  <Card title="For developers" icon="laptop">
-    The decompilation and port repositories carry their own build, architecture and contributing
-    guides.
-  </Card>
-  <Card title="Concepts and systems" icon="setting">
-    PlayStation notation, memory map, frame loop, scheduler, loader, boot, phases, scenario, areas,
-    battle, UI, rendering, audio and saving.
-  </Card>
-  <Card title="Formats and data tables" icon="document">
-    Exact byte layouts for the disc, EMI containers, LZ77, executables, graphics, sprites, areas,
-    audio, STR/XA streams, saves and RAM tables.
-  </Card>
-  <Card title="Guides and appendix" icon="open-book">
-    Task-by-task hex editing guides for text, items, characters, sound, maps, graphics and saves,
-    plus the glossary, version hashes, coverage and sources.
-  </Card>
-</CardGrid>
+<div class="landing-section-head">
+  <span class="landing-kicker">Task index</span>
+</div>
 
 ## Start with your goal
 
 | You want to | Start here |
 | --- | --- |
-| Play the game on PC with your retail disc | [Getting started (For gamers)](./play/getting-started/) |
-| Rebind controls, use save states, rewind or the `F8` HUD | [Controls and overlay](./play/controls-and-overlay/) |
-| Switch between `Faithful`, `Sharp`, `Smooth` and `CRT` | [Video and audio](./play/video-and-audio/) |
+| Play the game on PC with your retail disc | [Getting started](./play/getting-started/) |
+| Rebind controls, use save states, rewind, or open the `F8` HUD | [Controls and overlay](./play/controls-and-overlay/) |
+| Switch between `Faithful`, `Sharp`, `Smooth`, and `CRT` | [Video and audio](./play/video-and-audio/) |
 | Export or import a save as TOML or JSON | [Saves and memory cards](./play/saves/) |
 | Override game files without repacking `.cue`/`.bin` | [Modding with `mods/`](./modding/getting-started/) |
 | Unpack EMI archives, textures, or audio with `bof3-tools` | [Formats and tools](./modding/formats-and-tools/) |
+| Edit text, items, characters, sound, maps, graphics, or saves | [Edit the game](./guides/) |
 | Build `bof3-decomp` and verify all 428 images | [bof3-decomp README](https://github.com/raulcorreia7/bof3-decomp#readme) |
-| Understand the Enhanced port's layers | [bof3-enhanced docs](https://github.com/raulcorreia7/bof3-enhanced/tree/main/docs) |
-| Open a pull request | [Contributing to bof3-decomp](https://github.com/raulcorreia7/bof3-decomp?tab=contributing-ov-file) |
-| Look up a binary layout, RAM table or PS1 system | [Architecture overview](./concepts/architecture/) and [Notation](./concepts/notation/) |
+| Read the Enhanced port architecture and pack docs | [bof3-enhanced docs](https://github.com/raulcorreia7/bof3-enhanced/tree/main/docs) |
+| Look up a binary layout, RAM table, or PS1 system | [Architecture overview](./concepts/architecture/) and [Notation](./concepts/notation/) |
 
 ## Legal notice
 
-This site holds no game data, disc images, executables or game assets. You must supply your own
-legal copy of the US PlayStation release (`SLUS-00422`; checksums are listed on
-[Game version](./appendix/version/)). *Breath of Fire* belongs to Capcom, and PlayStation belongs to
-Sony. This project is independent and is not affiliated with or endorsed by either company.
+<div class="legal-box">
+
+This site holds no game data, disc images, executables, or retail assets. Supply your own legal copy
+of the US PlayStation release (`SLUS-00422`; checksums live on [Game version](./appendix/version/)).
+*Breath of Fire* is a Capcom trademark, and PlayStation belongs to Sony. This fan project is
+independent and is not affiliated with or endorsed by either company.
+
+</div>

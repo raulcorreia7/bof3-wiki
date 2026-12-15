@@ -1,0 +1,232 @@
+/* Editorial typography, links, inline code pills, and prose rhythm. */
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--sl-color-bg);
+  color: var(--sl-color-text);
+  font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+/* Display serif headings */
+.sl-markdown-content :is(h1, h2, h3),
+h1#_top {
+  font-family: var(--wiki-font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+  color: var(--sl-color-white);
+}
+
+/* Prose keeps a readable line length; tables, code, and diagrams span the column. */
+.sl-markdown-content > :is(p, ul, ol, dl, blockquote) {
+  max-width: var(--wiki-measure);
+}
+
+/* The first paragraph of a docs page acts as its editorial deck. */
+[data-has-sidebar] .sl-markdown-content > p:first-child {
+  font-size: 1.09rem;
+  line-height: 1.66;
+  color: var(--sl-color-gray-1);
+  max-width: 66ch;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  margin-top: 2.85rem;
+  padding-bottom: 0.42rem;
+  border-bottom: 1px solid var(--wiki-border);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 h2 {
+  margin-top: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.sl-markdown-content h2 {
+  margin-top: 2.85rem;
+  padding-bottom: 0.42rem;
+  font-size: clamp(1.48rem, 1.25rem + 0.7vw, 1.85rem);
+  font-weight: 500;
+  border-bottom: 1px solid var(--wiki-border);
+}
+
+.sl-markdown-content h3 {
+  margin-top: 2rem;
+  font-size: clamp(1.18rem, 1.08rem + 0.35vw, 1.38rem);
+  font-weight: 500;
+}
+
+.sl-markdown-content h4 {
+  margin-top: 1.5rem;
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--sl-color-gray-1);
+}
+
+.sl-markdown-content li + li {
+  margin-top: 0.34em;
+}
+
+.sl-markdown-content ul > li::marker {
+  color: var(--sl-color-accent);
+}
+
+.sl-markdown-content ol > li::marker {
+  color: var(--chrysm-amber);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Links */
+.sl-markdown-content a:not([class]) {
+  color: var(--sl-color-text-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--wiki-chrysm-border);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.14s ease, text-decoration-color 0.14s ease;
+}
+
+.sl-markdown-content a:not([class]):hover {
+  color: var(--sl-color-white);
+  text-decoration-color: var(--sl-color-accent);
+}
+
+/* Blockquotes */
+.sl-markdown-content blockquote {
+  border-inline-start: 2px solid var(--chrysm-amber);
+  padding: 0.35rem 0 0.35rem 1.15rem;
+  color: var(--sl-color-gray-1);
+  font-style: italic;
+}
+
+/* Inline code pills and semantic token variants tagged by public/wiki.js */
+.sl-markdown-content code:not(pre code):not(:where(.not-content *)) {
+  padding: 0.08em 0.38em;
+  border: 1px solid var(--wiki-code-border);
+  border-radius: var(--wiki-radius-sm);
+  background-color: var(--sl-color-bg-inline-code);
+  color: var(--wiki-code-text);
+  font-size: 0.855em;
+  font-weight: 450;
+  line-height: 1.35;
+  vertical-align: baseline;
+  word-break: break-word;
+}
+
+.sl-markdown-content code[data-code='addr']:not(pre code) {
+  background-color: var(--wiki-addr-bg);
+  border-color: var(--wiki-addr-border);
+  color: var(--wiki-addr-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sl-markdown-content code[data-code='sym']:not(pre code) {
+  background-color: var(--wiki-sym-bg);
+  border-color: var(--wiki-sym-border);
+  color: var(--wiki-sym-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-markdown-content code[data-code='type']:not(pre code) {
+  background-color: var(--wiki-type-bg);
+  border-color: var(--wiki-type-border);
+  color: var(--wiki-type-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sl-markdown-content code[data-code='tag-inferred']:not(pre code),
+.sl-markdown-content code[data-code='tag-unknown']:not(pre code) {
+  font-size: 0.76em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.1em 0.42em;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+
+.sl-markdown-content code[data-code='tag-inferred']:not(pre code) {
+  background-color: var(--chrysm-amber-low);
+  border-color: var(--chrysm-amber-border);
+  color: var(--chrysm-amber-high);
+}
+
+.sl-markdown-content code[data-code='tag-unknown']:not(pre code) {
+  background-color: var(--wiki-rose-bg);
+  border-color: var(--wiki-rose-border);
+  color: var(--wiki-rose-text);
+}
+
+/* Keep headings clean when they contain inline code */
+.sl-markdown-content :is(h2, h3, h4) code:not(pre code) {
+  font-size: 0.78em;
+  font-family: var(--__sl-font-mono);
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+/* Source: lines immediately below C struct blocks */
+.sl-markdown-content p.wiki-source-line {
+  margin-top: -0.4rem;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
+  font-family: var(--__sl-font-mono);
+}
+
+.sl-markdown-content p.wiki-source-line code {
+  font-size: 0.96em;
+}
+
+/* Copy link feedback on headings */
+.sl-heading-wrapper .sl-anchor-link {
+  color: var(--sl-color-gray-3);
+  transition: color 0.14s ease, opacity 0.14s ease;
+}
+
+.sl-heading-wrapper .sl-anchor-link:hover {
+  color: var(--sl-color-text-accent);
+}
+
+.sl-anchor-link[data-copied]::after {
+  content: 'Copied';
+  margin-inline-start: 0.45rem;
+  padding: 0.08rem 0.38rem;
+  border: 1px solid var(--wiki-chrysm-border);
+  border-radius: var(--wiki-radius-sm);
+  background: var(--wiki-chrysm-tint);
+  font-family: var(--__sl-font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--sl-color-text-accent);
+}
+
+/* Expressive Code block spacing */
+.sl-markdown-content .expressive-code {
+  margin-block: 1.35rem 1.55rem;
+}
+
+/* Horizontal rules */
+.sl-markdown-content hr {
+  border: 0;
+  border-top: 1px solid var(--wiki-border);
+  margin-block: 2.2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-markdown-content a:not([class]),
+  .sl-heading-wrapper .sl-anchor-link {
+    transition: none;
+  }
+}

@@ -1,0 +1,245 @@
+/* Site chrome: BOF3 menu-frame motif, header, sidebar, TOC, content panels, focus polish. */
+
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Full-bleed subtle ambient gradient on splash pages (no boxed seam, no overflow) */
+html[data-has-hero] .main-frame {
+  background-image:
+    radial-gradient(ellipse 46% 36rem at 18% 10rem, var(--wiki-hero-glow-teal), transparent 72%),
+    radial-gradient(ellipse 38% 32rem at 82% 14rem, var(--wiki-hero-glow-amber), transparent 72%);
+  background-repeat: no-repeat;
+}
+
+/* Subtle BOF3 menu-frame inspired hairline border with crisp corner L-ticks.
+ * Applied selectively to focal containers (hero plate, provenance strip, diagrams, matrix).
+ */
+.bof-frame {
+  position: relative;
+  border: 1px solid var(--wiki-border);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--wiki-border-inner);
+  background-image:
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick));
+  background-repeat: no-repeat;
+  background-origin: padding-box;
+  background-clip: padding-box;
+  background-size:
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px;
+  background-position:
+    0 0, 0 0,
+    100% 0, 100% 0,
+    0 100%, 0 100%,
+    100% 100%, 100% 100%;
+}
+
+/* Global accessible focus ring */
+:where(a, button, summary, select, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Header bar & reading-progress hairline */
+header.header {
+  background-color: var(--wiki-header-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--wiki-border);
+}
+
+header.header::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: -1px;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--sl-color-accent), var(--chrysm-amber));
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+html[data-scrolled] header.header::after {
+  opacity: 0.92;
+}
+
+/* Refined search trigger inside header */
+header.header site-search button[data-open-modal] {
+  border-color: var(--wiki-border);
+  background-color: var(--wiki-surface);
+  color: var(--sl-color-gray-3);
+  border-radius: var(--wiki-radius);
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+header.header site-search button[data-open-modal]:hover {
+  border-color: var(--wiki-border-strong);
+  color: var(--sl-color-white);
+  background-color: var(--wiki-surface-raised);
+}
+
+header.header site-search kbd {
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+  gap: 0.2rem;
+}
+
+header.header site-search kbd > kbd {
+  padding: 0.08rem 0.3rem;
+  border-radius: 3px;
+  background-color: var(--wiki-surface-raised);
+  border: 1px solid var(--wiki-border);
+  color: var(--sl-color-gray-3);
+  font-family: var(--__sl-font-mono);
+  font-size: 0.66rem;
+  line-height: 1.2;
+}
+
+/* Mobile menu toggle button (matches splash mobile menu trigger) */
+starlight-menu-button button[aria-expanded] {
+  background-color: var(--wiki-surface);
+  border: 1px solid var(--wiki-border);
+  color: var(--sl-color-white);
+  box-shadow: none;
+  border-radius: var(--wiki-radius);
+}
+
+starlight-menu-button button[aria-expanded]:hover {
+  border-color: var(--wiki-border-strong);
+  background-color: var(--wiki-surface-raised);
+}
+
+/* Content panels: tighten divider between PageTitle panel and body */
+.content-panel {
+  border-top-color: var(--wiki-border);
+}
+
+[data-has-sidebar] .content-panel:first-of-type {
+  padding-bottom: 1.25rem;
+}
+
+[data-has-sidebar] .content-panel + .content-panel {
+  padding-top: 1.65rem;
+}
+
+/* Splash page drops extra sidebar offset padding and aligns cleanly */
+[data-has-hero] .content-panel {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Sidebar pane */
+.sidebar-pane {
+  background-color: var(--sl-color-bg-sidebar);
+  border-inline-end-color: var(--wiki-border);
+}
+
+/* Right-hand table of contents */
+.right-sidebar {
+  border-inline-start-color: var(--wiki-border);
+}
+
+.right-sidebar-panel h2 {
+  font-family: var(--__sl-font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+  margin-bottom: 0.65rem;
+}
+
+.right-sidebar-panel a {
+  font-size: 0.8125rem;
+  line-height: 1.42;
+  color: var(--sl-color-gray-3);
+  border-inline-start: 1px solid transparent;
+  padding-inline-start: 0.65rem;
+  padding-block: 0.24rem;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.right-sidebar-panel a:hover {
+  color: var(--sl-color-white);
+}
+
+.right-sidebar-panel a[aria-current='true'] {
+  color: var(--sl-color-text-accent);
+  border-inline-start-color: var(--sl-color-accent);
+  font-weight: 550;
+}
+
+/* Mobile TOC bar */
+.mobile-preferences,
+nav[aria-labelledby='starlight__on-this-page--mobile'] {
+  border-color: var(--wiki-border);
+}
+
+starlight-toc .dropdown,
+mobile-starlight-toc summary {
+  background-color: var(--sl-color-bg-nav);
+  border-bottom-color: var(--wiki-border);
+}
+
+/* Pagination cards */
+.pagination-links a {
+  border-color: var(--wiki-border);
+  background-color: var(--wiki-surface);
+  border-radius: var(--wiki-radius);
+  box-shadow: none;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.pagination-links a:hover {
+  border-color: var(--sl-color-accent);
+  background-color: var(--wiki-surface-raised);
+}
+
+.pagination-links .link-title {
+  font-family: var(--wiki-font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+/* Selection */
+::selection {
+  background-color: var(--sl-color-accent-low);
+  color: var(--sl-color-white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header.header::after,
+  header.header site-search button[data-open-modal],
+  .right-sidebar-panel a,
+  .pagination-links a {
+    transition: none;
+  }
+}
+
+@media print {
+  header.header::after {
+    display: none;
+  }
+
+  .bof-frame {
+    background-image: none;
+    box-shadow: none;
+  }
+}
