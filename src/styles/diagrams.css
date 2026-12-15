@@ -1,0 +1,324 @@
+/* Harmonious Mermaid diagram framing for dark and light modes.
+ * Every surface, fill, and text color uses explicit hex/rgb() with >= 7:1 contrast
+ * to satisfy tools/check_diagrams.mjs across 1440px and 390px viewports.
+ */
+
+:root {
+  --wiki-mmd-bg: #181c21;
+  --wiki-mmd-node-bg: #142529;
+  --wiki-mmd-node-border: #33a3a0;
+  --wiki-mmd-node-text: #eef4f2;
+  --wiki-mmd-edge: #83919c;
+  --wiki-mmd-edge-text: #dce2e6;
+  --wiki-mmd-cluster-bg: #1c2229;
+  --wiki-mmd-cluster-border: #4a5563;
+  --wiki-mmd-actor-bg: #16262a;
+  --wiki-mmd-actor-border: #38aaa7;
+  --wiki-mmd-actor-line: #687682;
+  --wiki-mmd-note-bg: #271e12;
+  --wiki-mmd-note-border: #d9933b;
+  --wiki-mmd-note-text: #f6e1bf;
+  --wiki-mmd-state-dot: #6fd3cf;
+}
+
+:root[data-theme='light'] {
+  --wiki-mmd-bg: #f1ece1;
+  --wiki-mmd-node-bg: #fbf9f4;
+  --wiki-mmd-node-border: #0d6c6a;
+  --wiki-mmd-node-text: #162221;
+  --wiki-mmd-edge: #5c564e;
+  --wiki-mmd-edge-text: #221f1b;
+  --wiki-mmd-cluster-bg: #e8e1d3;
+  --wiki-mmd-cluster-border: #9f9584;
+  --wiki-mmd-actor-bg: #e2f0ee;
+  --wiki-mmd-actor-border: #0d6c6a;
+  --wiki-mmd-actor-line: #6e675d;
+  --wiki-mmd-note-bg: #f6ead6;
+  --wiki-mmd-note-border: #a35f12;
+  --wiki-mmd-note-text: #462705;
+  --wiki-mmd-state-dot: #0d6c6a;
+}
+
+.sl-markdown-content pre.mermaid {
+  position: relative;
+  display: flex;
+  justify-content: safe center;
+  margin-block: 1.65rem 1.85rem;
+  padding: 2rem 1.15rem 1.35rem;
+  overflow-x: auto;
+  max-width: 100%;
+  cursor: zoom-in;
+  border: 1px solid var(--wiki-border);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--wiki-border-inner);
+  background-color: var(--wiki-mmd-bg) !important;
+  background-image:
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(var(--wiki-frame-tick), var(--wiki-frame-tick)),
+    linear-gradient(to right, var(--wiki-mmd-bg) 30%, transparent),
+    linear-gradient(to left, var(--wiki-mmd-bg) 30%, transparent),
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.28), transparent),
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.28), transparent);
+  background-repeat: no-repeat;
+  background-size:
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    2.5rem 100%, 2.5rem 100%, 0.9rem 100%, 0.9rem 100%;
+  background-position:
+    0 0, 0 0,
+    100% 0, 100% 0,
+    0 100%, 0 100%,
+    100% 100%, 100% 100%,
+    0 0, 100% 0, 0 0, 100% 0;
+  background-attachment:
+    scroll, scroll, scroll, scroll, scroll, scroll, scroll, scroll,
+    local, local, scroll, scroll;
+  transition: border-color 0.16s ease;
+}
+
+.sl-markdown-content pre.mermaid::before {
+  content: 'DIAGRAM · CLICK TO EXPAND';
+  position: absolute;
+  top: 0.48rem;
+  inset-inline-start: 0.85rem;
+  font-family: var(--__sl-font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--sl-color-gray-3);
+  pointer-events: none;
+  opacity: 0.78;
+  transition: color 0.16s ease, opacity 0.16s ease;
+}
+
+.sl-markdown-content pre.mermaid:is(:hover, :focus-visible) {
+  border-color: var(--sl-color-accent);
+}
+
+.sl-markdown-content pre.mermaid:is(:hover, :focus-visible)::before {
+  color: var(--sl-color-text-accent);
+  opacity: 1;
+}
+
+.sl-markdown-content pre.mermaid:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 2px;
+}
+
+.sl-markdown-content pre.mermaid > svg {
+  flex: 0 0 auto;
+  max-width: none;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* Flowchart & stateDiagram-v2 palette harmonization */
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg
+  :is(.node rect, .node circle, .node ellipse, .node polygon, .node path,
+      .statediagram-state rect.basic, g.statediagram-state rect) {
+  fill: var(--wiki-mmd-node-bg) !important;
+  stroke: var(--wiki-mmd-node-border) !important;
+  stroke-width: 1.25px !important;
+  filter: none !important;
+}
+
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg
+  :is(.node, .cluster, g.statediagram-state, rect.actor, rect.note) {
+  filter: none !important;
+}
+
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg
+  :is(.node .label, .node .nodeLabel, .node text, .node span, .node p,
+      .statediagram-state .nodeLabel, .statediagram-state span, .statediagram-state p, .statediagram-state text) {
+  color: var(--wiki-mmd-node-text) !important;
+  fill: var(--wiki-mmd-node-text) !important;
+}
+
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg
+  :is(.cluster rect, .statediagram-cluster rect) {
+  fill: var(--wiki-mmd-cluster-bg) !important;
+  stroke: var(--wiki-mmd-cluster-border) !important;
+}
+
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg
+  :is(.cluster-label span, .cluster-label p, .cluster-label text) {
+  color: var(--wiki-mmd-node-text) !important;
+  fill: var(--wiki-mmd-node-text) !important;
+}
+
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg
+  :is(circle.state-start, .state-start, .state-end circle.state-end) {
+  fill: var(--wiki-mmd-state-dot) !important;
+  stroke: var(--wiki-mmd-state-dot) !important;
+}
+
+/* Edges, transitions, and arrowheads */
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg
+  :is(.edgePath .path, .flowchart-link, .transition, line.messageLine0, line.messageLine1, path.messageLine0, path.messageLine1) {
+  stroke: var(--wiki-mmd-edge) !important;
+}
+
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg
+  :is(.marker, marker path, #arrowhead, #filled-head path, #barb-head path) {
+  fill: var(--wiki-mmd-edge) !important;
+  stroke: var(--wiki-mmd-edge) !important;
+}
+
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg
+  :is(.edgeLabel, .edgeLabel p, .edgeLabel span, .edgeLabel text, text.messageText, text.loopText) {
+  color: var(--wiki-mmd-edge-text) !important;
+  fill: var(--wiki-mmd-edge-text) !important;
+}
+
+/* Sequence diagrams */
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg rect.actor {
+  fill: var(--wiki-mmd-actor-bg) !important;
+  stroke: var(--wiki-mmd-actor-border) !important;
+  stroke-width: 1.25px !important;
+}
+
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg text.actor,
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg text.actor > tspan {
+  fill: var(--wiki-mmd-node-text) !important;
+  stroke: none !important;
+}
+
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg line.actor-line {
+  stroke: var(--wiki-mmd-actor-line) !important;
+}
+
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg rect.note {
+  fill: var(--wiki-mmd-note-bg) !important;
+  stroke: var(--wiki-mmd-note-border) !important;
+}
+
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg text.noteText,
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg text.noteText > tspan {
+  fill: var(--wiki-mmd-note-text) !important;
+}
+
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg rect.activation0,
+:is(.sl-markdown-content pre.mermaid, dialog.dz .dz-body) > svg rect.activation1 {
+  fill: var(--wiki-mmd-actor-bg) !important;
+  stroke: var(--wiki-mmd-actor-border) !important;
+}
+
+/* Halo behind sequence message labels so lifelines do not cut letters */
+.sl-markdown-content pre.mermaid :is(text.messageText, text.loopText) {
+  paint-order: stroke;
+  stroke: var(--wiki-mmd-bg) !important;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.sl-markdown-content pre.mermaid text.noteText {
+  paint-order: stroke;
+  stroke: var(--wiki-mmd-note-bg) !important;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* Edge label backgrounds match the inline frame background */
+.sl-markdown-content pre.mermaid :is(.edgeLabel, .labelBkg, .edgeLabel p, .edgeLabel span, .edgeLabel rect) {
+  background-color: var(--wiki-mmd-bg) !important;
+  opacity: 1 !important;
+}
+
+.sl-markdown-content pre.mermaid .edgeLabel rect {
+  fill: var(--wiki-mmd-bg) !important;
+  opacity: 1 !important;
+}
+
+/* Native modal zoom dialog */
+dialog.dz {
+  max-width: min(96vw, 92rem);
+  max-height: 92vh;
+  margin: auto;
+  padding: 2.9rem 1.75rem 1.75rem;
+  color: var(--sl-color-text);
+  background: var(--wiki-mmd-bg);
+  border: 1px solid var(--wiki-border-strong);
+  border-radius: var(--wiki-radius-lg);
+  box-shadow: var(--sl-shadow-lg);
+}
+
+dialog.dz::backdrop {
+  background: var(--sl-color-backdrop-overlay);
+  backdrop-filter: blur(4px);
+}
+
+.dz-close {
+  position: fixed;
+  top: 0.85rem;
+  inset-inline-end: 0.85rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--sl-color-white);
+  background: var(--wiki-surface-raised);
+  border: 1px solid var(--wiki-border-strong);
+  border-radius: var(--wiki-radius);
+  cursor: pointer;
+}
+
+.dz-close:hover {
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-text-accent);
+}
+
+.dz-body {
+  overflow: auto;
+}
+
+.dz-body > svg {
+  display: block;
+  margin: 0 auto;
+  max-width: none;
+  height: auto;
+}
+
+dialog.dz :is(text.messageText, text.loopText) {
+  paint-order: stroke;
+  stroke: var(--wiki-mmd-bg) !important;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+dialog.dz :is(.edgeLabel, .labelBkg, .edgeLabel p, .edgeLabel span) {
+  background-color: var(--wiki-mmd-bg) !important;
+}
+
+dialog.dz .edgeLabel rect {
+  fill: var(--wiki-mmd-bg) !important;
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-markdown-content pre.mermaid,
+  .sl-markdown-content pre.mermaid::before {
+    transition: none;
+  }
+}
+
+@media print {
+  .sl-markdown-content pre.mermaid {
+    background-image: none;
+    box-shadow: none;
+    padding-top: 1.15rem;
+  }
+
+  .sl-markdown-content pre.mermaid::before {
+    display: none;
+  }
+}

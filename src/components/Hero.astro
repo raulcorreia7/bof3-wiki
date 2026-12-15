@@ -1,0 +1,367 @@
+---
+import ChrysmMark from './ChrysmMark.astro';
+import { BASE } from '../lib/ecosystem';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const tagline = data.hero?.tagline ?? data.description;
+---
+
+<section class="archive-hero">
+  <div class="archive-hero__copy">
+    <p class="archive-hero__eyebrow">
+      <span class="archive-hero__diamond" aria-hidden="true">◆</span>
+      Chrysm &amp; Dragon Archive · SLUS-00422 · NTSC-U
+    </p>
+
+    <h1 id="_top" data-page-title class="archive-hero__title">
+      Breath of Fire <span class="archive-hero__numeral">III</span>
+      <span class="archive-hero__subtitle">Guides, formats &amp; PS1 specification</span>
+    </h1>
+
+    <p class="archive-hero__tagline">{tagline}</p>
+
+    <div class="archive-hero__actions">
+      <a class="hero-btn hero-btn--primary" href={`${BASE}/play/getting-started/`}>
+        <span>Play on PC</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <a class="hero-btn hero-btn--secondary" href={`${BASE}/concepts/architecture/`}>
+        <span>Explore the specs</span>
+      </a>
+      <a
+        class="hero-btn hero-btn--ghost"
+        href="https://github.com/raulcorreia7/bof3-decomp"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span>428/428 decomp</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+
+  <aside class="hero-plate bof-frame" aria-label="Disc and archive summary">
+    <div class="hero-plate__head">
+      <span class="hero-plate__code">SPECIMEN · PSX-US</span>
+      <span class="hero-plate__status">
+        <span class="status-dot" aria-hidden="true"></span>
+        MATCHED
+      </span>
+    </div>
+
+    <div class="hero-plate__emblem" aria-hidden="true">
+      <svg class="hero-plate__rings" viewBox="0 0 220 220" fill="none">
+        <circle cx="110" cy="110" r="92" stroke="var(--wiki-border)" stroke-dasharray="3 5" />
+        <circle cx="110" cy="110" r="68" stroke="var(--wiki-chrysm-border)" stroke-opacity="0.7" />
+        <path d="M110 10V28M110 192V210M10 110H28M192 110H210" stroke="var(--chrysm-amber)" stroke-opacity="0.65" />
+      </svg>
+      <ChrysmMark size={78} class="hero-plate__mark" />
+    </div>
+
+    <dl class="hero-plate__ledger">
+      <div>
+        <dt>Release</dt>
+        <dd><a href={`${BASE}/appendix/version/`}>SLUS-00422 (US)</a></dd>
+      </div>
+      <div>
+        <dt>Code images</dt>
+        <dd class="is-accent">428 / 428 matched</dd>
+      </div>
+      <div>
+        <dt>EMI archives</dt>
+        <dd>880 · 6,344 entries</dd>
+      </div>
+      <div>
+        <dt>Disc coverage</dt>
+        <dd><a href={`${BASE}/appendix/coverage/`}>307.4 / 385.2 MB</a></dd>
+      </div>
+      <div>
+        <dt>Wiki pages</dt>
+        <dd>57 verified pages</dd>
+      </div>
+    </dl>
+
+    <p class="hero-plate__note">
+      Requires your own retail US disc. Zero game data ships in this project.
+    </p>
+  </aside>
+</section>
+
+<style>
+  .archive-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(18rem, 0.88fr);
+    gap: clamp(1.75rem, 3.5vw, 3.5rem);
+    align-items: center;
+    padding: clamp(2rem, 4.5vw, 3.8rem) 0 clamp(2rem, 3.5vw, 3rem);
+    border-bottom: 1px solid var(--wiki-border);
+  }
+
+  .archive-hero__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    min-width: 0;
+  }
+
+  .archive-hero__eyebrow {
+    margin: 0;
+    font-family: var(--__sl-font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: var(--chrysm-amber-high);
+  }
+
+  .archive-hero__diamond {
+    display: inline-block;
+    margin-inline-end: 0.45rem;
+    font-size: 0.6rem;
+    vertical-align: 0.08em;
+    color: var(--sl-color-accent);
+  }
+
+  .archive-hero__title {
+    margin: 0;
+    font-family: var(--wiki-font-display);
+    font-size: clamp(2.65rem, 1.9rem + 3vw, 4.35rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    color: var(--sl-color-white);
+  }
+
+  .archive-hero__numeral {
+    color: var(--chrysm-amber-high);
+    font-style: italic;
+  }
+
+  .archive-hero__subtitle {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: clamp(1.3rem, 1.05rem + 1vw, 1.9rem);
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.01em;
+    color: var(--sl-color-gray-2);
+  }
+
+  .archive-hero__tagline {
+    margin: 0;
+    max-width: 54ch;
+    font-size: clamp(1rem, 0.96rem + 0.25vw, 1.12rem);
+    line-height: 1.64;
+    color: var(--sl-color-gray-2);
+  }
+
+  .archive-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.45rem;
+  }
+
+  .hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.48rem;
+    padding: 0.68rem 1.2rem;
+    border-radius: var(--wiki-radius);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .hero-btn--primary {
+    background-color: var(--sl-color-accent);
+    border: 1px solid var(--sl-color-accent);
+    color: var(--sl-color-text-invert);
+  }
+
+  .hero-btn--primary:hover {
+    background-color: var(--sl-color-accent-high);
+    border-color: var(--sl-color-accent-high);
+  }
+
+  .hero-btn--secondary {
+    background-color: var(--wiki-surface);
+    border: 1px solid var(--wiki-border-strong);
+    color: var(--sl-color-white);
+  }
+
+  .hero-btn--secondary:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-text-accent);
+    background-color: var(--wiki-surface-raised);
+  }
+
+  .hero-btn--ghost {
+    padding-inline: 0.65rem;
+    border: 1px solid transparent;
+    color: var(--sl-color-text-accent);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.8rem;
+  }
+
+  .hero-btn--ghost:hover {
+    color: var(--sl-color-white);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  /* Specimen plate */
+  .hero-plate {
+    display: flex;
+    flex-direction: column;
+    padding: 1.1rem 1.25rem 1.05rem;
+    background-color: var(--wiki-surface);
+  }
+
+  .hero-plate__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.72rem;
+    border-bottom: 1px solid var(--wiki-border);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--sl-color-gray-3);
+  }
+
+  .hero-plate__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.12rem 0.45rem;
+    border: 1px solid var(--wiki-chrysm-border);
+    border-radius: var(--wiki-radius-sm);
+    background-color: var(--wiki-chrysm-tint);
+    color: var(--sl-color-text-accent);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--sl-color-accent);
+  }
+
+  .hero-plate__emblem {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 8.6rem;
+    margin-block: 0.35rem;
+  }
+
+  .hero-plate__rings {
+    position: absolute;
+    width: 8.4rem;
+    height: 8.4rem;
+  }
+
+  .hero-plate__mark {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-plate__ledger {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--wiki-border);
+  }
+
+  .hero-plate__ledger > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.44rem 0;
+    border-bottom: 1px solid var(--wiki-border);
+    font-size: 0.8rem;
+  }
+
+  .hero-plate__ledger dt {
+    font-family: var(--__sl-font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+
+  .hero-plate__ledger dd {
+    margin: 0;
+    font-family: var(--__sl-font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-gray-1);
+    text-align: right;
+  }
+
+  .hero-plate__ledger dd.is-accent {
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+
+  .hero-plate__ledger a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--wiki-border-strong);
+    text-underline-offset: 0.2em;
+  }
+
+  .hero-plate__ledger a:hover {
+    color: var(--sl-color-text-accent);
+    text-decoration-color: var(--sl-color-accent);
+  }
+
+  .hero-plate__note {
+    margin: 0.7rem 0 0;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: var(--sl-color-gray-3);
+  }
+
+  @media (max-width: 58rem) {
+    .archive-hero {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-plate {
+      max-width: 28rem;
+    }
+  }
+
+  @media (max-width: 32rem) {
+    .hero-plate {
+      max-width: none;
+    }
+
+    .hero-plate__emblem {
+      height: 6.8rem;
+    }
+
+    .hero-plate__rings {
+      width: 6.6rem;
+      height: 6.6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-btn {
+      transition: none;
+    }
+  }
+</style>

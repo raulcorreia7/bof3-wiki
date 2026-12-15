@@ -1,0 +1,239 @@
+/* Chrysm & Dragon Archive design tokens.
+ * Hex and rgb() values are kept on surfaces and diagram colors so tools/check_diagrams.mjs
+ * can parse computed backgrounds and verify WCAG AA contrast deterministically.
+ */
+
+:root,
+::backdrop {
+  /* Typography */
+  --wiki-font-display: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua',
+    'P052', 'Noto Serif Display', 'Noto Serif', Georgia, serif;
+  --sl-font: 'IBM Plex Sans', 'Fira Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'Noto Sans', Arial, sans-serif;
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas,
+    'Liberation Mono', monospace;
+
+  /* Dark mode: warm obsidian-slate */
+  --sl-color-white: #f4f1ea;
+  --sl-color-gray-1: #e8e5dd;
+  --sl-color-gray-2: #d4d2cc;
+  --sl-color-gray-3: #969ea8;
+  --sl-color-gray-4: #4e5662;
+  --sl-color-gray-5: #282d35;
+  --sl-color-gray-6: #1c2026;
+  --sl-color-black: #111316;
+
+  /* Primary accent: Chrysm teal */
+  --sl-color-accent-low: #102b2e;
+  --sl-color-accent: #2fa6a3;
+  --sl-color-accent-high: #6fd3cf;
+
+  /* Secondary accent: dragonfire amber */
+  --chrysm-amber-low: #2a2012;
+  --chrysm-amber: #d9933b;
+  --chrysm-amber-high: #f0ba6b;
+  --chrysm-amber-border: #5c4220;
+
+  /* Semantic surfaces */
+  --sl-color-text: var(--sl-color-gray-2);
+  --sl-color-text-accent: var(--sl-color-accent-high);
+  --sl-color-text-invert: #0a191a;
+  --sl-color-bg: #111316;
+  --sl-color-bg-nav: #15181c;
+  --sl-color-bg-sidebar: #14171b;
+  --sl-color-bg-inline-code: #1f242c;
+  --sl-color-bg-accent: #2fa6a3;
+  --sl-color-hairline-light: #303742;
+  --sl-color-hairline: #242931;
+  --sl-color-hairline-shade: #0b0c0f;
+  --sl-color-backdrop-overlay: rgba(10, 12, 15, 0.78);
+
+  /* Archive-specific surfaces & borders */
+  --wiki-surface: #181c21;
+  --wiki-surface-raised: #1e232a;
+  --wiki-surface-hover: #232932;
+  --wiki-border: #2c333e;
+  --wiki-border-strong: #414b59;
+  --wiki-border-inner: rgba(244, 241, 234, 0.045);
+  --wiki-frame-tick: #d9933b;
+  --wiki-frame-tick-alt: #2fa6a3;
+  --wiki-table-border: #282e37;
+  --wiki-table-stripe: #161a1f;
+  --wiki-table-head: #1b2027;
+  --wiki-table-hover: #1f2730;
+  --wiki-chrysm-tint: #102629;
+  --wiki-chrysm-border: #24575a;
+  --wiki-sage-bg: #12241a;
+  --wiki-sage-border: #2d6644;
+  --wiki-sage-text: #8cd4a5;
+  --wiki-rose-bg: #291518;
+  --wiki-rose-border: #6b2d35;
+  --wiki-rose-text: #f09aa3;
+  --wiki-header-bg: rgba(17, 19, 22, 0.96);
+  --wiki-hero-glow-teal: rgba(47, 166, 163, 0.14);
+  --wiki-hero-glow-amber: rgba(217, 147, 59, 0.09);
+
+  /* Inline code pills */
+  --wiki-code-border: #303742;
+  --wiki-code-text: #e3e0d8;
+  --wiki-addr-bg: #251d12;
+  --wiki-addr-border: #553e1f;
+  --wiki-addr-text: #f2c37c;
+  --wiki-sym-bg: #102427;
+  --wiki-sym-border: #225054;
+  --wiki-sym-text: #83dcd8;
+  --wiki-type-bg: #1b2028;
+  --wiki-type-border: #333c4a;
+  --wiki-type-text: #c2ccd9;
+
+  /* Starlight aside palette mapped to archive tones */
+  --sl-color-blue-low: #102326;
+  --sl-color-blue: #2fa6a3;
+  --sl-color-blue-high: #84ddd9;
+  --sl-color-orange-low: #261c10;
+  --sl-color-orange: #d9933b;
+  --sl-color-orange-high: #f2c37c;
+  --sl-color-purple-low: #12241a;
+  --sl-color-purple: #4d9e6a;
+  --sl-color-purple-high: #8cd4a5;
+  --sl-color-red-low: #291417;
+  --sl-color-red: #c9525e;
+  --sl-color-red-high: #f29ca5;
+
+  /* Expressive Code frame harmony */
+  --ec-codeBg: #161a1f;
+  --ec-brdCol: #2b313b;
+  --ec-frm-edBg: #161a1f;
+  --ec-frm-edTabBarBg: #1c2128;
+  --ec-frm-edTabBarBrdBtmCol: #2b313b;
+  --ec-frm-edActTabBg: #161a1f;
+  --ec-frm-edActTabIndTopCol: #2fa6a3;
+  --ec-frm-frameBoxShdCssVal: none;
+  --ec-brdRad: 4px;
+
+  /* Layout & measure */
+  --sl-nav-height: 3.75rem;
+  --sl-sidebar-width: 17.75rem;
+  --sl-content-width: 54rem;
+  --sl-line-height: 1.72;
+  --sl-line-height-headings: 1.16;
+  --wiki-measure: 70ch;
+  --wiki-radius-sm: 3px;
+  --wiki-radius: 5px;
+  --wiki-radius-lg: 8px;
+  --scroll-progress: 0;
+
+  /* Shadows */
+  --sl-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --sl-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.38);
+  --sl-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.62);
+}
+
+:root[data-theme='light'],
+[data-theme='light'] ::backdrop {
+  /* Light mode: crisp alabaster-parchment */
+  --sl-color-white: #141210;
+  --sl-color-gray-1: #1f1c19;
+  --sl-color-gray-2: #2b2723;
+  --sl-color-gray-3: #59534b;
+  --sl-color-gray-4: #a89f91;
+  --sl-color-gray-5: #dad2c3;
+  --sl-color-gray-6: #eee8dc;
+  --sl-color-gray-7: #f4efe5;
+  --sl-color-black: #f8f5ee;
+
+  /* Primary accent: deep Chrysm teal */
+  --sl-color-accent-low: #d8ecea;
+  --sl-color-accent: #0d6c6a;
+  --sl-color-accent-high: #084a49;
+
+  /* Secondary accent: burnished dragonfire bronze */
+  --chrysm-amber-low: #f4e6cf;
+  --chrysm-amber: #a35f12;
+  --chrysm-amber-high: #6f3e07;
+  --chrysm-amber-border: #d5b482;
+
+  /* Semantic surfaces */
+  --sl-color-text: var(--sl-color-gray-2);
+  --sl-color-text-accent: #0b5f5d;
+  --sl-color-text-invert: #f8f5ee;
+  --sl-color-bg: #f8f5ee;
+  --sl-color-bg-nav: #f2ede2;
+  --sl-color-bg-sidebar: #f3eee4;
+  --sl-color-bg-inline-code: #ebe4d7;
+  --sl-color-bg-accent: #0d6c6a;
+  --sl-color-hairline-light: #d3cab9;
+  --sl-color-hairline: #dfd7c8;
+  --sl-color-hairline-shade: #ccc3b0;
+  --sl-color-backdrop-overlay: rgba(20, 18, 16, 0.56);
+
+  /* Archive-specific surfaces & borders */
+  --wiki-surface: #fbf9f4;
+  --wiki-surface-raised: #f4efe5;
+  --wiki-surface-hover: #ede6d9;
+  --wiki-border: #d5ccba;
+  --wiki-border-strong: #b7ac97;
+  --wiki-border-inner: rgba(255, 255, 255, 0.72);
+  --wiki-frame-tick: #a35f12;
+  --wiki-frame-tick-alt: #0d6c6a;
+  --wiki-table-border: #d8d0bf;
+  --wiki-table-stripe: #f3eee4;
+  --wiki-table-head: #ebe4d6;
+  --wiki-table-hover: #e7dfd0;
+  --wiki-chrysm-tint: #e2f0ee;
+  --wiki-chrysm-border: #9ec9c5;
+  --wiki-sage-bg: #e4efe7;
+  --wiki-sage-border: #9ec4aa;
+  --wiki-sage-text: #1c4e2e;
+  --wiki-rose-bg: #f5e4e6;
+  --wiki-rose-border: #d59fa6;
+  --wiki-rose-text: #721f29;
+  --wiki-header-bg: rgba(242, 237, 226, 0.96);
+  --wiki-hero-glow-teal: rgba(13, 108, 106, 0.1);
+  --wiki-hero-glow-amber: rgba(163, 95, 18, 0.08);
+
+  /* Inline code pills */
+  --wiki-code-border: #d5ccba;
+  --wiki-code-text: #221f1c;
+  --wiki-addr-bg: #f5e9d5;
+  --wiki-addr-border: #d7b887;
+  --wiki-addr-text: #6a3b06;
+  --wiki-sym-bg: #e1efed;
+  --wiki-sym-border: #9ec8c4;
+  --wiki-sym-text: #084d4b;
+  --wiki-type-bg: #ece7dc;
+  --wiki-type-border: #ccc3b2;
+  --wiki-type-text: #34302a;
+
+  /* Starlight aside palette */
+  --sl-color-blue-low: #e2f0ee;
+  --sl-color-blue: #0d6c6a;
+  --sl-color-blue-high: #084a49;
+  --sl-color-orange-low: #f6ead6;
+  --sl-color-orange: #a35f12;
+  --sl-color-orange-high: #6b3c07;
+  --sl-color-purple-low: #e4efe7;
+  --sl-color-purple: #2d7247;
+  --sl-color-purple-high: #1c4e2e;
+  --sl-color-red-low: #f5e4e6;
+  --sl-color-red: #a1313d;
+  --sl-color-red-high: #721f29;
+
+  /* Expressive Code frame harmony */
+  --ec-codeBg: #fbf9f4;
+  --ec-brdCol: #d5ccba;
+  --ec-frm-edBg: #fbf9f4;
+  --ec-frm-edTabBarBg: #eee8dc;
+  --ec-frm-edTabBarBrdBtmCol: #d5ccba;
+  --ec-frm-edActTabBg: #fbf9f4;
+  --ec-frm-edActTabIndTopCol: #0d6c6a;
+
+  /* Shadows */
+  --sl-shadow-sm: 0 1px 2px rgba(20, 18, 16, 0.06);
+  --sl-shadow-md: 0 6px 18px rgba(20, 18, 16, 0.08);
+  --sl-shadow-lg: 0 18px 44px rgba(20, 18, 16, 0.18);
+}
+
+html:not([data-has-sidebar]) {
+  --sl-content-width: 72rem;
+}

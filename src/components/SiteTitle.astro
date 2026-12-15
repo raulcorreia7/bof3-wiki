@@ -1,0 +1,72 @@
+---
+import ChrysmMark from './ChrysmMark.astro';
+
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<a href={siteTitleHref} class="site-title">
+  <ChrysmMark size={30} class="site-title__mark" />
+  <span class="site-title__text" translate="no">
+    <span class="site-title__name">{siteTitle}</span>
+    <span class="site-title__sub">ARCHIVE · SLUS-00422</span>
+  </span>
+</a>
+
+<style>
+  .site-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.62rem;
+    text-decoration: none;
+    white-space: nowrap;
+    min-width: 0;
+    color: var(--sl-color-white);
+  }
+
+  .site-title__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.08;
+    min-width: 0;
+  }
+
+  .site-title__name {
+    font-family: var(--wiki-font-display);
+    font-size: 1.16rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--sl-color-white);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.14s ease;
+  }
+
+  .site-title__sub {
+    font-family: var(--__sl-font-mono);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--chrysm-amber-high);
+    margin-top: 0.14rem;
+  }
+
+  .site-title:hover .site-title__name {
+    color: var(--sl-color-text-accent);
+  }
+
+  @media (max-width: 30rem) {
+    .site-title__name {
+      font-size: 1.02rem;
+    }
+
+    .site-title__sub {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-title__name {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,226 @@
+---
+import EditLink from 'virtual:starlight/components/EditLink';
+import LastUpdated from 'virtual:starlight/components/LastUpdated';
+import Pagination from 'virtual:starlight/components/Pagination';
+import ChrysmMark from './ChrysmMark.astro';
+import { BASE, REPO_LINKS } from '../lib/ecosystem';
+
+const WIKI_LINKS = [
+  { label: 'Overview', href: `${BASE}/` },
+  { label: 'Play on PC', href: `${BASE}/play/getting-started/` },
+  { label: 'Modding', href: `${BASE}/modding/getting-started/` },
+  { label: 'Architecture', href: `${BASE}/concepts/architecture/` },
+  { label: 'File formats', href: `${BASE}/formats/emi/` },
+  { label: 'Data tables', href: `${BASE}/data/battle/` },
+  { label: 'LLMs index', href: `${BASE}/llms.txt` },
+];
+
+const REFERENCE_LINKS = [
+  { label: 'Mod releases', href: 'https://github.com/raulcorreia7/bof3-mods/releases', external: true },
+  { label: 'Game version', href: `${BASE}/appendix/version/`, external: false },
+  { label: 'Coverage', href: `${BASE}/appendix/coverage/`, external: false },
+  { label: 'Glossary', href: `${BASE}/appendix/glossary/`, external: false },
+  { label: 'Open questions', href: `${BASE}/appendix/open-questions/`, external: false },
+  { label: 'Sources', href: `${BASE}/appendix/sources/`, external: false },
+];
+---
+
+<footer class="archive-footer">
+  <div class="archive-footer__meta">
+    <EditLink />
+    <LastUpdated />
+  </div>
+
+  <Pagination />
+
+  <div class="colophon">
+    <div class="colophon__brand">
+      <div class="colophon__title">
+        <ChrysmMark size={24} />
+        <span>Breath of Fire III Archive</span>
+      </div>
+      <p class="colophon__notice">
+        Independent fan project, not affiliated with or endorsed by Capcom. <em>Breath of Fire</em>
+        is a Capcom trademark, and PlayStation belongs to Sony. No game data is included; supply
+        your own US retail disc (<code>SLUS-00422</code>).
+      </p>
+    </div>
+
+    <div class="colophon__col">
+      <h3>Wiki</h3>
+      <ul>
+        {WIKI_LINKS.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="colophon__col">
+      <h3>Repositories</h3>
+      <ul>
+        {REPO_LINKS.map((item) => (
+          <li>
+            <a href={item.href} target="_blank" rel="noopener noreferrer">
+              {item.label} <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="colophon__col">
+      <h3>Releases &amp; specs</h3>
+      <ul>
+        {REFERENCE_LINKS.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
+            >
+              {item.label} {item.external && <span aria-hidden="true">↗</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="colophon__bar">
+    <span>428 / 428 PS1 code images matched</span>
+    <span aria-hidden="true">·</span>
+    <span>MIT License (bof3-decomp: CC0 1.0)</span>
+    <span aria-hidden="true">·</span>
+    <span>Target: SLUS-00422</span>
+  </div>
+</footer>
+
+<style>
+  .archive-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .archive-footer__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2.5rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+
+  .archive-footer__meta:empty {
+    display: none;
+  }
+
+  .archive-footer__meta > :global(p:only-child) {
+    margin-inline-start: auto;
+  }
+
+  .colophon {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr));
+    gap: 1.75rem 2rem;
+    margin-top: 1rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--wiki-border);
+  }
+
+  .colophon__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .colophon__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--wiki-font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--sl-color-white);
+  }
+
+  .colophon__notice {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--sl-color-gray-3);
+    max-width: 40ch;
+  }
+
+  .colophon__notice code {
+    font-family: var(--__sl-font-mono);
+    font-size: 0.92em;
+    color: var(--sl-color-gray-2);
+  }
+
+  .colophon__col h3 {
+    margin: 0 0 0.65rem;
+    font-family: var(--__sl-font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--chrysm-amber-high);
+  }
+
+  .colophon__col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.34rem;
+  }
+
+  .colophon__col a {
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+  }
+
+  .colophon__col a span {
+    font-size: 0.7rem;
+    opacity: 0.65;
+  }
+
+  .colophon__col a:hover {
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .colophon__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    padding: 0.9rem 0 0.5rem;
+    border-top: 1px solid var(--wiki-border);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.68rem;
+    color: var(--sl-color-gray-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 56rem) {
+    .colophon {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .colophon__brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .colophon {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

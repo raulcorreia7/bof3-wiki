@@ -28,7 +28,6 @@ Read how the game works, or work on the wiki itself.
 
 - [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp): how the matching C89 decompilation builds and verifies all 428 code images.
 - [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced) and [bof3-classic](https://github.com/raulcorreia7/bof3-classic): native 64-bit PC ports built from `bof3-decomp`.
-- [openbof3 (`bof3-reborn`)](https://github.com/raulcorreia7/bof3-reborn): C++23 EnTT engine, SDK and ground-up BOF3 reimplementation.
 - The site's Concepts, Systems, Formats and Data tables sections hold the specifications.
 
 ### Requirements
@@ -61,7 +60,7 @@ The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages ar
 - [Sources](src/content/docs/appendix/sources.md): where does a fact come from?
 - [AGENTS.md](AGENTS.md): rules for a coding agent.
 
-Part of the [Breath of Fire III workspace](https://github.com/raulcorreia7/bof3), with [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp), [bof3-classic](https://github.com/raulcorreia7/bof3-classic), [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced), [openbof3](https://github.com/raulcorreia7/bof3-reborn), [bof3-tools](https://github.com/raulcorreia7/bof3-tools), [bof3-player](https://github.com/raulcorreia7/bof3-player) and [bof3-status](https://github.com/raulcorreia7/bof3-status).
+Related public repositories: [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp), [bof3-classic](https://github.com/raulcorreia7/bof3-classic), [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced), [bof3-mods](https://github.com/raulcorreia7/bof3-mods), [bof3-tools](https://github.com/raulcorreia7/bof3-tools), and [bof3-player](https://github.com/raulcorreia7/bof3-player).
 
 ## License
 

@@ -35,7 +35,26 @@ export default defineConfig({
       editLink: { baseUrl: `${repository}/edit/main/` },
       lastUpdated: true,
       customCss: ['./src/styles/wiki.css'],
+      components: {
+        Header: './src/components/Header.astro',
+        SiteTitle: './src/components/SiteTitle.astro',
+        Sidebar: './src/components/Sidebar.astro',
+        PageTitle: './src/components/PageTitle.astro',
+        Hero: './src/components/Hero.astro',
+        Footer: './src/components/Footer.astro',
+      },
       head: [
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#111316', media: '(prefers-color-scheme: dark)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#f2ede2', media: '(prefers-color-scheme: light)' } },
+        { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
+        { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' } },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'stylesheet',
+            href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap',
+          },
+        },
         { tag: 'script', attrs: { src: `${base}/wiki.js`, defer: true } },
         { tag: 'script', attrs: { src: `${base}/diagram-zoom.js`, defer: true } },
       ],
@@ -51,13 +70,13 @@ export default defineConfig({
           description:
             'Player, modder and developer guides plus complete file-format, memory-layout and runtime specifications for Breath of Fire III (US, PlayStation).',
           customSets: [
-            { label: 'For gamers', paths: ['play/**'], description: 'Getting started, controls, pause overlay, visual presets, audio and saves.' },
-            { label: 'For modders', paths: ['modding/**'], description: 'Loose file overrides in mods/, disc and EMI formats, tools and save editing.' },
+            { label: 'Play', paths: ['play/**'], description: 'Getting started, controls, pause overlay, visual presets, audio and saves.' },
+            { label: 'Mod', paths: ['modding/**'], description: 'Loose file overrides in mods/, disc and EMI formats, tools and save editing.' },
+            { label: 'Editing guides', paths: ['guides/**'], description: 'How to change each type of data and what to keep intact.' },
             { label: 'Concepts', paths: ['concepts/**'], description: 'Notation, memory map, frame loop, scheduler and loading.' },
             { label: 'Systems', paths: ['systems/**'], description: 'How each part of the game runs.' },
             { label: 'Formats', paths: ['formats/**'], description: 'Byte layouts of the files on the disc.' },
             { label: 'Data tables', paths: ['data/**'], description: 'Row layouts of the tables in RAM and in the archives.' },
-            { label: 'Guides', paths: ['guides/**'], description: 'How to change each type of data and what to keep intact.' },
             { label: 'Appendix', paths: ['appendix/**'], description: 'Glossary, open questions, coverage and sources.' },
           ],
         }),

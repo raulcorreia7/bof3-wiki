@@ -1,0 +1,50 @@
+/* Refined Starlight callouts / admonitions. */
+
+.sl-markdown-content .starlight-aside {
+  margin-block: 1.45rem;
+  padding: 0.95rem 1.2rem;
+  border: 1px solid var(--wiki-border);
+  border-inline-start: 3px solid var(--sl-color-asides-border);
+  border-radius: var(--wiki-radius);
+  box-shadow: inset 0 0 0 1px var(--wiki-border-inner);
+  color: var(--sl-color-gray-1);
+}
+
+.sl-markdown-content .starlight-aside--note {
+  border-color: var(--wiki-chrysm-border);
+  border-inline-start-color: var(--sl-color-blue);
+}
+
+.sl-markdown-content .starlight-aside--caution {
+  border-color: var(--chrysm-amber-border);
+  border-inline-start-color: var(--sl-color-orange);
+}
+
+.sl-markdown-content .starlight-aside--tip {
+  border-color: var(--wiki-sage-border);
+  border-inline-start-color: var(--sl-color-purple);
+}
+
+.sl-markdown-content .starlight-aside--danger {
+  border-color: var(--wiki-rose-border);
+  border-inline-start-color: var(--sl-color-red);
+}
+
+.sl-markdown-content .starlight-aside__title {
+  font-family: var(--__sl-font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  gap: 0.48rem;
+}
+
+.sl-markdown-content .starlight-aside__icon {
+  font-size: 1.05rem;
+}
+
+.sl-markdown-content .starlight-aside__title + .starlight-aside__content {
+  margin-top: 0.48rem;
+  font-size: 0.94rem;
+  line-height: 1.62;
+}

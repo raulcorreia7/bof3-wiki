@@ -1,0 +1,254 @@
+---
+import { BASE } from '../lib/ecosystem';
+import { getPageProvenance } from '../lib/provenance';
+
+const { entry, headings, siteTitleHref } = Astro.locals.starlightRoute;
+const isNotFound = entry.id === '404' || entry.id.endsWith('/404');
+const prov = isNotFound ? null : getPageProvenance(entry.id, entry.body, entry.filePath, headings);
+
+const visibleSources = prov ? prov.sources.slice(0, 2) : [];
+const extraSources = prov ? prov.sources.length - visibleSources.length : 0;
+
+const CONFIDENCE_LABEL: Record<string, string> = {
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
+};
+---
+
+<header class="page-head">
+  {prov && (
+    <nav class="page-crumb" aria-label="Breadcrumb">
+      <a href={siteTitleHref}>Archive</a>
+      <span aria-hidden="true">/</span>
+      <span>{prov.band}</span>
+      {prov.sectionLabel.toLowerCase() !== prov.band.toLowerCase() && (
+        <>
+          <span aria-hidden="true">/</span>
+          <span class="page-crumb__current">{prov.sectionLabel}</span>
+        </>
+      )}
+    </nav>
+  )}
+
+  <h1 id="_top" data-page-title>{entry.data.title}</h1>
+
+  {prov && (
+  <div class="provenance-bar bof-frame" role="note" aria-label="Source provenance">
+    <a class="prov-chip prov-chip--target" href={`${BASE}/appendix/version/`}>
+      <span class="prov-chip__dot" aria-hidden="true"></span>
+      <span>SLUS-00422 · NTSC-U</span>
+    </a>
+
+    {prov.confidence && (
+      <a
+        class:list={['prov-chip', `prov-chip--conf-${prov.confidence}`]}
+        href={prov.hasSourcesSection ? '#sources-and-confidence' : undefined}
+        title="Jump to confidence notes and evidence"
+      >
+        <span class="prov-chip__key">Confidence</span>
+        <span class="prov-chip__val">{CONFIDENCE_LABEL[prov.confidence]}</span>
+      </a>
+    )}
+
+    {visibleSources.map((src) => (
+      <a
+        class="prov-chip prov-chip--source"
+        href={src.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={`View ${src.label} in bof3-decomp`}
+      >
+        <span class="prov-chip__key">Header</span>
+        <span class="prov-chip__val">{src.shortLabel} ↗</span>
+      </a>
+    ))}
+
+    {extraSources > 0 && (
+      <a
+        class="prov-chip prov-chip--muted"
+        href={prov.hasSourcesSection ? '#sources-and-confidence' : undefined}
+      >
+        +{extraSources} header{extraSources === 1 ? '' : 's'}
+      </a>
+    )}
+
+    {(prov.hasInferred || prov.hasUnknown) && (
+      <a
+        class="prov-chip prov-chip--evidence"
+        href={`${BASE}/concepts/notation/#evidence-tags`}
+        title="See evidence tag definitions"
+      >
+        Marks {prov.hasInferred && prov.hasUnknown
+          ? '[inferred] · [unknown]'
+          : prov.hasInferred
+            ? '[inferred]'
+            : '[unknown]'}
+      </a>
+    )}
+
+    {prov.hasOpenQuestions && (
+      <a class="prov-chip prov-chip--muted" href="#open-questions">
+        Open questions ↓
+      </a>
+    )}
+
+    {prov.scopeNote && (
+      <span class="prov-chip prov-chip--muted">{prov.scopeNote}</span>
+    )}
+  </div>
+  )}
+</header>
+
+<style>
+  .page-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+    margin-top: 0.35rem;
+  }
+
+  .page-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.42rem;
+    font-family: var(--__sl-font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+
+  .page-crumb a {
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+  }
+
+  .page-crumb a:hover {
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .page-crumb__current {
+    color: var(--chrysm-amber-high);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--wiki-font-display);
+    font-size: clamp(2rem, 1.55rem + 1.6vw, 2.85rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--sl-color-white);
+  }
+
+  .provenance-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+    padding: 0.62rem 0.78rem;
+    background-color: var(--wiki-surface);
+  }
+
+  .prov-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    padding: 0.2rem 0.54rem;
+    border: 1px solid var(--wiki-border);
+    border-radius: var(--wiki-radius-sm);
+    background-color: var(--sl-color-bg);
+    font-family: var(--__sl-font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+    max-width: 100%;
+    transition: border-color 0.14s ease, color 0.14s ease;
+  }
+
+  a.prov-chip:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+  }
+
+  .prov-chip__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    transform: rotate(45deg);
+    background-color: var(--chrysm-amber);
+    flex-shrink: 0;
+  }
+
+  .prov-chip__key {
+    font-size: 0.63rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sl-color-gray-3);
+  }
+
+  .prov-chip__val {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .prov-chip--target {
+    color: var(--sl-color-gray-1);
+    font-weight: 600;
+  }
+
+  .prov-chip--conf-high {
+    background-color: var(--wiki-chrysm-tint);
+    border-color: var(--wiki-chrysm-border);
+    color: var(--sl-color-text-accent);
+  }
+
+  .prov-chip--conf-high .prov-chip__key {
+    color: var(--sl-color-text-accent);
+    opacity: 0.85;
+  }
+
+  .prov-chip--conf-medium {
+    background-color: var(--chrysm-amber-low);
+    border-color: var(--chrysm-amber-border);
+    color: var(--chrysm-amber-high);
+  }
+
+  .prov-chip--conf-medium .prov-chip__key {
+    color: var(--chrysm-amber-high);
+    opacity: 0.85;
+  }
+
+  .prov-chip--conf-low {
+    background-color: var(--wiki-rose-bg);
+    border-color: var(--wiki-rose-border);
+    color: var(--wiki-rose-text);
+  }
+
+  .prov-chip--source .prov-chip__val {
+    color: var(--wiki-sym-text);
+  }
+
+  .prov-chip--evidence {
+    color: var(--sl-color-gray-3);
+  }
+
+  .prov-chip--muted {
+    color: var(--sl-color-gray-3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prov-chip {
+      transition: none;
+    }
+  }
+</style>

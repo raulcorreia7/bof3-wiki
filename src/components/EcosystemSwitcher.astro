@@ -1,0 +1,295 @@
+---
+import { ECOSYSTEM_LINKS } from '../lib/ecosystem';
+
+interface Props {
+  variant?: 'bar' | 'list';
+}
+
+const { variant = 'bar' } = Astro.props;
+---
+
+{variant === 'bar' ? (
+  <nav class="eco-nav" aria-label="Breath of Fire III ecosystem">
+    <ul class="eco-strip">
+      <li class="eco-strip__current" aria-current="true">
+        <span class="eco-dot" aria-hidden="true"></span>
+        Wiki
+      </li>
+      {ECOSYSTEM_LINKS.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            title={item.summary}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer' : undefined}
+          >
+            {item.label}
+            {item.external && <span class="eco-ext" aria-hidden="true">↗</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <details class="eco-dropdown">
+      <summary>
+        <span>Ecosystem</span>
+        <span class="eco-caret" aria-hidden="true">▾</span>
+      </summary>
+      <div class="eco-popover">
+        <div class="eco-popover__head">bof3 repositories</div>
+        <ul>
+          {ECOSYSTEM_LINKS.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+              >
+                <span class="eco-popover__label">
+                  {item.label}
+                  {item.external && <span class="eco-ext" aria-hidden="true">↗</span>}
+                </span>
+                <span class="eco-popover__desc">{item.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </details>
+  </nav>
+) : (
+  <div class="eco-list">
+    <div class="eco-list__head">Ecosystem</div>
+    <ul>
+      {ECOSYSTEM_LINKS.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer' : undefined}
+          >
+            {item.label}
+            {item.external && <span class="eco-ext" aria-hidden="true">↗</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
+<style>
+  .eco-nav {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .eco-strip {
+    display: none;
+    align-items: center;
+    gap: 0.12rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.18rem;
+    border: 1px solid var(--wiki-border);
+    border-radius: var(--wiki-radius);
+    background-color: var(--wiki-surface);
+  }
+
+  .eco-strip li {
+    margin: 0;
+  }
+
+  .eco-strip__current,
+  .eco-strip a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.24rem 0.56rem;
+    border-radius: var(--wiki-radius-sm);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .eco-strip__current {
+    background-color: var(--wiki-chrysm-tint);
+    border: 1px solid var(--wiki-chrysm-border);
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+
+  .eco-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--sl-color-accent);
+  }
+
+  .eco-strip a {
+    color: var(--sl-color-gray-3);
+    border: 1px solid transparent;
+    transition: color 0.14s ease, background-color 0.14s ease;
+  }
+
+  .eco-strip a:hover {
+    color: var(--sl-color-white);
+    background-color: var(--wiki-surface-hover);
+  }
+
+  .eco-ext {
+    font-size: 0.66rem;
+    opacity: 0.68;
+  }
+
+  /* Compact popover between 50rem and 78rem */
+  .eco-dropdown {
+    position: relative;
+  }
+
+  .eco-dropdown summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.34rem 0.68rem;
+    border: 1px solid var(--wiki-border);
+    border-radius: var(--wiki-radius);
+    background-color: var(--wiki-surface);
+    color: var(--sl-color-gray-2);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .eco-dropdown summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .eco-dropdown summary:hover {
+    border-color: var(--wiki-border-strong);
+    color: var(--sl-color-white);
+  }
+
+  .eco-dropdown:not([open]) .eco-popover {
+    display: none;
+  }
+
+  .eco-popover {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    inset-inline-start: 0;
+    width: 17.5rem;
+    padding: 0.45rem;
+    border: 1px solid var(--wiki-border-strong);
+    border-radius: var(--wiki-radius);
+    background-color: var(--wiki-surface);
+    box-shadow: var(--sl-shadow-md);
+    z-index: 40;
+  }
+
+  .eco-popover__head {
+    padding: 0.3rem 0.55rem 0.42rem;
+    font-family: var(--__sl-font-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+    border-bottom: 1px solid var(--wiki-border);
+    margin-bottom: 0.25rem;
+  }
+
+  .eco-popover ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .eco-popover a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: var(--wiki-radius-sm);
+    text-decoration: none;
+  }
+
+  .eco-popover a:hover {
+    background-color: var(--wiki-surface-hover);
+  }
+
+  .eco-popover__label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .eco-popover__desc {
+    font-size: 0.74rem;
+    line-height: 1.35;
+    color: var(--sl-color-gray-3);
+  }
+
+  @media (min-width: 78rem) {
+    .eco-strip {
+      display: inline-flex;
+    }
+
+    .eco-dropdown {
+      display: none;
+    }
+  }
+
+  /* Compact chip list used inside mobile sidebar and mobile splash menu */
+  .eco-list {
+    padding-top: 0.85rem;
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--wiki-border);
+  }
+
+  .eco-list__head {
+    font-family: var(--__sl-font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+    margin-bottom: 0.55rem;
+  }
+
+  .eco-list ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .eco-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24rem;
+    padding: 0.28rem 0.6rem;
+    border: 1px solid var(--wiki-border);
+    border-radius: var(--wiki-radius-sm);
+    background-color: var(--wiki-surface);
+    color: var(--sl-color-gray-1);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .eco-list a:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-text-accent);
+  }
+</style>
