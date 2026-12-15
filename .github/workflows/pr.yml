@@ -14,4 +14,4 @@ concurrency:
 jobs:
   check:
     if: ${{ contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
-    uses: raulcorreia7/bof3/.github/workflows/pr.yml@132d3e9b511c9c8fbf371f9edb2efac3d0f07f27 # main
+    uses: raulcorreia7/bof3/.github/workflows/pr.yml@74192e7134643c2af25eb568b99bfbf3c0966b58 # main
