@@ -44,10 +44,12 @@ const ITEMS = [
 <div class="qref-grid not-content">
   {ITEMS.map((item) => (
     <a class="qref-card" href={item.href}>
-      <span class="qref-card__tag">{item.tag}</span>
+      <span class="qref-card__top">
+        <span class="qref-card__tag">◆ {item.tag}</span>
+        <span class="qref-card__arrow" aria-hidden="true">▸</span>
+      </span>
       <span class="qref-card__title">
         <span>{item.title}</span>
-        <span class="qref-card__arrow" aria-hidden="true">→</span>
       </span>
       <span class="qref-card__desc">{item.desc}</span>
     </a>

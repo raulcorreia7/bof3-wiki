@@ -1,6 +1,11 @@
-/* Chrysm & Dragon Archive design tokens.
- * Hex and rgb() values are kept on surfaces and diagram colors so tools/check_diagrams.mjs
- * can parse computed backgrounds and verify WCAG AA contrast deterministically.
+/* Breath of Fire III (1997 PS1) Visual Identity & Window-Style Tokens.
+ *
+ * Dark mode honors BOF3's four selectable Config -> WINDOW. CLR menu themes:
+ *   sapphire (default) | slate | chrysm | crimson
+ * Light mode honors Tatsuya Yoshikawa's 1997 warm parchment watercolor-ink artbook & manual.
+ *
+ * Explicit hex/rgb() values are preserved on surfaces and diagram tokens so
+ * tools/check_diagrams.mjs can verify WCAG AA contrast deterministically.
  */
 
 :root,
@@ -13,103 +18,123 @@
   --sl-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas,
     'Liberation Mono', monospace;
 
-  /* Dark mode: warm obsidian-slate */
-  --sl-color-white: #f4f1ea;
-  --sl-color-gray-1: #e8e5dd;
-  --sl-color-gray-2: #d4d2cc;
-  --sl-color-gray-3: #969ea8;
-  --sl-color-gray-4: #4e5662;
-  --sl-color-gray-5: #282d35;
-  --sl-color-gray-6: #1c2026;
-  --sl-color-black: #111316;
+  /* ── Default Dark Mode: BOF3 Classic Royal Sapphire Window ── */
+  --sl-color-white: #f6f3ea;
+  --sl-color-gray-1: #eae6db;
+  --sl-color-gray-2: #d6dae6;
+  --sl-color-gray-3: #9ba9c7;
+  --sl-color-gray-4: #56688f;
+  --sl-color-gray-5: #233359;
+  --sl-color-gray-6: #152242;
+  --sl-color-black: #0a0f1d;
 
-  /* Primary accent: Chrysm teal */
-  --sl-color-accent-low: #102b2e;
-  --sl-color-accent: #2fa6a3;
-  --sl-color-accent-high: #6fd3cf;
+  /* Primary accent: luminous Chrysm sky-cyan */
+  --sl-color-accent-low: #102e4c;
+  --sl-color-accent: #3db8e0;
+  --sl-color-accent-high: #84e0fc;
 
-  /* Secondary accent: dragonfire amber */
-  --chrysm-amber-low: #2a2012;
-  --chrysm-amber: #d9933b;
-  --chrysm-amber-high: #f0ba6b;
-  --chrysm-amber-border: #5c4220;
+  /* Secondary accent: BOF3 dialog gold & dragon amber */
+  --chrysm-amber-low: #2b2112;
+  --chrysm-amber: #e2a23b;
+  --chrysm-amber-high: #f7cd76;
+  --chrysm-amber-border: #765522;
+
+  /* BOF3 HP / AP / EXP pixel-bevel gauge bars */
+  --bof-hp-start: #2ca864;
+  --bof-hp-end: #7be8a8;
+  --bof-ap-start: #288ee0;
+  --bof-ap-end: #82e2ff;
+  --bof-exp-start: #d48926;
+  --bof-exp-end: #fae088;
+  --bof-gauge-track: #070d1b;
+  --bof-gauge-border: #486299;
 
   /* Semantic surfaces */
   --sl-color-text: var(--sl-color-gray-2);
   --sl-color-text-accent: var(--sl-color-accent-high);
-  --sl-color-text-invert: #0a191a;
-  --sl-color-bg: #111316;
-  --sl-color-bg-nav: #15181c;
-  --sl-color-bg-sidebar: #14171b;
-  --sl-color-bg-inline-code: #1f242c;
-  --sl-color-bg-accent: #2fa6a3;
-  --sl-color-hairline-light: #303742;
-  --sl-color-hairline: #242931;
-  --sl-color-hairline-shade: #0b0c0f;
-  --sl-color-backdrop-overlay: rgba(10, 12, 15, 0.78);
+  --sl-color-text-invert: #061324;
+  --sl-color-bg: #0a0f1d;
+  --sl-color-bg-nav: #0e162c;
+  --sl-color-bg-sidebar: #0c1427;
+  --sl-color-bg-inline-code: #17264a;
+  --sl-color-bg-accent: #3db8e0;
+  --sl-color-hairline-light: #2c4170;
+  --sl-color-hairline: #1f3057;
+  --sl-color-hairline-shade: #060a14;
+  --sl-color-backdrop-overlay: rgba(5, 9, 19, 0.82);
 
-  /* Archive-specific surfaces & borders */
-  --wiki-surface: #181c21;
-  --wiki-surface-raised: #1e232a;
-  --wiki-surface-hover: #232932;
-  --wiki-border: #2c333e;
-  --wiki-border-strong: #414b59;
-  --wiki-border-inner: rgba(244, 241, 234, 0.045);
-  --wiki-frame-tick: #d9933b;
-  --wiki-frame-tick-alt: #2fa6a3;
-  --wiki-table-border: #282e37;
-  --wiki-table-stripe: #161a1f;
-  --wiki-table-head: #1b2027;
-  --wiki-table-hover: #1f2730;
-  --wiki-chrysm-tint: #102629;
-  --wiki-chrysm-border: #24575a;
-  --wiki-sage-bg: #12241a;
-  --wiki-sage-border: #2d6644;
-  --wiki-sage-text: #8cd4a5;
-  --wiki-rose-bg: #291518;
-  --wiki-rose-border: #6b2d35;
-  --wiki-rose-text: #f09aa3;
-  --wiki-header-bg: rgba(17, 19, 22, 0.96);
-  --wiki-hero-glow-teal: rgba(47, 166, 163, 0.14);
-  --wiki-hero-glow-amber: rgba(217, 147, 59, 0.09);
+  /* BOF3 RPG window surfaces, double-bevel outline & weave grain */
+  --wiki-surface: #111e3d;
+  --wiki-surface-raised: #172852;
+  --wiki-surface-hover: #1e3366;
+  --bof-window-grad-top: #1a2f61;
+  --bof-window-grad-bot: #0d1834;
+  --bof-window-border-inner: #cedcf5;
+  --bof-window-border-outer: #6c84b8;
+  --bof-window-bevel-hi: rgba(220, 234, 255, 0.34);
+  --bof-window-bevel-lo: rgba(4, 8, 20, 0.7);
+  --bof-window-rivet: #f5c66c;
+  --bof-window-grain: rgba(206, 224, 255, 0.032);
+  --bof-dialog-tri: #f7cd76;
+
+  --wiki-border: #283c6b;
+  --wiki-border-strong: #4d69a8;
+  --wiki-border-inner: rgba(214, 228, 255, 0.14);
+  --wiki-frame-tick: #f2c166;
+  --wiki-frame-tick-alt: #3db8e0;
+  --wiki-table-border: #263a66;
+  --wiki-table-stripe: #0e1935;
+  --wiki-table-head: #192b59;
+  --wiki-table-hover: #1f356c;
+  --wiki-chrysm-tint: #102b48;
+  --wiki-chrysm-border: #3272a3;
+  --wiki-sage-bg: #10261e;
+  --wiki-sage-border: #2e6d52;
+  --wiki-sage-text: #8ce0b3;
+  --wiki-rose-bg: #2c151c;
+  --wiki-rose-border: #783345;
+  --wiki-rose-text: #f6a2b2;
+  --wiki-header-bg: rgba(11, 18, 36, 0.94);
+  --wiki-hero-glow-teal: rgba(61, 184, 224, 0.17);
+  --wiki-hero-glow-amber: rgba(226, 162, 59, 0.12);
 
   /* Inline code pills */
-  --wiki-code-border: #303742;
-  --wiki-code-text: #e3e0d8;
-  --wiki-addr-bg: #251d12;
-  --wiki-addr-border: #553e1f;
-  --wiki-addr-text: #f2c37c;
-  --wiki-sym-bg: #102427;
-  --wiki-sym-border: #225054;
-  --wiki-sym-text: #83dcd8;
-  --wiki-type-bg: #1b2028;
-  --wiki-type-border: #333c4a;
-  --wiki-type-text: #c2ccd9;
+  --wiki-code-border: #31487c;
+  --wiki-code-text: #edf1fa;
+  --wiki-addr-bg: #2a2013;
+  --wiki-addr-border: #6e4f20;
+  --wiki-addr-text: #f8d084;
+  --wiki-sym-bg: #102a42;
+  --wiki-sym-border: #2c6a94;
+  --wiki-sym-text: #8ce3ff;
+  --wiki-type-bg: #18274c;
+  --wiki-type-border: #39528a;
+  --wiki-type-text: #cbd8f2;
 
-  /* Starlight aside palette mapped to archive tones */
-  --sl-color-blue-low: #102326;
-  --sl-color-blue: #2fa6a3;
-  --sl-color-blue-high: #84ddd9;
-  --sl-color-orange-low: #261c10;
-  --sl-color-orange: #d9933b;
-  --sl-color-orange-high: #f2c37c;
-  --sl-color-purple-low: #12241a;
-  --sl-color-purple: #4d9e6a;
-  --sl-color-purple-high: #8cd4a5;
-  --sl-color-red-low: #291417;
-  --sl-color-red: #c9525e;
-  --sl-color-red-high: #f29ca5;
+  /* Starlight aside palette mapped to BOF3 window dialog tones */
+  --sl-color-blue-low: #102446;
+  --sl-color-blue: #3db8e0;
+  --sl-color-blue-high: #8be2ff;
+  --sl-color-orange-low: #271e12;
+  --sl-color-orange: #e2a23b;
+  --sl-color-orange-high: #f7cd76;
+  --sl-color-purple-low: #10261e;
+  --sl-color-purple: #46ad79;
+  --sl-color-purple-high: #8ce0b3;
+  --sl-color-red-low: #2c151c;
+  --sl-color-red: #d95b70;
+  --sl-color-red-high: #f6a2b2;
 
   /* Expressive Code frame harmony */
-  --ec-codeBg: #161a1f;
-  --ec-brdCol: #2b313b;
-  --ec-frm-edBg: #161a1f;
-  --ec-frm-edTabBarBg: #1c2128;
-  --ec-frm-edTabBarBrdBtmCol: #2b313b;
-  --ec-frm-edActTabBg: #161a1f;
-  --ec-frm-edActTabIndTopCol: #2fa6a3;
+  --ec-codeBg: #0e1832;
+  --ec-brdCol: #2e4578;
+  --ec-frm-edBg: #0e1832;
+  --ec-frm-edTabBarBg: #172750;
+  --ec-frm-edTabBarBrdBtmCol: #2e4578;
+  --ec-frm-edActTabBg: #0e1832;
+  --ec-frm-edActTabIndTopCol: #3db8e0;
   --ec-frm-frameBoxShdCssVal: none;
-  --ec-brdRad: 4px;
+  --ec-brdRad: 3px;
 
   /* Layout & measure */
   --sl-nav-height: 3.75rem;
@@ -118,120 +143,418 @@
   --sl-line-height: 1.72;
   --sl-line-height-headings: 1.16;
   --wiki-measure: 70ch;
-  --wiki-radius-sm: 3px;
-  --wiki-radius: 5px;
-  --wiki-radius-lg: 8px;
+  --wiki-radius-sm: 2px;
+  --wiki-radius: 4px;
+  --wiki-radius-lg: 6px;
   --scroll-progress: 0;
 
   /* Shadows */
-  --sl-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --sl-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.38);
-  --sl-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.62);
+  --sl-shadow-sm: 0 2px 4px rgba(3, 6, 15, 0.45);
+  --sl-shadow-md: 0 8px 22px rgba(3, 6, 15, 0.52);
+  --sl-shadow-lg: 0 20px 52px rgba(3, 6, 15, 0.72);
 }
 
+/* ── Dark Window Style 2: BOF3 Charcoal Slate ── */
+:root[data-bof-window='slate']:not([data-theme='light']),
+:root[data-bof-window='slate']:not([data-theme='light']) ::backdrop {
+  --sl-color-gray-2: #d6d9e0;
+  --sl-color-gray-3: #9da6b5;
+  --sl-color-gray-4: #566070;
+  --sl-color-gray-5: #29303b;
+  --sl-color-gray-6: #1c2129;
+  --sl-color-black: #101318;
+
+  --sl-color-accent-low: #102c30;
+  --sl-color-accent: #32b3b0;
+  --sl-color-accent-high: #78e0dd;
+  --sl-color-text-invert: #07191a;
+
+  --sl-color-bg: #101318;
+  --sl-color-bg-nav: #14181f;
+  --sl-color-bg-sidebar: #13171e;
+  --sl-color-bg-inline-code: #1f2530;
+  --sl-color-bg-accent: #32b3b0;
+  --sl-color-hairline-light: #313a47;
+  --sl-color-hairline: #242b36;
+  --sl-color-hairline-shade: #0a0c10;
+
+  --wiki-surface: #181d25;
+  --wiki-surface-raised: #1f2631;
+  --wiki-surface-hover: #27303e;
+  --bof-window-grad-top: #232b38;
+  --bof-window-grad-bot: #151921;
+  --bof-window-border-inner: #d6dde8;
+  --bof-window-border-outer: #738096;
+  --bof-window-bevel-hi: rgba(226, 234, 246, 0.28);
+  --bof-window-bevel-lo: rgba(6, 8, 12, 0.68);
+  --bof-window-grain: rgba(220, 228, 240, 0.028);
+
+  --wiki-border: #2d3543;
+  --wiki-border-strong: #4e5b70;
+  --wiki-table-border: #2a3240;
+  --wiki-table-stripe: #151920;
+  --wiki-table-head: #202733;
+  --wiki-table-hover: #26303f;
+  --wiki-chrysm-tint: #10282c;
+  --wiki-chrysm-border: #265f64;
+  --wiki-header-bg: rgba(16, 19, 24, 0.94);
+  --wiki-hero-glow-teal: rgba(50, 179, 176, 0.15);
+  --wiki-hero-glow-amber: rgba(226, 162, 59, 0.1);
+
+  --wiki-code-border: #323c4c;
+  --wiki-sym-bg: #10262a;
+  --wiki-sym-border: #24575c;
+  --wiki-sym-text: #83e0dc;
+  --wiki-type-bg: #1c222d;
+  --wiki-type-border: #364052;
+  --wiki-type-text: #c7d1e0;
+
+  --sl-color-blue-low: #102529;
+  --sl-color-blue: #32b3b0;
+  --sl-color-blue-high: #83e0dc;
+
+  --ec-codeBg: #151920;
+  --ec-brdCol: #2e3645;
+  --ec-frm-edBg: #151920;
+  --ec-frm-edTabBarBg: #1d232d;
+  --ec-frm-edTabBarBrdBtmCol: #2e3645;
+  --ec-frm-edActTabBg: #151920;
+  --ec-frm-edActTabIndTopCol: #32b3b0;
+  --bof-gauge-track: #0c0f14;
+  --bof-gauge-border: #4d5a70;
+}
+
+/* ── Dark Window Style 3: BOF3 Forest / Chrysm Emerald ── */
+:root[data-bof-window='chrysm']:not([data-theme='light']),
+:root[data-bof-window='chrysm']:not([data-theme='light']) ::backdrop {
+  --sl-color-gray-2: #d4e3e0;
+  --sl-color-gray-3: #92b8b3;
+  --sl-color-gray-4: #4c706b;
+  --sl-color-gray-5: #1c3b3e;
+  --sl-color-gray-6: #12282b;
+  --sl-color-black: #081315;
+
+  --sl-color-accent-low: #0e3230;
+  --sl-color-accent: #36c9ae;
+  --sl-color-accent-high: #82f2dc;
+  --sl-color-text-invert: #051c18;
+
+  --sl-color-bg: #081315;
+  --sl-color-bg-nav: #0c1b1e;
+  --sl-color-bg-sidebar: #0b191c;
+  --sl-color-bg-inline-code: #132d31;
+  --sl-color-bg-accent: #36c9ae;
+  --sl-color-hairline-light: #224c51;
+  --sl-color-hairline: #18373b;
+  --sl-color-hairline-shade: #050c0d;
+
+  --wiki-surface: #0f2427;
+  --wiki-surface-raised: #143136;
+  --wiki-surface-hover: #1b3e44;
+  --bof-window-grad-top: #173a3f;
+  --bof-window-grad-bot: #0b1d20;
+  --bof-window-border-inner: #cfece6;
+  --bof-window-border-outer: #5c9189;
+  --bof-window-bevel-hi: rgba(207, 245, 236, 0.3);
+  --bof-window-bevel-lo: rgba(3, 12, 13, 0.72);
+  --bof-window-grain: rgba(190, 245, 236, 0.032);
+
+  --wiki-border: #1e454a;
+  --wiki-border-strong: #397880;
+  --wiki-table-border: #1d4247;
+  --wiki-table-stripe: #0c1e21;
+  --wiki-table-head: #153338;
+  --wiki-table-hover: #1c4147;
+  --wiki-chrysm-tint: #0f3335;
+  --wiki-chrysm-border: #2f7d76;
+  --wiki-header-bg: rgba(8, 19, 21, 0.94);
+  --wiki-hero-glow-teal: rgba(54, 201, 174, 0.19);
+  --wiki-hero-glow-amber: rgba(226, 162, 59, 0.11);
+
+  --wiki-code-border: #255459;
+  --wiki-sym-bg: #0f3033;
+  --wiki-sym-border: #2a706c;
+  --wiki-sym-text: #8af4e0;
+  --wiki-type-bg: #132c30;
+  --wiki-type-border: #2d5c63;
+  --wiki-type-text: #c2e0db;
+
+  --sl-color-blue-low: #0e2c2f;
+  --sl-color-blue: #36c9ae;
+  --sl-color-blue-high: #8af4e0;
+
+  --ec-codeBg: #0c1d20;
+  --ec-brdCol: #214a4f;
+  --ec-frm-edBg: #0c1d20;
+  --ec-frm-edTabBarBg: #142f33;
+  --ec-frm-edTabBarBrdBtmCol: #214a4f;
+  --ec-frm-edActTabBg: #0c1d20;
+  --ec-frm-edActTabIndTopCol: #36c9ae;
+  --bof-gauge-track: #061012;
+  --bof-gauge-border: #3a757c;
+}
+
+/* ── Dark Window Style 4: BOF3 Warm Crimson / Garnet ── */
+:root[data-bof-window='crimson']:not([data-theme='light']),
+:root[data-bof-window='crimson']:not([data-theme='light']) ::backdrop {
+  --sl-color-gray-2: #e6d8dc;
+  --sl-color-gray-3: #c7a2ae;
+  --sl-color-gray-4: #7d5463;
+  --sl-color-gray-5: #452130;
+  --sl-color-gray-6: #2e1520;
+  --sl-color-black: #170c11;
+
+  --sl-color-accent-low: #3d2113;
+  --sl-color-accent: #e89c4a;
+  --sl-color-accent-high: #ffd08c;
+  --sl-color-text-invert: #220d05;
+
+  --chrysm-amber-low: #3b1723;
+  --chrysm-amber: #e2788e;
+  --chrysm-amber-high: #fab6c4;
+  --chrysm-amber-border: #873c50;
+
+  --sl-color-bg: #170c11;
+  --sl-color-bg-nav: #201017;
+  --sl-color-bg-sidebar: #1d0e15;
+  --sl-color-bg-inline-code: #331924;
+  --sl-color-bg-accent: #e89c4a;
+  --sl-color-hairline-light: #572a3d;
+  --sl-color-hairline: #401e2c;
+  --sl-color-hairline-shade: #0f070b;
+
+  --wiki-surface: #28131d;
+  --wiki-surface-raised: #341a26;
+  --wiki-surface-hover: #422130;
+  --bof-window-grad-top: #3d1c2b;
+  --bof-window-grad-bot: #210f17;
+  --bof-window-border-inner: #f2dce2;
+  --bof-window-border-outer: #9c6576;
+  --bof-window-bevel-hi: rgba(252, 224, 232, 0.28);
+  --bof-window-bevel-lo: rgba(14, 4, 8, 0.72);
+  --bof-window-rivet: #ffd08c;
+  --bof-window-grain: rgba(255, 218, 228, 0.032);
+  --bof-dialog-tri: #ffd08c;
+
+  --wiki-border: #4f2638;
+  --wiki-border-strong: #82425c;
+  --wiki-table-border: #4a2334;
+  --wiki-table-stripe: #221018;
+  --wiki-table-head: #361a26;
+  --wiki-table-hover: #442231;
+  --wiki-chrysm-tint: #3a1a25;
+  --wiki-chrysm-border: #8c445a;
+  --wiki-header-bg: rgba(23, 12, 17, 0.94);
+  --wiki-hero-glow-teal: rgba(232, 156, 74, 0.16);
+  --wiki-hero-glow-amber: rgba(226, 120, 142, 0.14);
+
+  --wiki-code-border: #5c2e41;
+  --wiki-code-text: #f5ebee;
+  --wiki-addr-bg: #362112;
+  --wiki-addr-border: #825424;
+  --wiki-addr-text: #ffd48c;
+  --wiki-sym-bg: #3a1925;
+  --wiki-sym-border: #874159;
+  --wiki-sym-text: #ffbcc9;
+  --wiki-type-bg: #311824;
+  --wiki-type-border: #633449;
+  --wiki-type-text: #e6ccd4;
+
+  --sl-color-blue-low: #381924;
+  --sl-color-blue: #e89c4a;
+  --sl-color-blue-high: #ffd08c;
+
+  --ec-codeBg: #210f17;
+  --ec-brdCol: #522839;
+  --ec-frm-edBg: #210f17;
+  --ec-frm-edTabBarBg: #311722;
+  --ec-frm-edTabBarBrdBtmCol: #522839;
+  --ec-frm-edActTabBg: #210f17;
+  --ec-frm-edActTabIndTopCol: #e89c4a;
+  --bof-gauge-track: #12080c;
+  --bof-gauge-border: #82425c;
+}
+
+/* ── Light Mode: Tatsuya Yoshikawa 1997 Warm Parchment Watercolor-Ink Artbook ── */
 :root[data-theme='light'],
 [data-theme='light'] ::backdrop {
-  /* Light mode: crisp alabaster-parchment */
-  --sl-color-white: #141210;
-  --sl-color-gray-1: #1f1c19;
-  --sl-color-gray-2: #2b2723;
-  --sl-color-gray-3: #59534b;
-  --sl-color-gray-4: #a89f91;
-  --sl-color-gray-5: #dad2c3;
-  --sl-color-gray-6: #eee8dc;
-  --sl-color-gray-7: #f4efe5;
-  --sl-color-black: #f8f5ee;
+  --sl-color-white: #1a1510;
+  --sl-color-gray-1: #241e17;
+  --sl-color-gray-2: #332b22;
+  --sl-color-gray-3: #5e5446;
+  --sl-color-gray-4: #a89b86;
+  --sl-color-gray-5: #d9ceb8;
+  --sl-color-gray-6: #ede4d3;
+  --sl-color-gray-7: #f3ecdd;
+  --sl-color-black: #f6efe0;
 
-  /* Primary accent: deep Chrysm teal */
-  --sl-color-accent-low: #d8ecea;
-  --sl-color-accent: #0d6c6a;
-  --sl-color-accent-high: #084a49;
+  /* Default Light Sapphire: royal cobalt-ink & burnished dragon-ochre */
+  --sl-color-accent-low: #dce6f5;
+  --sl-color-accent: #1c4c96;
+  --sl-color-accent-high: #123368;
 
-  /* Secondary accent: burnished dragonfire bronze */
-  --chrysm-amber-low: #f4e6cf;
-  --chrysm-amber: #a35f12;
-  --chrysm-amber-high: #6f3e07;
-  --chrysm-amber-border: #d5b482;
+  --chrysm-amber-low: #f5e5cb;
+  --chrysm-amber: #a35d0d;
+  --chrysm-amber-high: #6c3b04;
+  --chrysm-amber-border: #d4b17b;
+
+  /* HP / AP / EXP bars adapted for parchment watercolor clarity */
+  --bof-hp-start: #1f7d4b;
+  --bof-hp-end: #43b075;
+  --bof-ap-start: #1c5ea8;
+  --bof-ap-end: #4393db;
+  --bof-exp-start: #a86210;
+  --bof-exp-end: #de9b36;
+  --bof-gauge-track: #e6dcc8;
+  --bof-gauge-border: #9c8f78;
 
   /* Semantic surfaces */
   --sl-color-text: var(--sl-color-gray-2);
-  --sl-color-text-accent: #0b5f5d;
-  --sl-color-text-invert: #f8f5ee;
-  --sl-color-bg: #f8f5ee;
-  --sl-color-bg-nav: #f2ede2;
-  --sl-color-bg-sidebar: #f3eee4;
-  --sl-color-bg-inline-code: #ebe4d7;
-  --sl-color-bg-accent: #0d6c6a;
-  --sl-color-hairline-light: #d3cab9;
-  --sl-color-hairline: #dfd7c8;
-  --sl-color-hairline-shade: #ccc3b0;
-  --sl-color-backdrop-overlay: rgba(20, 18, 16, 0.56);
+  --sl-color-text-accent: #184282;
+  --sl-color-text-invert: #fcf8ee;
+  --sl-color-bg: #f6efe0;
+  --sl-color-bg-nav: #efe6d4;
+  --sl-color-bg-sidebar: #f1e9d8;
+  --sl-color-bg-inline-code: #ebe1ce;
+  --sl-color-bg-accent: #1c4c96;
+  --sl-color-hairline-light: #cfc3ab;
+  --sl-color-hairline: #ddd2bc;
+  --sl-color-hairline-shade: #c4b79d;
+  --sl-color-backdrop-overlay: rgba(26, 21, 16, 0.56);
 
-  /* Archive-specific surfaces & borders */
-  --wiki-surface: #fbf9f4;
-  --wiki-surface-raised: #f4efe5;
-  --wiki-surface-hover: #ede6d9;
-  --wiki-border: #d5ccba;
-  --wiki-border-strong: #b7ac97;
-  --wiki-border-inner: rgba(255, 255, 255, 0.72);
-  --wiki-frame-tick: #a35f12;
-  --wiki-frame-tick-alt: #0d6c6a;
-  --wiki-table-border: #d8d0bf;
-  --wiki-table-stripe: #f3eee4;
-  --wiki-table-head: #ebe4d6;
-  --wiki-table-hover: #e7dfd0;
-  --wiki-chrysm-tint: #e2f0ee;
-  --wiki-chrysm-border: #9ec9c5;
-  --wiki-sage-bg: #e4efe7;
-  --wiki-sage-border: #9ec4aa;
-  --wiki-sage-text: #1c4e2e;
-  --wiki-rose-bg: #f5e4e6;
-  --wiki-rose-border: #d59fa6;
-  --wiki-rose-text: #721f29;
-  --wiki-header-bg: rgba(242, 237, 226, 0.96);
-  --wiki-hero-glow-teal: rgba(13, 108, 106, 0.1);
-  --wiki-hero-glow-amber: rgba(163, 95, 18, 0.08);
+  /* Parchment double-ruled artbook windows */
+  --wiki-surface: #fcf8ee;
+  --wiki-surface-raised: #f4ecdc;
+  --wiki-surface-hover: #ebe1cd;
+  --bof-window-grad-top: #fffcf5;
+  --bof-window-grad-bot: #f2e9d6;
+  --bof-window-border-inner: #34548a;
+  --bof-window-border-outer: #b8aa90;
+  --bof-window-bevel-hi: rgba(255, 255, 255, 0.88);
+  --bof-window-bevel-lo: rgba(46, 36, 22, 0.14);
+  --bof-window-rivet: #a35d0d;
+  --bof-window-grain: rgba(94, 74, 42, 0.032);
+  --bof-dialog-tri: #a35d0d;
+
+  --wiki-border: #d2c6b0;
+  --wiki-border-strong: #aa9c82;
+  --wiki-border-inner: rgba(255, 255, 255, 0.78);
+  --wiki-frame-tick: #a35d0d;
+  --wiki-frame-tick-alt: #1c4c96;
+  --wiki-table-border: #d5c9b3;
+  --wiki-table-stripe: #f3ebdb;
+  --wiki-table-head: #e6decb;
+  --wiki-table-hover: #e4d9c4;
+  --wiki-chrysm-tint: #e3ecf7;
+  --wiki-chrysm-border: #8fa9d4;
+  --wiki-sage-bg: #e3efe6;
+  --wiki-sage-border: #96c0a2;
+  --wiki-sage-text: #1b4d2c;
+  --wiki-rose-bg: #f6e3e6;
+  --wiki-rose-border: #d49ba4;
+  --wiki-rose-text: #731d28;
+  --wiki-header-bg: rgba(239, 230, 212, 0.95);
+  --wiki-hero-glow-teal: rgba(28, 76, 150, 0.11);
+  --wiki-hero-glow-amber: rgba(163, 93, 13, 0.1);
 
   /* Inline code pills */
-  --wiki-code-border: #d5ccba;
-  --wiki-code-text: #221f1c;
-  --wiki-addr-bg: #f5e9d5;
-  --wiki-addr-border: #d7b887;
+  --wiki-code-border: #cfc3ac;
+  --wiki-code-text: #221d17;
+  --wiki-addr-bg: #f6e9d3;
+  --wiki-addr-border: #d6b683;
   --wiki-addr-text: #6a3b06;
-  --wiki-sym-bg: #e1efed;
-  --wiki-sym-border: #9ec8c4;
-  --wiki-sym-text: #084d4b;
-  --wiki-type-bg: #ece7dc;
-  --wiki-type-border: #ccc3b2;
-  --wiki-type-text: #34302a;
+  --wiki-sym-bg: #e2ebf7;
+  --wiki-sym-border: #96b0d9;
+  --wiki-sym-text: #143970;
+  --wiki-type-bg: #ece4d5;
+  --wiki-type-border: #c9bca5;
+  --wiki-type-text: #342d24;
 
   /* Starlight aside palette */
-  --sl-color-blue-low: #e2f0ee;
-  --sl-color-blue: #0d6c6a;
-  --sl-color-blue-high: #084a49;
-  --sl-color-orange-low: #f6ead6;
-  --sl-color-orange: #a35f12;
-  --sl-color-orange-high: #6b3c07;
-  --sl-color-purple-low: #e4efe7;
-  --sl-color-purple: #2d7247;
-  --sl-color-purple-high: #1c4e2e;
-  --sl-color-red-low: #f5e4e6;
-  --sl-color-red: #a1313d;
-  --sl-color-red-high: #721f29;
+  --sl-color-blue-low: #e3ecf7;
+  --sl-color-blue: #1c4c96;
+  --sl-color-blue-high: #123368;
+  --sl-color-orange-low: #f6ead4;
+  --sl-color-orange: #a35d0d;
+  --sl-color-orange-high: #6c3b04;
+  --sl-color-purple-low: #e3efe6;
+  --sl-color-purple: #276e43;
+  --sl-color-purple-high: #1b4d2c;
+  --sl-color-red-low: #f6e3e6;
+  --sl-color-red: #9f2d3a;
+  --sl-color-red-high: #731d28;
 
   /* Expressive Code frame harmony */
-  --ec-codeBg: #fbf9f4;
-  --ec-brdCol: #d5ccba;
-  --ec-frm-edBg: #fbf9f4;
-  --ec-frm-edTabBarBg: #eee8dc;
-  --ec-frm-edTabBarBrdBtmCol: #d5ccba;
-  --ec-frm-edActTabBg: #fbf9f4;
-  --ec-frm-edActTabIndTopCol: #0d6c6a;
+  --ec-codeBg: #fbf7ed;
+  --ec-brdCol: #cfc3ab;
+  --ec-frm-edBg: #fbf7ed;
+  --ec-frm-edTabBarBg: #ece3d1;
+  --ec-frm-edTabBarBrdBtmCol: #cfc3ab;
+  --ec-frm-edActTabBg: #fbf7ed;
+  --ec-frm-edActTabIndTopCol: #1c4c96;
 
   /* Shadows */
-  --sl-shadow-sm: 0 1px 2px rgba(20, 18, 16, 0.06);
-  --sl-shadow-md: 0 6px 18px rgba(20, 18, 16, 0.08);
-  --sl-shadow-lg: 0 18px 44px rgba(20, 18, 16, 0.18);
+  --sl-shadow-sm: 0 1px 2px rgba(26, 21, 16, 0.08);
+  --sl-shadow-md: 0 6px 18px rgba(26, 21, 16, 0.1);
+  --sl-shadow-lg: 0 18px 44px rgba(26, 21, 16, 0.18);
+}
+
+/* Light mode window-style ink harmonies */
+:root[data-theme='light'][data-bof-window='slate'] {
+  --sl-color-accent-low: #d8eceb;
+  --sl-color-accent: #0d6a68;
+  --sl-color-accent-high: #084a49;
+  --sl-color-text-accent: #0b5d5b;
+  --sl-color-bg-accent: #0d6a68;
+  --bof-window-border-inner: #2e6664;
+  --wiki-frame-tick-alt: #0d6a68;
+  --wiki-chrysm-tint: #e1efee;
+  --wiki-chrysm-border: #97c4c0;
+  --wiki-sym-bg: #e1efee;
+  --wiki-sym-border: #97c4c0;
+  --wiki-sym-text: #084b49;
+  --sl-color-blue-low: #e1efee;
+  --sl-color-blue: #0d6a68;
+  --sl-color-blue-high: #084a49;
+  --ec-frm-edActTabIndTopCol: #0d6a68;
+}
+
+:root[data-theme='light'][data-bof-window='chrysm'] {
+  --sl-color-accent-low: #d6ede4;
+  --sl-color-accent: #106c58;
+  --sl-color-accent-high: #094a3c;
+  --sl-color-text-accent: #0c5d4b;
+  --sl-color-bg-accent: #106c58;
+  --bof-window-border-inner: #246b5a;
+  --wiki-frame-tick-alt: #106c58;
+  --wiki-chrysm-tint: #dff0e9;
+  --wiki-chrysm-border: #8dc4b2;
+  --wiki-sym-bg: #dff0e9;
+  --wiki-sym-border: #8dc4b2;
+  --wiki-sym-text: #0a4c3e;
+  --sl-color-blue-low: #dff0e9;
+  --sl-color-blue: #106c58;
+  --sl-color-blue-high: #094a3c;
+  --ec-frm-edActTabIndTopCol: #106c58;
+}
+
+:root[data-theme='light'][data-bof-window='crimson'] {
+  --sl-color-accent-low: #f4dde2;
+  --sl-color-accent: #8f2438;
+  --sl-color-accent-high: #631625;
+  --sl-color-text-accent: #7e1e30;
+  --sl-color-bg-accent: #8f2438;
+  --bof-window-border-inner: #873243;
+  --wiki-frame-tick-alt: #8f2438;
+  --wiki-chrysm-tint: #f5e3e7;
+  --wiki-chrysm-border: #cf96a1;
+  --wiki-sym-bg: #f5e3e7;
+  --wiki-sym-border: #cf96a1;
+  --wiki-sym-text: #6b1828;
+  --sl-color-blue-low: #f5e3e7;
+  --sl-color-blue: #8f2438;
+  --sl-color-blue-high: #631625;
+  --ec-frm-edActTabIndTopCol: #8f2438;
 }
 
 html:not([data-has-sidebar]) {

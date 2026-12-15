@@ -1,4 +1,4 @@
-/* Landing page (template: splash) layout & bespoke editorial blocks. */
+/* Landing page (template: splash) layout & BOF3 command-window cards. */
 
 [data-has-hero] .sl-markdown-content {
   margin-top: 0;
@@ -11,8 +11,9 @@
 [data-has-hero] .sl-markdown-content .sl-heading-wrapper.level-h2 {
   margin-top: 3.5rem;
   margin-bottom: 0.75rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--wiki-border);
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--wiki-border-strong);
+  box-shadow: 0 2px 0 -1px var(--wiki-border-inner);
 }
 
 [data-has-hero] .sl-markdown-content .sl-heading-wrapper.level-h2 h2 {
@@ -26,15 +27,22 @@
 /* Section kickers above landing H2 headings */
 .landing-section-head {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  align-items: center;
+  gap: 0.75rem;
   margin-top: 3.5rem;
+}
+
+.landing-section-head::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--wiki-border-strong), transparent 85%);
 }
 
 .landing-section-head + .sl-heading-wrapper,
 .landing-section-head + .sl-heading-wrapper h2,
 .landing-section-head + h2 {
-  margin-top: 0.2rem !important;
+  margin-top: 0.25rem !important;
 }
 
 .landing-kicker {
@@ -47,11 +55,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  white-space: nowrap;
 }
 
 .landing-kicker::before {
   content: '◆';
-  font-size: 0.55rem;
+  font-size: 0.58rem;
   color: var(--sl-color-accent);
 }
 
@@ -63,28 +72,39 @@
   margin-bottom: 1.35rem;
 }
 
-/* Four-pillar intent hub */
+/* Four-pillar BOF3 command-window intent hub */
 .intent-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.15rem;
+  gap: 1.2rem;
   margin-block: 1.35rem 0.5rem;
 }
 
 .intent-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  padding: 1.4rem 1.5rem 1.35rem;
-  border: 1px solid var(--wiki-border);
-  border-radius: var(--wiki-radius);
+  padding: 1.38rem 1.5rem 1.35rem;
+  border: 1px solid var(--bof-window-border-outer);
+  border-radius: 4px;
   background-color: var(--wiki-surface);
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  background-image:
+    repeating-linear-gradient(135deg, var(--bof-window-grain) 0 1px, transparent 1px 8px),
+    linear-gradient(180deg, var(--bof-window-grad-top), var(--bof-window-grad-bot));
+  box-shadow:
+    inset 0 0 0 1px var(--sl-color-bg),
+    inset 0 0 0 2px color-mix(in srgb, var(--bof-window-border-inner) 40%, transparent),
+    var(--sl-shadow-sm);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
 }
 
 .intent-card:hover {
-  border-color: var(--wiki-border-strong);
-  background-color: var(--wiki-surface-raised);
+  border-color: var(--sl-color-accent);
+  box-shadow:
+    inset 0 0 0 1px var(--sl-color-bg),
+    inset 0 0 0 2px color-mix(in srgb, var(--sl-color-accent) 52%, transparent),
+    var(--sl-shadow-md);
 }
 
 .intent-card--teal {
@@ -95,13 +115,39 @@
   border-top: 2px solid var(--chrysm-amber);
 }
 
+.intent-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.intent-card__head-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.intent-card__icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  flex-shrink: 0;
+  border: 1px solid var(--wiki-border-strong);
+  border-radius: 3px;
+  background-color: var(--sl-color-bg);
+  box-shadow: inset 0 1px 0 var(--bof-window-bevel-hi);
+}
+
 .intent-card__meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.45rem;
   font-family: var(--__sl-font-mono);
-  font-size: 0.69rem;
+  font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -121,7 +167,7 @@
   font-family: var(--wiki-font-display) !important;
   font-size: 1.42rem !important;
   font-weight: 500 !important;
-  line-height: 1.2 !important;
+  line-height: 1.18 !important;
   color: var(--sl-color-white) !important;
 }
 
@@ -155,21 +201,21 @@
 
 .edition-track__step {
   padding: 0.18rem 0.5rem;
-  border: 1px solid var(--wiki-border);
+  border: 1px solid var(--wiki-border-strong);
   border-radius: var(--wiki-radius-sm);
   background-color: var(--sl-color-bg);
   color: var(--sl-color-gray-1);
 }
 
 .edition-track__step--active {
-  border-color: var(--wiki-chrysm-border);
+  border-color: var(--sl-color-accent);
   background-color: var(--wiki-chrysm-tint);
   color: var(--sl-color-text-accent);
   font-weight: 600;
 }
 
 .edition-track__arrow {
-  color: var(--sl-color-gray-3);
+  color: var(--chrysm-amber);
 }
 
 .intent-card__links {
@@ -189,18 +235,18 @@
 .intent-card__links a {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.34rem;
   font-size: 0.855rem;
   font-weight: 500;
   color: var(--sl-color-text-accent);
   text-decoration: none;
-  padding-block: 0.12rem;
+  padding-block: 0.14rem;
 }
 
 .intent-card__links a::before {
-  content: '›';
-  color: var(--chrysm-amber);
-  font-weight: 700;
+  content: '▸';
+  color: var(--bof-dialog-tri);
+  font-size: 0.78rem;
   transition: transform 0.14s ease;
 }
 
@@ -211,32 +257,47 @@
 }
 
 .intent-card__links a:hover::before {
-  transform: translateX(2px);
+  transform: translateX(3px);
 }
 
-/* Quick-reference compact 6-card grid */
+/* Quick-reference compact 6-card BOF3 sub-windows */
 .qref-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 0.95rem;
   margin-block: 1.25rem 0.5rem;
 }
 
 .qref-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--wiki-border);
-  border-radius: var(--wiki-radius);
+  gap: 0.38rem;
+  padding: 1.05rem 1.15rem;
+  border: 1px solid var(--bof-window-border-outer);
+  border-radius: 4px;
   background-color: var(--wiki-surface);
+  background-image: linear-gradient(180deg, var(--bof-window-grad-top), var(--bof-window-grad-bot));
+  box-shadow:
+    inset 0 0 0 1px var(--sl-color-bg),
+    inset 0 0 0 2px color-mix(in srgb, var(--bof-window-border-inner) 34%, transparent);
   text-decoration: none !important;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .qref-card:hover {
   border-color: var(--sl-color-accent);
-  background-color: var(--wiki-surface-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--sl-color-bg),
+    inset 0 0 0 2px color-mix(in srgb, var(--sl-color-accent) 52%, transparent),
+    var(--sl-shadow-sm);
+}
+
+.qref-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .qref-card__tag {
@@ -261,14 +322,14 @@
 
 .qref-card__arrow {
   font-family: var(--__sl-font-mono);
-  font-size: 0.8rem;
-  color: var(--sl-color-gray-3);
+  font-size: 0.82rem;
+  color: var(--bof-dialog-tri);
   transition: color 0.15s ease, transform 0.15s ease;
 }
 
 .qref-card:hover .qref-card__arrow {
   color: var(--sl-color-text-accent);
-  transform: translateX(2px);
+  transform: translateX(3px);
 }
 
 .qref-card__desc {
@@ -277,14 +338,19 @@
   color: var(--sl-color-gray-3);
 }
 
-/* Legal notice colophon box on landing page */
+/* Legal notice colophon dialog box on landing page */
 .legal-box {
+  position: relative;
   margin-top: 1.25rem;
-  padding: 1.05rem 1.25rem;
-  border: 1px solid var(--wiki-border);
-  border-inline-start: 2px solid var(--chrysm-amber);
-  border-radius: var(--wiki-radius);
+  padding: 1.1rem 1.35rem;
+  border: 1px solid var(--bof-window-border-outer);
+  border-inline-start: 3px solid var(--chrysm-amber);
+  border-radius: 4px;
   background-color: var(--wiki-surface);
+  background-image: linear-gradient(180deg, var(--bof-window-grad-top), var(--bof-window-grad-bot));
+  box-shadow:
+    inset 0 0 0 1px var(--sl-color-bg),
+    inset 0 0 0 2px color-mix(in srgb, var(--bof-window-border-inner) 34%, transparent);
   font-size: 0.88rem;
   line-height: 1.62;
   color: var(--sl-color-gray-2);

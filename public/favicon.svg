@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="6" fill="#111316"/>
-  <rect x="2.25" y="2.25" width="27.5" height="27.5" rx="4.25" stroke="#2FA6A3" stroke-opacity="0.45" stroke-width="1"/>
-  <path d="M16 4.5L26 16L16 27.5L6 16L16 4.5Z" stroke="#D9933B" stroke-width="1.15" stroke-linejoin="round"/>
-  <path d="M16 6.8L22.2 14.4L19.6 23.2L16 25.4L12.4 23.2L9.8 14.4L16 6.8Z" fill="#17383B" stroke="#6FD3CF" stroke-width="1.25" stroke-linejoin="round"/>
-  <path d="M16 6.8L16 25.4M9.8 14.4L16 12.2L22.2 14.4" stroke="#6FD3CF" stroke-opacity="0.55" stroke-width="0.9"/>
-  <path d="M16 12.2L18.4 16L16 19.6L13.6 16L16 12.2Z" fill="#F0BA6B"/>
+  <rect width="32" height="32" rx="5" fill="#0D1936"/>
+  <rect x="2" y="2" width="28" height="28" rx="3.5" stroke="#6C84B8" stroke-width="1"/>
+  <rect x="3.5" y="3.5" width="25" height="25" rx="2.5" stroke="#CEDCF5" stroke-opacity="0.7" stroke-width="0.9"/>
+  <path d="M16 5.2L25.5 16L16 26.8L6.5 16L16 5.2Z" stroke="#E2A23B" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M16 7.4L21.8 14.5L19.4 22.8L16 24.8L12.6 22.8L10.2 14.5L16 7.4Z" fill="#162F61" stroke="#84E0FC" stroke-width="1.25" stroke-linejoin="round"/>
+  <path d="M16 7.4V24.8M10.2 14.5L16 12.4L21.8 14.5" stroke="#84E0FC" stroke-opacity="0.58" stroke-width="0.9"/>
+  <path d="M16 12.4L18.4 16L16 19.6L13.6 16L16 12.4Z" fill="#F7CD76"/>
 </svg>

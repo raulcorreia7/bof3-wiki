@@ -4,6 +4,7 @@ import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.ast
 import SidebarRestorePoint from '@astrojs/starlight/components/SidebarRestorePoint.astro';
 import { Badge, Icon } from '@astrojs/starlight/components';
 import EcosystemSwitcher from './EcosystemSwitcher.astro';
+import WindowStyleSwitcher from './WindowStyleSwitcher.astro';
 
 type SidebarEntry = (typeof Astro.locals.starlightRoute.sidebar)[number];
 
@@ -95,6 +96,9 @@ function countLinks(entry: SidebarEntry): number {
 
 <div class="md:sl-hidden">
   <EcosystemSwitcher variant="list" />
+  <div class="mobile-sidebar-window">
+    <WindowStyleSwitcher variant="labeled" />
+  </div>
   <MobileMenuFooter />
 </div>
 
@@ -236,7 +240,7 @@ function countLinks(entry: SidebarEntry): number {
   .nav-link {
     position: relative;
     display: block;
-    padding: 0.3rem 0.55rem;
+    padding: 0.3rem 0.55rem 0.3rem 1.05rem;
     border-radius: var(--wiki-radius-sm);
     font-size: 0.84rem;
     line-height: 1.38;
@@ -246,9 +250,27 @@ function countLinks(entry: SidebarEntry): number {
     transition: color 0.12s ease, background-color 0.12s ease;
   }
 
+  .nav-link::after {
+    content: '▸';
+    position: absolute;
+    inset-inline-start: 0.32rem;
+    top: 50%;
+    transform: translate(-3px, -50%);
+    font-size: 0.72rem;
+    color: var(--bof-dialog-tri);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+
   .nav-link:hover {
     color: var(--sl-color-white);
     background-color: var(--wiki-surface-hover);
+  }
+
+  .nav-link:hover::after {
+    opacity: 0.9;
+    transform: translate(0, -50%);
   }
 
   .nav-link[aria-current='page'],
@@ -256,6 +278,18 @@ function countLinks(entry: SidebarEntry): number {
     color: var(--sl-color-text-accent);
     background-color: var(--wiki-chrysm-tint);
     font-weight: 600;
+  }
+
+  .nav-link[aria-current='page']::after {
+    opacity: 1;
+    color: var(--bof-dialog-tri);
+    transform: translate(0, -50%);
+  }
+
+  .mobile-sidebar-window {
+    margin-top: 0.85rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--wiki-border);
   }
 
   .nav-link[aria-current='page']::before {
@@ -272,7 +306,8 @@ function countLinks(entry: SidebarEntry): number {
     .nav-home,
     .nav-group__summary,
     .nav-caret,
-    .nav-link {
+    .nav-link,
+    .nav-link::after {
       transition: none;
     }
   }

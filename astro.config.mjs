@@ -44,8 +44,13 @@ export default defineConfig({
         Footer: './src/components/Footer.astro',
       },
       head: [
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#111316', media: '(prefers-color-scheme: dark)' } },
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#f2ede2', media: '(prefers-color-scheme: light)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#0a0f1d', media: '(prefers-color-scheme: dark)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#f6efe0', media: '(prefers-color-scheme: light)' } },
+        {
+          tag: 'script',
+          content:
+            "(()=>{try{const s=localStorage.getItem('bof3-window-style');if(s==='sapphire'||s==='slate'||s==='chrysm'||s==='crimson'){document.documentElement.dataset.bofWindow=s;}else{document.documentElement.dataset.bofWindow='sapphire';}}catch{document.documentElement.dataset.bofWindow='sapphire';}})();",
+        },
         { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
         { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' } },
         {

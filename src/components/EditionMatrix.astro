@@ -4,6 +4,8 @@ interface Edition {
   name: string;
   repo: string;
   badge: string;
+  gaugeKind: 'hp' | 'ap' | 'exp';
+  gaugeWidth: string;
   recommended?: boolean;
   href: string;
 }
@@ -14,6 +16,8 @@ const EDITIONS: Edition[] = [
     name: 'Classic',
     repo: 'bof3-classic',
     badge: 'Faithful',
+    gaugeKind: 'ap',
+    gaugeWidth: '72%',
     href: 'https://github.com/raulcorreia7/bof3-classic',
   },
   {
@@ -21,6 +25,8 @@ const EDITIONS: Edition[] = [
     name: 'Enhanced',
     repo: 'bof3-enhanced',
     badge: 'Recommended',
+    gaugeKind: 'hp',
+    gaugeWidth: '100%',
     recommended: true,
     href: 'https://github.com/raulcorreia7/bof3-enhanced',
   },
@@ -29,6 +35,8 @@ const EDITIONS: Edition[] = [
     name: 'Decomp',
     repo: 'bof3-decomp',
     badge: '428/428',
+    gaugeKind: 'exp',
+    gaugeWidth: '100%',
     href: 'https://github.com/raulcorreia7/bof3-decomp',
   },
 ];
@@ -125,6 +133,12 @@ const ROWS: { label: string; values: Record<string, string> }[] = [
                   </a>
                 </span>
                 <code class="ed-repo">{ed.repo}</code>
+                <div class="bof-gauge ed-gauge" aria-hidden="true">
+                  <span
+                    class:list={['bof-gauge__fill', `bof-gauge__fill--${ed.gaugeKind}`]}
+                    style={`width: ${ed.gaugeWidth}`}
+                  ></span>
+                </div>
               </div>
             </th>
           ))}
@@ -203,10 +217,14 @@ const ROWS: { label: string; values: Record<string, string> }[] = [
   }
 
   .matrix-tab {
-    padding: 0.34rem 0.72rem;
-    border: 1px solid var(--wiki-border);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.36rem 0.76rem;
+    border: 1px solid var(--bof-window-border-outer);
     border-radius: var(--wiki-radius-sm);
     background-color: var(--wiki-surface);
+    background-image: linear-gradient(180deg, var(--bof-window-grad-top), var(--bof-window-grad-bot));
     color: var(--sl-color-gray-2);
     font-size: 0.8rem;
     font-weight: 500;
@@ -215,7 +233,7 @@ const ROWS: { label: string; values: Record<string, string> }[] = [
   }
 
   .matrix-tab:hover {
-    border-color: var(--wiki-border-strong);
+    border-color: var(--sl-color-accent);
     color: var(--sl-color-white);
   }
 
@@ -224,6 +242,18 @@ const ROWS: { label: string; values: Record<string, string> }[] = [
     border-color: var(--sl-color-accent);
     color: var(--sl-color-text-accent);
     font-weight: 600;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl-color-accent) 45%, transparent);
+  }
+
+  .matrix-tab.is-active::before {
+    content: '▸';
+    color: var(--bof-dialog-tri);
+    font-size: 0.72rem;
+  }
+
+  .ed-gauge {
+    height: 5px;
+    margin-top: 0.25rem;
   }
 
   .matrix-scroll {
