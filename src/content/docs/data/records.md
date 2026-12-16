@@ -145,7 +145,6 @@ A party member is one 164-byte `Character` record. Eight sit at `g_Characters` (
 |master stats|`BIN/ETC/SISYOU.EMI`|`0x3D54`|17 × 6|
 |master names|`BIN/ETC/AFLDKWA.EMI`|`0x1BE0`|17 strings|
 |master names copy|`BIN/ETC/FIRST.EMI`|`0x3CBE0`|17 strings|
-|dragon pointers|`BIN/ETC/STATUS.EMI`|`0x1C018`|10 × `u32`|
 
 The base-stat table is entry 8 of `START.EMI` (payload `0x1A914`, load address `0x801D0C00`, so `0x801EB514` while resident). The master names are entry 0 of `AFLDKWA.EMI`, and the master skills and stats are entry 0 of `SISYOU.EMI`.
 
@@ -241,7 +240,6 @@ A master is a trainer that changes stat growth and teaches skills. Master ids in
 - `Master_Enroll (emi/etc/sisyou/00@0x801D2CA4)` assigns a master. It stores the master id at `+0x1B`, stores the character's current level at `+0x84`, and copies the six `MasterStats` bytes into the level-up modifiers at `+0x85`.
 - `Master_LessonGrant (emi/etc/sisyou/00@0x801D3A24)` checks the skills a master has granted. It compares each pair's level byte against the levels gained since assignment, which is the level minus the byte at `+0x84`. Masters 11 to 14 are special cases that grant a reward after three levels gained. The other masters follow the skill pairs.
 - The names are 17 packed null-terminated strings in the game's text encoding. Byte `0x8E` is the apostrophe in `D'lonzo`.
-- `DragonPointers` is ten `u32` addresses in the `0x801D5xxx` range of the status overlay window. What they point to is `[unknown]`.
 
 `AFLDKWA.EMI` also holds two name-entry strings, `Please choose a name` at `0x1571` and `Close Config` at `0x1598`. `FIRST.EMI` copies them at `0x3C571` and `0x3C598`.
 
