@@ -1,43 +1,42 @@
 ---
 title: "Modding with mods/"
-description: "Drop loose replacement files into mods/ to override retail Breath of Fire III disc files on the native PC port without repacking a .cue image."
+description: "Load .pk4 archives, mod.toml pack directories, and --asset-pack replacement folders in bof3-enhanced without repacking a .cue image."
 ---
 
-On the native PC port (`bof3-enhanced`), you do not need to repack a `.cue`/`.bin` disc image to test a mod.
-Place any modified file inside a `mods/` folder matching its path on the retail disc, and the
-port's `OverrideDisc` layer serves your file transparently in place of the original.
+On the native PC port (`bof3-enhanced`), you do not need to repack a `.cue`/`.bin` disc image to
+test a mod. `bof3-enhanced` discovers `.pk4` archives (ZIP) and directories containing a `mod.toml`
+manifest inside `mods/`, or mounts a local replacement folder or `.pk4` passed with `--asset-pack`.
 
-## How `OverrideDisc` works
+## How mod packs and asset packs work
 
-When the game requests a file or sector from the disc, `OverrideDisc` checks the active `mods/`
-directory first and falls back to your retail disc for everything else:
+When the game requests a file, active packs mounted over the virtual filesystem override matching
+disc paths while everything else streams from your retail disc:
 
 ```mermaid
 flowchart LR
-    game["Game disc read"] --> check["OverrideDisc"]
-    check -->|"file in mods/"| mod["Loose mod file"]
+    game["Game disc read"] --> check["Active pack / VFS"]
+    check -->|"matched in pack"| mod["Pack override"]
     check -->|"not overridden"| retail["Retail disc (.cue or folder)"]
 ```
 
-- **No ISO repacking:** swap individual `.EMI` archives, `BGM` tracks, or `.STR` movies in seconds.
+- **No ISO repacking:** package themes, profiles, scripts, or replacement assets in a `.pk4` or
+  `mod.toml` directory, or test a local folder directly with `--asset-pack`.
 - **Retail disc untouched:** your original `.cue`/`.bin` dump stays clean and read-only.
 - **Sector-accurate fallback:** every file you do not override continues streaming from the retail
   disc with zero extra copies.
 
 ## Folder layout
 
-Mirror the disc's internal directory structure inside `mods/` (matching paths from
-[Disc and files](../../formats/disc/)):
+Place `.pk4` archives or unpacked directories with a `mod.toml` manifest inside `mods/` (and mirror
+disc paths from [Disc and files](../../formats/disc/) inside your asset pack):
 
 ```text
 mods/
-  BIN/
-    START.EMI
-    STATUS.EMI
-    BGM/
-      BGM000.EMI
-  LOGO/
-    CAPCOM30.STR
+  my-theme.pk4
+  my-mod/
+    mod.toml
+    BIN/
+      START.EMI
 ```
 
 By default, `bof3-enhanced` loads `mods/` from beside the executable (or your configured mods directory).
@@ -59,7 +58,7 @@ bof3-enhanced --doctor --mods-dir /path/to/my-mods
 
 ## Testing on real PlayStation hardware
 
-`OverrideDisc` is specific to the native PC port. If you want to distribute a mod for real
+Pack loading and `--asset-pack` are specific to `bof3-enhanced`. If you want to distribute a mod for real
 PlayStation consoles or emulators, rebuild the modified `.EMI` archives and patch them back into a
 disc image using `bof3-tools` (see [Formats and tools](../formats-and-tools/) and
 [Converting game data](../../formats/conversion/)).

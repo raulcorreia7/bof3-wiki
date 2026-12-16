@@ -15,7 +15,7 @@ Inside your user data folder (or beside `bof3-enhanced` when `portable.txt` is p
 |-|-|
 |`saves/card1.mcr`|Memory card in Slot 1 (128 KB raw PlayStation format)|
 |`saves/card2.mcr`|Memory card in Slot 2 (128 KB raw PlayStation format)|
-|`states/slot_1.b3s` .. `slot_10.b3s`|Quick save states (`F5` / `F7` and pause overlay)|
+|`saves/states/slot_1.b3s` .. `slot_10.b3s`|Quick save states (`F5` / `F7` and pause overlay)|
 |`screenshots/`|PNG screenshots captured with `F12`|
 
 :::caution

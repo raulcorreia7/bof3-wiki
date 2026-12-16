@@ -31,7 +31,7 @@ jobs:
             exit 0
           fi
           paths="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/${{ github.event.pull_request.number }}/files?per_page=100" --jq '.[].filename')"
-          if [ -n "$paths" ] && ! grep -vqE '^(\.github/|LICENSE|CODE_OF_CONDUCT\.md|SECURITY\.md)' <<< "$paths"; then
+          if [ -n "$paths" ] && ! grep -vqE '^(\.github/|LICENSE|CODE_OF_CONDUCT\.md|SECURITY\.md)' <<< "$paths" && ! grep -qE '^\.github/workflows/' <<< "$paths"; then
             echo "site=false" >> "$GITHUB_OUTPUT"
           else
             echo "site=true" >> "$GITHUB_OUTPUT"

@@ -1,22 +1,26 @@
 ---
 title: "Video and audio"
-description: "One-click visual presets (Faithful, Sharp, Smooth, CRT), display options, Music and SFX sliders, and low-latency audio tuning."
+description: "One-click look presets (Vanilla, Enhanced, Crisp, Smooth, CRT, and more), display options, Music and SFX sliders, and low-latency audio tuning."
 ---
 
-The port renders at PlayStation accuracy by default and lets you switch between four one-click
-visual presets or fine-tune video and audio in the pause overlay (`Escape`) or `bof3.toml`.
+Pick a one-click look preset or fine-tune video and audio in the pause overlay (`Escape`) or
+`bof3.toml` (pass `--vanilla` for PlayStation-baseline settings).
 
 ## Visual presets
 
-Choose a preset in the Video tab of the pause overlay to set resolution, filtering, color depth and
-post-processing in one click:
+Choose a preset under **Display → Look Preset** in the pause overlay (11 presets plus `Custom`:
+`Vanilla`, `Vanilla+`, `Enhanced`, `Performance`, `Steam Deck`, `HD Light`, `Modern HD`, `Glow HD`,
+`Crisp`, `Smooth`, and `CRT`). Common starting points:
 
-|Preset|Resolution|Filtering|Color & Dithering|Shader|Best for|
-|-|-|-|-|-|-|
-|`Faithful`|`1x` native PS1|Nearest|15-bit PS1 color, dithering Auto|Off|Authentic original hardware look|
-|`Sharp`|`4x` internal|Nearest (2D+3D)|24-bit color, dithering Off|Off|Crisp pixels and clean 3D geometry|
-|`Smooth`|`4x` internal|Bilinear|24-bit color, dithering Off|Off|Softened textures and smooth gradients|
-|`CRT`|`1x` native PS1|Bilinear|15-bit PS1 color, dithering Auto|CRT|Classic scanline television look|
+|Preset|Config key|Resolution|Best for|
+|-|-|-|-|
+|`Vanilla`|`faithful`|`1x` native PS1|Authentic original hardware look (15-bit RGB555, nearest)|
+|`Vanilla+` / `Enhanced`|`vanilla_plus` / `recommended`|—|Balanced defaults for modern displays|
+|`Performance` / `Steam Deck`|`performance` / `steam_deck`|`1x` / handheld|Low-overhead handheld and battery play|
+|`HD Light` / `Modern HD` / `Glow HD`|`hd_light` / `modern_hd` / `glow_hd`|`2x`+|Higher-resolution scaled rendering|
+|`Crisp`|`crisp`|`4x` internal|Sharp pixels and clean 3D geometry|
+|`Smooth`|`smooth`|`4x` internal|Softened textures and smooth gradients|
+|`CRT`|`crt`|`2x` internal|Classic scanline television look|
 
 ## Fine-tuning video
 

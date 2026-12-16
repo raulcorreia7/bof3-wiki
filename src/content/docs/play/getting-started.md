@@ -40,9 +40,9 @@ verified, the path is saved to `bof3.toml` so future launches start immediately.
 
 ## Portable mode
 
-By default, `bof3-enhanced` stores `bof3.toml`, memory cards (`saves/`), save states (`states/`),
-screenshots (`screenshots/`) and logs (`bof3.log`) in your operating system's standard user data
-folder.
+By default, `bof3-enhanced` stores `bof3.toml`, memory cards (`saves/`), save states
+(`saves/states/`), screenshots (`screenshots/`) and logs (`bof3.log`) in your operating system's
+standard user data folder.
 
 To keep everything self-contained beside the executable (for example on a USB drive or a dedicated
 game folder), create an empty file named `portable.txt` in the same folder as `bof3-enhanced`:
@@ -54,7 +54,7 @@ bof3-folder/
   bof3.toml
   mods/
   saves/
-  states/
+    states/
   screenshots/
 ```
 
@@ -88,6 +88,6 @@ status, disc verification result (`SLUS-00422`), saves folder and any detected r
 ## Related
 
 - [Controls and overlay](../controls-and-overlay/): keyboard and gamepad bindings, pause overlay, save states, rewind, fast-forward and the `F8` HUD.
-- [Video and audio](../video-and-audio/): visual presets (`Faithful`, `Sharp`, `Smooth`, `CRT`), Music/SFX sliders and low-latency audio.
+- [Video and audio](../video-and-audio/): visual presets (`Vanilla`, `Vanilla+`, `Enhanced`, `Crisp`, `Smooth`, `CRT`, and more), Music/SFX sliders and low-latency audio.
 - [Saves and memory cards](../saves/): raw `.mcr` memory cards, save states and TOML/JSON save export.
 - [Game version](../../appendix/version/): Redump verification details for `SLUS-00422`.
