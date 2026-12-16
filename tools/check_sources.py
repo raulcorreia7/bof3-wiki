@@ -11,7 +11,7 @@ not include that repository, so this check is not part of the site build. Pass
 the path to a decompilation checkout and, when its tracking branch is not
 ``origin/main``, the ref:
 
-    python3 tools/check_sources.py ../bof3-decomp --ref public/main
+    python3 tools/check_sources.py ../bof3-decomp --ref upstream/main
 
 Exit status 1 when a path is missing.
 """

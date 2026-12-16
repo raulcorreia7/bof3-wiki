@@ -44,7 +44,7 @@ Press `Escape`, `Guide`, or `L3+R3` at any time to pause the game and open the o
 overlay you can:
 
 - Save or load any of the 10 save state slots with timestamps.
-- Pick a visual preset (`Faithful`, `Sharp`, `Smooth`, `CRT`) or tune individual video options.
+- Pick a look preset (`Vanilla`, `Vanilla+`, `Enhanced`, `Crisp`, `Smooth`, `CRT`, and more) or tune individual video options.
 - Adjust master, Music and SFX volume and audio latency.
 - Rebind keyboard or gamepad controls without leaving the game.
 - Toggle quality-of-life options (fast-forward speed, rewind buffer, fast disc loading, button

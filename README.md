@@ -17,7 +17,7 @@ Run the game on PC with your own disc.
 
 Change files, saves and data without repacking the disc.
 
-- [Modding with `mods/`](src/content/docs/modding/getting-started.md): drop replacement files into `mods/`.
+- [Modding with `mods/`](src/content/docs/modding/getting-started.md): load `.pk4` archives, `mod.toml` packs, or `--asset-pack` folders.
 - [Formats and tools](src/content/docs/modding/formats-and-tools.md): disc, EMI, LZ77, TIM and audio, and the tools that unpack them.
 - [Save editing](src/content/docs/modding/save-editing.md): export a save to TOML or JSON, edit it, import it back.
 - [Edit the game](src/content/docs/guides/index.md): the find, extract, change, rebuild and test cycle.
@@ -37,6 +37,7 @@ Read how the game works, or work on the wiki itself.
 |Node.js|26 (`.node-version`)|<https://nodejs.org/en/download>|
 |Python|3.11+|<https://www.python.org/downloads/>|
 |Chrome or Chromium (diagram check)|any|your package manager; set `CHROMIUM` to the binary if needed|
+|`lychee` (link check in `make check`)|any|your package manager or <https://github.com/lycheeverse/lychee/releases>|
 
 The wiki needs no game data and no disc image.
 
