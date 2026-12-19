@@ -35,31 +35,9 @@ export default defineConfig({
       editLink: { baseUrl: `${repository}/edit/main/` },
       lastUpdated: true,
       customCss: ['./src/styles/wiki.css'],
-      components: {
-        Header: './src/components/Header.astro',
-        SiteTitle: './src/components/SiteTitle.astro',
-        Sidebar: './src/components/Sidebar.astro',
-        PageTitle: './src/components/PageTitle.astro',
-        Hero: './src/components/Hero.astro',
-        Footer: './src/components/Footer.astro',
-      },
       head: [
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#0a0f1d', media: '(prefers-color-scheme: dark)' } },
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#f6efe0', media: '(prefers-color-scheme: light)' } },
-        {
-          tag: 'script',
-          content:
-            "(()=>{try{const s=localStorage.getItem('bof3-window-style');if(s==='sapphire'||s==='slate'||s==='chrysm'||s==='crimson'){document.documentElement.dataset.bofWindow=s;}else{document.documentElement.dataset.bofWindow='sapphire';}}catch{document.documentElement.dataset.bofWindow='sapphire';}})();",
-        },
-        { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
-        { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' } },
-        {
-          tag: 'link',
-          attrs: {
-            rel: 'stylesheet',
-            href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap',
-          },
-        },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#12161c', media: '(prefers-color-scheme: dark)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#fbf8f0', media: '(prefers-color-scheme: light)' } },
         { tag: 'script', attrs: { src: `${base}/wiki.js`, defer: true } },
         { tag: 'script', attrs: { src: `${base}/diagram-zoom.js`, defer: true } },
       ],
