@@ -14,7 +14,21 @@ jobs:
   # The site build is the slow part; a PR that touches only workflow or policy files skips it.
   # This job always runs, so the required `build` check still reports.
   changes:
-    runs-on: ubuntu-latest
+    if: >-
+      ${{
+        (github.event_name == 'pull_request'
+          && github.event.pull_request.head.repo.full_name != github.repository)
+        || (github.event_name != 'pull_request_target'
+          && github.actor == github.repository_owner
+          && vars.SELF_HOSTED_LINUX_RUNNER != '')
+      }}
+    runs-on: >-
+      ${{
+        (github.event_name == 'pull_request'
+          && github.event.pull_request.head.repo.full_name != github.repository)
+        && 'ubuntu-24.04'
+        || vars.SELF_HOSTED_LINUX_RUNNER
+      }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -39,7 +53,24 @@ jobs:
 
   build:
     needs: changes
-    runs-on: ubuntu-latest
+    if: >-
+      ${{
+        !cancelled() && needs.changes.result == 'success'
+        && (
+          (github.event_name == 'pull_request'
+            && github.event.pull_request.head.repo.full_name != github.repository)
+          || (github.event_name != 'pull_request_target'
+            && github.actor == github.repository_owner
+            && vars.SELF_HOSTED_LINUX_RUNNER != '')
+        )
+      }}
+    runs-on: >-
+      ${{
+        (github.event_name == 'pull_request'
+          && github.event.pull_request.head.repo.full_name != github.repository)
+        && 'ubuntu-24.04'
+        || vars.SELF_HOSTED_LINUX_RUNNER
+      }}
     timeout-minutes: 15
     steps:
       - if: needs.changes.outputs.site == 'true'
@@ -47,17 +78,17 @@ jobs:
         with:
           fetch-depth: 0 # page "last updated" dates come from git history
           persist-credentials: false
-      - if: needs.changes.outputs.site == 'true'
+      - if: needs.changes.outputs.site == 'true' && runner.environment != 'self-hosted'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
-      - if: needs.changes.outputs.site == 'true'
+      - if: needs.changes.outputs.site == 'true' && runner.environment != 'self-hosted'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.local/bin/lychee
           key: lychee-${{ runner.os }}-0.24.2
-      - if: needs.changes.outputs.site == 'true'
+      - if: needs.changes.outputs.site == 'true' && runner.environment != 'self-hosted'
         name: Install lychee
         run: |
           BIN="$HOME/.local/bin"
@@ -81,9 +112,9 @@ jobs:
         with:
           path: dist
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && vars.SELF_HOSTED_LINUX_RUNNER != ''
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.SELF_HOSTED_LINUX_RUNNER }}
     timeout-minutes: 10
     permissions:
       pages: write
