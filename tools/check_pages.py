@@ -15,7 +15,7 @@ Rules:
   - concepts, systems, formats and data pages end with "Sources and confidence" and "Related",
     and "Sources and confidence" has a Confidence and an Evidence bullet;
   - guide pages end with "Related";
-  - code fences are `mermaid`, `text` or `c`; `c` blocks stay within 30 lines; Mermaid blocks do
+  - code fences are `mermaid`, `text`, `c`, `sh`, `toml` or `json`; `c` blocks stay within 30 lines; Mermaid blocks do
     not set inline colors (`style`, `classDef`, `fill:`); callouts are `:::note` or `:::caution`
     (at most two per page); page links use URLs ("../formats/emi/"), not file names; no repository
     or tool names appear;

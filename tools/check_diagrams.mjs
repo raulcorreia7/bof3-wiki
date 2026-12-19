@@ -163,7 +163,14 @@ const exeIdx = process.argv.indexOf('--chromium');
 const exe = (exeIdx >= 0 ? process.argv[exeIdx + 1] : undefined) || process.env.CHROMIUM;
 const server = await serve();
 const root = `http://127.0.0.1:${server.address().port}${BASE_PATH}`;
-const browser = await chromium.launch(exe ? { executablePath: exe, args: ['--no-sandbox'] } : { channel: 'chrome', args: ['--no-sandbox'] });
+let browser;
+for (const path of [exe, '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/sbin/chromium', '/usr/sbin/google-chrome-stable'].filter(Boolean)) {
+  try {
+    browser = await chromium.launch({ executablePath: path, args: ['--no-sandbox'] });
+    break;
+  } catch {}
+}
+browser ??= await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
 const pages = pagesWithDiagrams();
 const merged = new Map();
 let raw = 0;
