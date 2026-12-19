@@ -34,12 +34,10 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: repository }],
       editLink: { baseUrl: `${repository}/edit/main/` },
       lastUpdated: true,
-      customCss: ['./src/styles/wiki.css'],
+      customCss: ['./src/styles/theme.css'],
       head: [
         { tag: 'meta', attrs: { name: 'theme-color', content: '#12161c', media: '(prefers-color-scheme: dark)' } },
         { tag: 'meta', attrs: { name: 'theme-color', content: '#fbf8f0', media: '(prefers-color-scheme: light)' } },
-        { tag: 'script', attrs: { src: `${base}/wiki.js`, defer: true } },
-        { tag: 'script', attrs: { src: `${base}/diagram-zoom.js`, defer: true } },
       ],
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
       sidebar: [
@@ -53,7 +51,7 @@ export default defineConfig({
           description:
             'Player, modder and developer guides plus complete file-format, memory-layout and runtime specifications for Breath of Fire III (US, PlayStation).',
           customSets: [
-            { label: 'Play', paths: ['play/**'], description: 'Getting started, controls, pause overlay, visual presets, audio and saves.' },
+            { label: 'Play', paths: ['play/**'], description: 'Getting started, controls, settings overlay, visual presets, audio and saves.' },
             { label: 'Mod', paths: ['modding/**'], description: 'PK4 and mod.toml packs, --asset-pack overrides, disc and EMI formats, tools and save editing.' },
             { label: 'Editing guides', paths: ['guides/**'], description: 'How to change each type of data and what to keep intact.' },
             { label: 'Concepts', paths: ['concepts/**'], description: 'Notation, memory map, frame loop, scheduler and loading.' },
