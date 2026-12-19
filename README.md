@@ -2,7 +2,7 @@
 
 Guides for playing, modding and developing *Breath of Fire III* (US, PlayStation), plus file-format, memory-layout and runtime specifications. Read it at <https://raulcorreia7.github.io/bof3-wiki/>.
 
-Fan project, not affiliated with or endorsed by Capcom or Sony. *Breath of Fire* is Capcom's trademark. This repository holds no game data and no game assets; bring your own US disc.
+Fan project, not affiliated with or endorsed by Capcom or Sony. *Breath of Fire* is Capcom's trademark; classic artwork remains Capcom's property and is used for identification and commentary. This repository holds no game data, disc images, or executables; bring your own US disc.
 
 ## Gamers
 
@@ -57,6 +57,7 @@ The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages li
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): what evidence a change needs, the page template, and which page owns a fact.
 - [CI runners](docs/ci.md): self-hosted runners, fork fallback and Pages deployment.
+- [Image assets](docs/assets.md): image sources, processing, and the classic logo assets.
 - [Glossary](src/content/docs/appendix/glossary.md): terms used across the guides and specifications.
 - [Notation](src/content/docs/concepts/notation.md): how are numbers, types, offsets and citations written?
 - [Sources](src/content/docs/appendix/sources.md): where does a fact come from?

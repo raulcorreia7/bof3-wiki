@@ -1,0 +1,23 @@
+/* Mermaid: keep diagram text at full size, allow scrolling, and keep edge labels readable. */
+.sl-markdown-content pre.mermaid {
+  justify-content: safe center;
+  overflow-x: auto;
+}
+
+.sl-markdown-content pre.mermaid > svg {
+  flex: 0 0 auto;
+  max-width: none;
+  margin-inline: auto;
+}
+
+.sl-markdown-content pre.mermaid .edgeLabel {
+  background-color: var(--sl-color-bg-nav) !important;
+  color: var(--sl-color-gray-1) !important;
+  border-radius: 0.2rem;
+}
+
+.sl-markdown-content pre.mermaid .edgeLabel p {
+  color: inherit;
+  margin: 0;
+  padding: 0.08rem 0.28rem;
+}
