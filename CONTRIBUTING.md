@@ -57,6 +57,7 @@ Each fact has one page; other pages link to it instead of copying it.
 - Name functions as `Name (image@0xADDR)` (research labels, not names stored by the game).
 - State what is known and mark the rest `[inferred]` or `[unknown]`.
 - Use no em dashes, no en dashes, and no spaced double hyphens as dashes.
+- Record any new image or art asset source URL and processing in [Image assets](docs/assets.md).
 
 ## Check and submit
 

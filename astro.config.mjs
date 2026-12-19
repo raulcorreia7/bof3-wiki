@@ -28,7 +28,7 @@ export default defineConfig({
     }),
     starlight({
       title: 'Breath of Fire III',
-      favicon: '/favicon.svg',
+      favicon: '/icon.png',
       description:
         'Guides for playing, modding and developing Breath of Fire III (US, PlayStation), plus complete file-format and runtime specifications.',
       social: [{ icon: 'github', label: 'GitHub', href: repository }],
@@ -36,8 +36,14 @@ export default defineConfig({
       lastUpdated: true,
       customCss: ['./src/styles/theme.css'],
       head: [
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#12161c', media: '(prefers-color-scheme: dark)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#111419', media: '(prefers-color-scheme: dark)' } },
         { tag: 'meta', attrs: { name: 'theme-color', content: '#fbf8f0', media: '(prefers-color-scheme: light)' } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${base}/apple-touch-icon.png` } },
+        { tag: 'meta', attrs: { property: 'og:image', content: `${site}${base}/og-image.jpg` } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Breath of Fire III classic logo and wiki title' } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: `${site}${base}/og-image.jpg` } },
       ],
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
       sidebar: [
