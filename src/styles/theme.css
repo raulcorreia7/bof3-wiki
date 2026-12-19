@@ -1,0 +1,58 @@
+/* Breath of Fire III palette layered over Starlight's default theme.
+ * Only base color tokens are set; Starlight derives surfaces, borders, and text colors from them.
+ */
+
+:root {
+  --sl-color-white: #f2ede3;
+  --sl-color-gray-1: #e4ded2;
+  --sl-color-gray-2: #cbc4b6;
+  --sl-color-gray-3: #9b9589;
+  --sl-color-gray-4: #6c6860;
+  --sl-color-gray-5: #3c4149;
+  --sl-color-gray-6: #1b2028;
+  --sl-color-black: #12161c;
+
+  --sl-color-accent-low: #3d2b12;
+  --sl-color-accent: #c98a2e;
+  --sl-color-accent-high: #f1cf8a;
+}
+
+:root[data-theme='light'] {
+  --sl-color-white: #23272e;
+  --sl-color-gray-1: #2e3238;
+  --sl-color-gray-2: #44474d;
+  --sl-color-gray-3: #676259;
+  --sl-color-gray-4: #948d80;
+  --sl-color-gray-5: #d8cfbc;
+  --sl-color-gray-6: #efe8d9;
+  --sl-color-gray-7: #f6f1e5;
+  --sl-color-black: #fbf8f0;
+
+  --sl-color-accent-low: #f4e3c6;
+  --sl-color-accent: #9a4714;
+  --sl-color-accent-high: #6b2f0d;
+}
+
+/* Mermaid: keep diagram text at full size, allow scrolling, and keep edge labels readable. */
+.sl-markdown-content pre.mermaid {
+  justify-content: safe center;
+  overflow-x: auto;
+}
+
+.sl-markdown-content pre.mermaid > svg {
+  flex: 0 0 auto;
+  max-width: none;
+  margin-inline: auto;
+}
+
+.sl-markdown-content pre.mermaid .edgeLabel {
+  background-color: var(--sl-color-bg-nav) !important;
+  color: var(--sl-color-gray-1) !important;
+  border-radius: 0.2rem;
+}
+
+.sl-markdown-content pre.mermaid .edgeLabel p {
+  color: inherit;
+  margin: 0;
+  padding: 0.08rem 0.28rem;
+}
