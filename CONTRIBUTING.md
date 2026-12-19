@@ -56,6 +56,7 @@ Each fact has one page; other pages link to it instead of copying it.
 - Write sizes, counts, and strides in decimal ([notation](src/content/docs/concepts/notation.md)).
 - Name functions as `Name (image@0xADDR)` (research labels, not names stored by the game).
 - State what is known and mark the rest `[inferred]` or `[unknown]`.
+- Use no em dashes, no en dashes, and no spaced double hyphens as dashes.
 
 ## Check and submit
 

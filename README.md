@@ -1,6 +1,6 @@
 # Breath of Fire III: wiki and specifications
 
-Plain-English guides for playing, modding and developing *Breath of Fire III* (US, PlayStation), plus file-format, memory-layout and runtime specifications. Read it at <https://raulcorreia7.github.io/bof3-wiki/>.
+Guides for playing, modding and developing *Breath of Fire III* (US, PlayStation), plus file-format, memory-layout and runtime specifications. Read it at <https://raulcorreia7.github.io/bof3-wiki/>.
 
 Fan project, not affiliated with or endorsed by Capcom or Sony. *Breath of Fire* is Capcom's trademark. This repository holds no game data and no game assets; bring your own US disc.
 
@@ -9,7 +9,7 @@ Fan project, not affiliated with or endorsed by Capcom or Sony. *Breath of Fire*
 Run the game on PC with your own disc.
 
 - [Getting started](src/content/docs/play/getting-started.md): launch the game, portable mode, `--doctor`.
-- [Controls and overlay](src/content/docs/play/controls-and-overlay.md): keys, gamepads, save states, rewind, fast-forward.
+- [Controls and overlay](src/content/docs/play/controls-and-overlay.md): keys, gamepads, settings overlay, fast-forward.
 - [Video and audio](src/content/docs/play/video-and-audio.md): visual presets and sound settings.
 - [Saves and memory cards](src/content/docs/play/saves.md): where saves live and how to move them.
 
@@ -17,8 +17,8 @@ Run the game on PC with your own disc.
 
 Change files, saves and data without repacking the disc.
 
-- [Modding with `mods/`](src/content/docs/modding/getting-started.md): load `.pk4` archives, `mod.toml` packs, or `--asset-pack` folders.
-- [Formats and tools](src/content/docs/modding/formats-and-tools.md): disc, EMI, LZ77, TIM and audio, and the tools that unpack them.
+- [Modding with `mods/`](src/content/docs/modding/getting-started.md): load `.pk4` packs, `--mods-dir` script packs, or `--asset-pack` overrides.
+- [Formats and tools](src/content/docs/modding/formats-and-tools.md): disc, EMI, LZ77, VRAM uploads, audio, and the tools that unpack them.
 - [Save editing](src/content/docs/modding/save-editing.md): export a save to TOML or JSON, edit it, import it back.
 - [Edit the game](src/content/docs/guides/index.md): the find, extract, change, rebuild and test cycle.
 
@@ -51,13 +51,13 @@ npm run dev   # live preview at http://localhost:4321/bof3-wiki/
 make check    # full gate: format, page template, build, diagrams (needs Chrome), links
 ```
 
-The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages are Markdown in `src/content/docs/`; `nav.json` sets the sidebar order. Check every `Source:` link with `python3 tools/check_sources.py ../bof3-decomp` (needs a decompilation checkout).
+The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages live in `src/content/docs/` (Markdown, with the MDX landing page at `index.mdx`); `nav.json` sets the sidebar order. Check every `Source:` link with `python3 tools/check_sources.py ../bof3-decomp` (needs a decompilation checkout).
 
 ## Docs
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): what evidence a change needs, the page template, and which page owns a fact.
 - [CI runners](docs/ci.md): self-hosted runners, fork fallback and Pages deployment.
-- [Glossary](src/content/docs/appendix/glossary.md): what does a term mean?
+- [Glossary](src/content/docs/appendix/glossary.md): terms used across the guides and specifications.
 - [Notation](src/content/docs/concepts/notation.md): how are numbers, types, offsets and citations written?
 - [Sources](src/content/docs/appendix/sources.md): where does a fact come from?
 - [AGENTS.md](AGENTS.md): rules for a coding agent.

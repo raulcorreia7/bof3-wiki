@@ -20,7 +20,7 @@ Entry 0 of `BIN/ETC/GAME.EMI` is 229,720 bytes and loads at `0x80195800`. A row'
 |abilities|`0x3570C`|`0x34F0C`|`0x801CA70C`|228 × 20|
 |level growth|`0x368DC`|`0x360DC`|`0x801CB8DC`|693 × 8|
 
-The tables follow each other with one gap. A 232-byte block at runtime `0x801CA624` separates the shops from the abilities. Its first 32 bytes are zero and its use is `[unknown]`. The ability table ends where level growth starts, and level growth ends at archive `0x37E84`. The archive is 239,616 bytes. The runtime names are `g_Items`, `g_VitalItems`, `g_Weapons`, `g_Armors`, `g_Accessories`, `g_GameShopStock`, `g_Abilities` and `g_LevelGrowth`.
+The tables follow each other with one gap. A 232-byte block at runtime `0x801CA624` separates the shops from the abilities. Its first 32 bytes are zero and its use is `[unknown]`. Level growth starts at `0x368DC` and ends at archive `0x37E84`. The archive is 239,616 bytes. The runtime names are `g_Items`, `g_VitalItems`, `g_Weapons`, `g_Armors`, `g_Accessories`, `g_GameShopStock`, `g_Abilities` and `g_LevelGrowth`.
 
 The item, vital item, weapon, armor and accessory tables each start with a `Nothing` row, and ability 0 is zeroed. A name is 12 bytes of text in the game's encoding ([text](../text/#byte-classes)). It needs no terminator when it uses the whole field: `Healing Herb` is 12 bytes in a 12-byte field.
 
