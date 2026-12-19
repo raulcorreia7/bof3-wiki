@@ -4,6 +4,13 @@ Guides for playing, modding and developing *Breath of Fire III* (US, PlayStation
 
 Fan project, not affiliated with or endorsed by Capcom or Sony. *Breath of Fire* is Capcom's trademark; classic artwork remains Capcom's property and is used for identification and commentary. This repository holds no game data, disc images, or executables; bring your own US disc.
 
+## Videos
+
+|Breath of Fire 3 - Classic|Breath of Fire 3 - Enhanced|
+|-|-|
+|[![Breath of Fire 3 - Classic video thumbnail](docs/assets/youtube-classic.jpg)](https://www.youtube.com/watch?v=rrq7uiPPyJs)|[![Breath of Fire 3 - Enhanced video thumbnail](docs/assets/youtube-enhanced.jpg)](https://www.youtube.com/watch?v=ez_YCtzMjKQ)|
+|Faithful native PC port of *Breath of Fire III* built from the matching PlayStation decompilation, with the original console presentation and rules.|Enhanced native PC port built from the same decompilation, with widescreen, visual presets, a settings overlay, and mod support.|
+
 ## Gamers
 
 Run the game on PC with your own disc.
