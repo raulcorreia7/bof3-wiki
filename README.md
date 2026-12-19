@@ -56,6 +56,7 @@ The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages ar
 ## Docs
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): what evidence a change needs, the page template, and which page owns a fact.
+- [CI runners](docs/ci.md): self-hosted runners, fork fallback and Pages deployment.
 - [Glossary](src/content/docs/appendix/glossary.md): what does a term mean?
 - [Notation](src/content/docs/concepts/notation.md): how are numbers, types, offsets and citations written?
 - [Sources](src/content/docs/appendix/sources.md): where does a fact come from?
