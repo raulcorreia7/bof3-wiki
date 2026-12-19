@@ -6,10 +6,17 @@ Fan project, not affiliated with or endorsed by Capcom or Sony. *Breath of Fire*
 
 ## Videos
 
-|Breath of Fire 3 - Classic|Breath of Fire 3 - Enhanced|
-|-|-|
-|[![Breath of Fire 3 - Classic video thumbnail](docs/assets/youtube-classic.jpg)](https://www.youtube.com/watch?v=rrq7uiPPyJs)|[![Breath of Fire 3 - Enhanced video thumbnail](docs/assets/youtube-enhanced.jpg)](https://www.youtube.com/watch?v=ez_YCtzMjKQ)|
-|Faithful native PC port of *Breath of Fire III* built from the matching PlayStation decompilation, with the original console presentation and rules.|Enhanced native PC port built from the same decompilation, with widescreen, visual presets, a settings overlay, and mod support.|
+### Classic
+
+[![Breath of Fire 3 - Classic video thumbnail](docs/assets/youtube-classic.jpg)](https://www.youtube.com/watch?v=rrq7uiPPyJs)
+
+Faithful native PC port of *Breath of Fire III* built from the matching PlayStation decompilation, with the original console presentation and rules. Project: [bof3-classic](https://github.com/raulcorreia7/bof3-classic).
+
+### Enhanced
+
+[![Breath of Fire 3 - Enhanced video thumbnail](docs/assets/youtube-enhanced.jpg)](https://www.youtube.com/watch?v=ez_YCtzMjKQ)
+
+Enhanced native PC port built from the same decompilation, with widescreen, visual presets, a settings overlay, and mod support. Project: [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced).
 
 ## Gamers
 
@@ -34,7 +41,8 @@ Change files, saves and data without repacking the disc.
 Read how the game works, or work on the wiki itself.
 
 - [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp): how the matching C89 decompilation builds and verifies all 428 code images.
-- [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced) and [bof3-classic](https://github.com/raulcorreia7/bof3-classic): native 64-bit PC ports built from `bof3-decomp`.
+- [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced): native 64-bit PC port built from `bof3-decomp`, with modern features.
+- [bof3-classic](https://github.com/raulcorreia7/bof3-classic): native 64-bit PC port built from `bof3-decomp`, keeping console presentation and rules.
 - The site's Concepts, Systems, Formats and Data tables sections hold the specifications.
 
 ### Requirements
