@@ -14,20 +14,14 @@ jobs:
   # The site build is the slow part; a PR that touches only workflow or policy files skips it.
   # This job always runs, so the required `build` check still reports.
   changes:
-    if: >-
-      ${{
-        (github.event_name == 'pull_request'
-          && github.event.pull_request.head.repo.full_name != github.repository)
-        || (github.event_name != 'pull_request_target'
-          && github.actor == github.repository_owner
-          && vars.SELF_HOSTED_LINUX_RUNNER != '')
-      }}
     runs-on: >-
       ${{
-        (github.event_name == 'pull_request'
-          && github.event.pull_request.head.repo.full_name != github.repository)
-        && 'ubuntu-24.04'
-        || vars.SELF_HOSTED_LINUX_RUNNER
+        (github.actor == github.repository_owner
+          && vars.SELF_HOSTED_LINUX_RUNNER != ''
+          && !(github.event_name == 'pull_request'
+            && github.event.pull_request.head.repo.full_name != github.repository))
+        && vars.SELF_HOSTED_LINUX_RUNNER
+        || 'ubuntu-24.04'
       }}
     timeout-minutes: 5
     permissions:
@@ -53,23 +47,15 @@ jobs:
 
   build:
     needs: changes
-    if: >-
-      ${{
-        !cancelled() && needs.changes.result == 'success'
-        && (
-          (github.event_name == 'pull_request'
-            && github.event.pull_request.head.repo.full_name != github.repository)
-          || (github.event_name != 'pull_request_target'
-            && github.actor == github.repository_owner
-            && vars.SELF_HOSTED_LINUX_RUNNER != '')
-        )
-      }}
+    if: ${{ !cancelled() && needs.changes.result == 'success' }}
     runs-on: >-
       ${{
-        (github.event_name == 'pull_request'
-          && github.event.pull_request.head.repo.full_name != github.repository)
-        && 'ubuntu-24.04'
-        || vars.SELF_HOSTED_LINUX_RUNNER
+        (github.actor == github.repository_owner
+          && vars.SELF_HOSTED_LINUX_RUNNER != ''
+          && !(github.event_name == 'pull_request'
+            && github.event.pull_request.head.repo.full_name != github.repository))
+        && vars.SELF_HOSTED_LINUX_RUNNER
+        || 'ubuntu-24.04'
       }}
     timeout-minutes: 15
     steps:
@@ -112,9 +98,17 @@ jobs:
         with:
           path: dist
   deploy:
-    if: github.event_name != 'pull_request' && vars.SELF_HOSTED_LINUX_RUNNER != ''
+    if: github.event_name != 'pull_request' && needs.build.result == 'success'
     needs: build
-    runs-on: ${{ vars.SELF_HOSTED_LINUX_RUNNER }}
+    runs-on: >-
+      ${{
+        (github.actor == github.repository_owner
+          && vars.SELF_HOSTED_LINUX_RUNNER != ''
+          && !(github.event_name == 'pull_request'
+            && github.event.pull_request.head.repo.full_name != github.repository))
+        && vars.SELF_HOSTED_LINUX_RUNNER
+        || 'ubuntu-24.04'
+      }}
     timeout-minutes: 10
     permissions:
       pages: write
