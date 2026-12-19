@@ -1,71 +1,87 @@
 ---
 title: "Video and audio"
-description: "One-click look presets (Vanilla, Enhanced, Crisp, Smooth, CRT, and more), display options, Music and SFX sliders, and low-latency audio tuning."
+description: "Look presets, display and filter options, Music and SFX volume controls, and audio latency settings for bof3-enhanced."
 ---
 
-Pick a one-click look preset or fine-tune video and audio in the pause overlay (`Escape`) or
-`bof3.toml` (pass `--vanilla` for PlayStation-baseline settings).
+Choose a look preset under **Display → Look Preset** in the settings overlay, or set `look_preset`
+under `[video]` in `bof3.toml`. Pass `--vanilla` to start with console-fidelity settings and skip
+the config file for one run.
 
-## Visual presets
+## Look presets
 
-Choose a preset under **Display → Look Preset** in the pause overlay (11 presets plus `Custom`:
-`Vanilla`, `Vanilla+`, `Enhanced`, `Performance`, `Steam Deck`, `HD Light`, `Modern HD`, `Glow HD`,
-`Crisp`, `Smooth`, and `CRT`). Common starting points:
+The overlay offers 11 presets plus `Custom`:
 
-|Preset|Config key|Resolution|Best for|
-|-|-|-|-|
-|`Vanilla`|`faithful`|`1x` native PS1|Authentic original hardware look (15-bit RGB555, nearest)|
-|`Vanilla+` / `Enhanced`|`vanilla_plus` / `recommended`|—|Balanced defaults for modern displays|
-|`Performance` / `Steam Deck`|`performance` / `steam_deck`|`1x` / handheld|Low-overhead handheld and battery play|
-|`HD Light` / `Modern HD` / `Glow HD`|`hd_light` / `modern_hd` / `glow_hd`|`2x`+|Higher-resolution scaled rendering|
-|`Crisp`|`crisp`|`4x` internal|Sharp pixels and clean 3D geometry|
-|`Smooth`|`smooth`|`4x` internal|Softened textures and smooth gradients|
-|`CRT`|`crt`|`2x` internal|Classic scanline television look|
+|Preset|TOML value|Rendering|
+|-|-|-|
+|`Vanilla`|`faithful`|1x rendering, console pixel aspect, nearest sampling, and PS1 color|
+|`Vanilla+`|`vanilla_plus`|2x rendering, nearest texture sampling, Sharp Bilinear output, and PS1 color|
+|`Enhanced`|`recommended`|Automatic 1x to 4x resolution, 2x MSAA where supported, nearest textures, Sharp Bilinear output, 24-bit color, and FMV chroma smoothing|
+|`Performance`|`performance`|1x rendering with nearest output and no filters, AA, widescreen, motion smoothing, or rewind; selected on first run on low-end systems|
+|`Steam Deck`|`steam_deck`|Fixed 2x rendering and 16:10 widescreen, nearest texture sampling, and Sharp Bilinear output|
+|`HD Light`|`hd_light`|2x rendering, 2x MMPX on polygons only, Sharp Bilinear output, and intact sprite pixels|
+|`Modern HD`|`modern_hd`|2x rendering, 2x OmniScale textures, 3D Pixel Art AA, Sharp Bilinear output, FXAA, and debanding|
+|`Glow HD`|`glow_hd`|4x rendering, 2x xBRZ textures, Sharp Bilinear sampling, Pixel Art AA output, 2x MSAA, debanding, and selective glow|
+|`Crisp`|`crisp`|4x rendering with Pixel Art AA and no texture upscaling|
+|`Smooth`|`smooth`|4x rendering with ScaleFX, Lanczos output, and SMAA|
+|`CRT`|`crt`|2x rendering with a heavy CRT effect|
+
+`Vanilla`, `Vanilla+`, and `Enhanced` preserve the current widescreen setting. `Custom` appears when
+individual video settings differ from a preset. Use `--set video.look_preset=modern_hd` to try a
+preset for one run.
 
 ## Fine-tuning video
 
-Every setting inside a preset can also be adjusted individually:
+Every preset setting can also be adjusted individually:
 
-- **Internal resolution (`internal_res`):** `0` (`auto`), `1` (native PS1), or `2`..`8` (integer
-  multiples). You can also override it on launch with `--internal-res N`.
-- **Aspect ratio (`aspect`):** `display` (classic 4:3), `native` (raw pixel aspect), or `fill`.
-- **3D texture filter (`tex_3d_filter`):** `Nearest (2D+3D)`, `Bilinear`, or `Sharp Bilinear`.
-- **24-bit color output (`color_24bit`):** removes PlayStation 15-bit color banding on skyboxes,
-  shadows and spell gradients.
-- **Color dithering (`dither`):** `auto`, `off`, or `on`.
-- **Display shader (`post_shader`):** `Off`, `Scanlines`, `CRT`, or `LCD`.
-- **Flash reduction (`flash_reduction`):** softens sudden full-screen white flashes (for example
-  battle transitions and spells) for visual comfort.
-- **VSync (`vsync`):** `auto`, `off`, or `on`.
+- **Internal resolution (`internal_res`):** `0` chooses automatic resolution, `1` is native PS1
+  resolution, and `2` through `8` select integer multiples. The launch flag is `--internal-res N`.
+- **Aspect ratio (`aspect`):** `console` (Original), `display` (Native), `integer`, `fill`
+  (Stretch), or `crop_16_9` (16:9 Crop).
+- **Widescreen (`widescreen`):** `off`, `auto` (matches the drawable aspect), `16_10`, `16_9`,
+  `18_9`, or `21_9`.
+- **3D texture filter (`tex_3d_filter`):** `nearest`, `bilinear`, `sharp_bilinear`, or
+  `pixel_art_aa`.
+- **Output scaling (`present_shader`):** `sharp_bilinear`, `nearest`, `bilinear`, `bicubic`,
+  `pixel_art_aa`, `lanczos`, `cas`, or `fsr1`.
+- **Output filter (`filter`):** `nearest` or `bilinear`.
+- **24-bit color (`color_24bit`) and movie chroma smoothing (`chroma_smooth`):** booleans that
+  reduce PlayStation 15-bit color banding and smooth MDEC movie chroma blocks.
+- **Color dithering (`dither`):** `auto`, `off`, `on`, or `deband`.
+- **Display effect (`display_effect`):** `off`, `crt`, `crt_heavy`, `ntsc`, `lcd`, `ntsc_crt`,
+  `ntsc_crt_heavy`, `selective_glow`, or `cool_shadows`.
+- **Flash reduction (`flash_reduction`):** softens sudden full-screen white flashes.
+- **VSync (`vsync`):** `adaptive`, `off`, or `on`.
 
-## Audio: Music, SFX and low-latency setup
+## Audio
 
-The port uses a hardware-accurate PlayStation SPU synthesizer and XA-ADPCM decoder with separate
-volume controls for music and sound effects.
+The port uses a PlayStation SPU synthesizer and XA-ADPCM decoder with separate volume controls for
+music and sound effects.
 
-- **Master volume (`volume`):** `0.0` to `1.0` overall output level.
-- **Music volume (`music_volume`):** `0.0` to `1.0` independent BGM and XA music level.
-- **SFX volume (`sfx_volume`):** `0.0` to `1.0` independent sound-effect level.
-- **Focus behavior:** `mute_on_focus_loss = true` silences audio when you alt-tab away;
-  `pause_on_focus_loss = true` pauses the game as well.
+- **Master volume (`volume`):** `0.0` to `1.0` output level.
+- **Music volume (`music_volume`):** `0.0` to `1.0` for BGM and XA music.
+- **SFX volume (`sfx_volume`):** `0.0` to `1.0` for sound effects.
+- **Focus behavior:** `mute_on_focus_loss = true` mutes audio when the window loses focus;
+  `pause_on_focus_loss = true` pauses the simulation as well.
+- **Output filters:** `low_pass = true` enables a gentle analog-style low-pass filter, and
+  `character = "warm"` or `"clear"` adjusts treble response. Both start off.
 
 ### Audio latency modes
 
-Pick the lowest latency mode that plays cleanly without crackling on your system:
-
 |Mode|Target latency|When to use|
 |-|-|-|
-|`Low`|25 ms|Desktops and gaming laptops with low-latency audio drivers|
-|`Balanced`|35 ms|Default; reliable on almost all systems|
-|`Safe`|50 ms|Bluetooth headphones, USB hubs or busy background workloads|
+|`low`|45 ms|Desktops and laptops with low-latency audio drivers|
+|`balanced`|55 ms|Default; reliable on most systems|
+|`safe`|75 ms|Bluetooth headphones, USB hubs, or busy background workloads|
 
 ```toml
 [video]
-internal_res = 4
+look_preset = "recommended"
+internal_res = 0
 aspect = "display"
-filter = "nearest"
-dither = "off"
-vsync = "auto"
+widescreen = "auto"
+present_shader = "sharp_bilinear"
+dither = "auto"
+vsync = "off"
 
 [audio]
 volume = 1.0
@@ -77,7 +93,7 @@ mute_on_focus_loss = true
 
 ## Related
 
-- [Controls and overlay](../controls-and-overlay/): opening the overlay and toggling the `F8` metrics HUD.
+- [Controls and overlay](../controls-and-overlay/): opening the settings overlay and the `F8` performance HUD.
 - [Getting started](../getting-started/): `bof3.toml` location and portable mode.
 - [Rendering](../../systems/rendering/): how the PlayStation GPU ordering table and VRAM work.
-- [Audio](../../systems/audio/): how the game's SPU voices, sequences and XA streams work.
+- [Audio](../../systems/audio/): how the game's SPU voices, sequences, and XA streams work.

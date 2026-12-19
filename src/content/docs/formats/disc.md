@@ -71,7 +71,7 @@ A scenario overlay is at slot `scenario_id + 661` (`0x295` is the base: `SCENA00
 
 ## Entry types
 
-Counts of all 6,344 EMI entries (250,503,535 bytes) by [type](../assets/) and directory family. The `text` type (strings and message tables inside other types) and the `data-table` type (tables inside `ETC/GAME.EMI` entry 0) are views of these entries and add no bytes. Example: `audio-bank` under `BGM` is 162 because the 81 music archives hold a VH and a VB each; their 3 cue tables are in `audio-cues`.
+Counts of all 6,344 EMI entries (250,503,535 bytes) by [type](../assets/) and directory family. The 3 unclassified entries are the entry-0 blocks of the three KAIZAR archives. The `text` type (strings and message tables inside other types) and the `data-table` type (tables inside `ETC/GAME.EMI` entry 0) are views of these entries and add no bytes. Example: `audio-bank` under `BGM` is 162 because the 81 music archives hold a VH and a VB each; their 3 cue tables are in `audio-cues`.
 
 |Type|BATTLE|BENEMY|BGM|BMAGIC|BOSS|BPLCHAR|ETC|PLCHAR|SCENARIO|WORLD00|WORLD01|WORLD02|WORLD03|WORLD04|Entries|Bytes|
 |-|-:|-:|-:|-:|-:|-:|-:|-:|-:|-:|-:|-:|-:|-:|-:|-:|
@@ -93,6 +93,7 @@ Counts of all 6,344 EMI entries (250,503,535 bytes) by [type](../assets/) and di
 |`reserve`|-|-|-|-|-|44|-|-|-|3|-|1|2|3|53|765,896|
 |`resource-table`|2|-|-|-|40|-|2|-|-|-|-|-|-|-|44|639,720|
 |`texture`|10|-|-|97|40|-|36|-|2|80|76|78|78|96|593|112,312,320|
+|`unclassified`|-|-|-|-|-|-|-|-|-|-|-|-|-|-|3|104,772|
 |total|60|600|246|755|785|786|139|95|29|543|534|544|544|684|6,344|250,503,535|
 
 ## Readers by type
@@ -102,7 +103,6 @@ A bare function name is in `exe/slus_004_22`.
 |Type|Format|Reader (function, image, address)|Read when|
 |-|-|-|-|
 |`texture`|[graphics](../graphics/)|`EMI_LoadToVRAM (exe/slus_004_22@0x80162698)` and `EMI_SectorUploadImage (exe/slus_004_22@0x80163378)`: `LoadImage` of 32x32-word rectangles|archive load, type 3|
-|`unclassified`|-|-|-|3|-|-|-|-|-|-|-|-|-|-|3|104,772|
 |`palette`|[graphics](../graphics/#palettes), [area](../area/#palette-arena)|`EMI_LoadToRam` to the palette arena; row upload by the draw code|archive load, type 0|
 |`audio-bank`|[audio](../audio/#vab-bank)|`EMI_VABLoadHeader`, `EMI_VABLoadBody` (`SsVabOpenHeadSticky`, `SsVabTransBodyPartly`)|archive load, types 6 and 7|
 |`audio-cues`|[audio](../audio/#emi-type-8-cue-records)|`EMI_LoadSE` to `0x801486A0 + 124 * bank`|archive load, type 8|
