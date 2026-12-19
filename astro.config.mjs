@@ -34,10 +34,10 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: repository }],
       editLink: { baseUrl: `${repository}/edit/main/` },
       lastUpdated: true,
-      customCss: ['./src/styles/theme.css'],
+      customCss: ['./src/styles/mermaid.css'],
       head: [
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#111419', media: '(prefers-color-scheme: dark)' } },
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#fbf8f0', media: '(prefers-color-scheme: light)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#17181c', media: '(prefers-color-scheme: dark)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' } },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${base}/apple-touch-icon.png` } },
         { tag: 'meta', attrs: { property: 'og:image', content: `${site}${base}/og-image.jpg` } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
