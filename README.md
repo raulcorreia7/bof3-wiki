@@ -85,4 +85,4 @@ Related public repositories: [bof3-decomp](https://github.com/raulcorreia7/bof3-
 
 ## License
 
-The text is under the [MIT license](LICENSE).
+The text is under the [MITNC-1.0 license](LICENSE).
