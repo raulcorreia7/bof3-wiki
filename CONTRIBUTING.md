@@ -63,6 +63,13 @@ Each fact has one page; other pages link to it instead of copying it.
 
 Run `make check` (`npm run check`); CI runs the same gate. `tools/check_sources.py` is optional and checks `Source:` links against a local `bof3-decomp` checkout. Check edited pages at phone and desktop widths in both themes, keep branches focused, and include evidence in the pull request.
 
+## Release cadence
+
+The wiki deploys Pages continuously. For versioned releases, accumulate user-visible changes and cut
+substantial releases when a meaningful batch is ready; avoid one-change minor or patch releases
+unless urgent (security, data loss, or a critical regression). Keep versions and changelogs coherent
+per repository.
+
 ## Worktrees, branches, and engineering rules
 
 - Work in your own topic branch and Git worktree (`git worktree add ../bof3-wiki-<topic> -b <topic>`),
