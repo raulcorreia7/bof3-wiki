@@ -62,3 +62,15 @@ Each fact has one page; other pages link to it instead of copying it.
 ## Check and submit
 
 Run `make check` (`npm run check`); CI runs the same gate. `tools/check_sources.py` is optional and checks `Source:` links against a local `bof3-decomp` checkout. Check edited pages at phone and desktop widths in both themes, keep branches focused, and include evidence in the pull request.
+
+## Worktrees, branches, and engineering rules
+
+- Work in your own topic branch and Git worktree (`git worktree add ../bof3-wiki-<topic> -b <topic>`),
+  not in a shared checkout of `main` or `enhanced`.
+- Retail game fixes belong in `bof3-decomp` `main` via pull request first, then sync into
+  `enhanced` and the ports. Mods target Enhanced; pack sources are in `bof3-modpacks` and
+  releases in `bof3-mods`.
+- Keep content/data boundaries explicit, templates shallow and reusable, and sections small and
+  cohesive. Model data changes explicitly, validate extension points, use simple domain-facing
+  names without unnecessary `Bof3`/`BOF3_` prefixes, and test links and rendered output with
+  small deterministic checks.
