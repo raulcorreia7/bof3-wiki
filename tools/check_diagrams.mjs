@@ -1,6 +1,7 @@
 // Check that every Mermaid diagram renders cleanly across light/dark themes and viewports.
 import { createServer } from 'node:http';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 
@@ -159,52 +160,98 @@ function inspect({ index, inline }) {
   return fails;
 }
 
-const exeIdx = process.argv.indexOf('--chromium');
-const exe = (exeIdx >= 0 ? process.argv[exeIdx + 1] : undefined) || process.env.CHROMIUM;
+const launch = async () => {
+  const exeIdx = process.argv.indexOf('--chromium');
+  const exe = (exeIdx >= 0 ? process.argv[exeIdx + 1] : undefined) || process.env.CHROMIUM;
+  let browser;
+  for (const path of [exe, '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/sbin/chromium', '/usr/sbin/google-chrome-stable'].filter(Boolean)) {
+    try {
+      browser = await chromium.launch({ executablePath: path, args: ['--no-sandbox'] });
+      break;
+    } catch {}
+  }
+  browser ??= await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
+  return browser;
+};
+
+// One page per worker, reusing the context of its viewport/theme so storage and theme setup stay
+// isolated between combinations.
+async function checkPage(page, path, view) {
+  await page.goto(root + path, { waitUntil: 'load' });
+  const n = await page.locator('pre.mermaid').count();
+  await page.waitForFunction(
+    (count) => document.querySelectorAll('pre.mermaid[data-processed] svg').length >= count,
+    n,
+    { timeout: 30000 },
+  );
+  await page.evaluate(() => document.fonts.ready);
+  const failures = [];
+  for (let i = 0; i < n; i++) {
+    for (const f of await page.evaluate(inspect, { index: i, inline: view.width >= 1000 })) {
+      failures.push({ index: i, ...f });
+    }
+  }
+  return failures;
+}
+
+const pages = pagesWithDiagrams();
+const combos = VIEWS.flatMap((view) => THEMES.map((theme) => ({ view, theme })));
+const tasks = combos.flatMap((combo, comboIndex) =>
+  pages.map((path) => ({ ...combo, comboIndex, path })),
+);
+const workers = Math.max(1, Math.min(tasks.length, availableParallelism(), 4));
+const results = new Array(tasks.length);
+let next = 0;
+let browser;
+
 const server = await serve();
 const root = `http://127.0.0.1:${server.address().port}${BASE_PATH}`;
-let browser;
-for (const path of [exe, '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/sbin/chromium', '/usr/sbin/google-chrome-stable'].filter(Boolean)) {
-  try {
-    browser = await chromium.launch({ executablePath: path, args: ['--no-sandbox'] });
-    break;
-  } catch {}
-}
-browser ??= await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
-const pages = pagesWithDiagrams();
-const merged = new Map();
-let raw = 0;
 
-for (const view of VIEWS) {
-  for (const theme of THEMES) {
+try {
+  browser = await launch();
+  const contexts = await Promise.all(combos.map(async ({ view, theme }) => {
     const ctx = await browser.newContext({ viewport: { width: view.width, height: view.height } });
     await ctx.addInitScript((t) => localStorage.setItem('starlight-theme', t), theme);
-    const page = await ctx.newPage();
-    for (const path of pages) {
-      await page.goto(root + path, { waitUntil: 'load' });
-      const n = await page.locator('pre.mermaid').count();
-      await page.waitForFunction(
-        (count) => document.querySelectorAll('pre.mermaid[data-processed] svg').length >= count,
-        n,
-        { timeout: 30000 },
-      );
-      await page.evaluate(() => document.fonts.ready);
-      for (let i = 0; i < n; i++) {
-        for (const f of await page.evaluate(inspect, { index: i, inline: view.width >= 1000 })) {
-          raw++;
-          const key = `${path} #${i + 1} ${f.kind} ${f.detail.replace(/ [\d.]+(px|:1)$/, '')}`;
-          const entry = merged.get(key) || { ...f, page: path, diagram: i + 1, where: [] };
-          entry.where.push(`${view.name}/${theme}`);
-          merged.set(key, entry);
-        }
+    return ctx;
+  }));
+  const worker = async () => {
+    while (true) {
+      const index = next++;
+      if (index >= tasks.length) return;
+      const task = tasks[index];
+      const page = await contexts[task.comboIndex].newPage();
+      try {
+        results[index] = await checkPage(page, task.path, task.view);
+      } catch (error) {
+        results[index] = error;
+      } finally {
+        await page.close();
       }
     }
-    await ctx.close();
-  }
+  };
+  const settled = await Promise.allSettled(Array.from({ length: workers }, worker));
+  const workerError = settled.find((result) => result.status === 'rejected');
+  if (workerError) throw workerError.reason;
+} finally {
+  await browser?.close();
+  await new Promise((ok) => server.close(ok));
 }
 
-await browser.close();
-server.close();
+for (const index of results.keys()) {
+  if (results[index] instanceof Error) throw results[index];
+}
+
+const merged = new Map();
+let raw = 0;
+for (const [index, task] of tasks.entries()) {
+  for (const f of results[index]) {
+    raw++;
+    const key = `${task.path} #${f.index + 1} ${f.kind} ${f.detail.replace(/ [\d.]+(px|:1)$/, '')}`;
+    const entry = merged.get(key) || { ...f, page: task.path, diagram: f.index + 1, where: [] };
+    entry.where.push(`${task.view.name}/${task.theme}`);
+    merged.set(key, entry);
+  }
+}
 for (const m of merged.values()) console.log(`${m.page} #${m.diagram} ${m.kind}: ${m.detail} [${m.where.join(' ')}]`);
 console.log(`${pages.length} pages, ${merged.size} distinct failures, ${raw} raw`);
 process.exit(raw ? 1 : 0);
