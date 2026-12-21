@@ -1,6 +1,6 @@
 # Contributing
 
-All contributions follow the [code of conduct](CODE_OF_CONDUCT.md) and are under the repository's [MIT license](LICENSE).
+All contributions follow the [code of conduct](CODE_OF_CONDUCT.md) and are under the repository's [MITNC-1.0 license](LICENSE).
 
 The wiki states facts about *Breath of Fire III* (US, PlayStation): file formats, memory layouts, and runtime behavior. Every change needs evidence: a game address, bytes, or a source from [sources](src/content/docs/appendix/sources.md). Never add game data, disc images, extracted assets, or game text. Dump your own Redump-verified US disc to verify claims.
 
