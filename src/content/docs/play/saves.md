@@ -3,8 +3,9 @@ title: "Saves and memory cards"
 description: "Where bof3-enhanced stores raw PlayStation memory cards and screenshots, and how to export or import save blocks as TOML or JSON."
 ---
 
-The `bof3-enhanced` port keeps in-game saves in standard PlayStation `.mcr` memory card files, so they stay
-compatible with real hardware and PlayStation emulators. Save states, suspend, and crash backup are
+The `bof3-enhanced` port keeps classic in-game saves in standard 128 KiB, 15-block PlayStation
+memory card images (`.mcr`, `.mcd`, and `.srm`), with full multi-block chain read/write/erase parity
+for real hardware, DuckStation, Mednafen, and RetroArch. Save states, suspend, and crash backup are
 disabled in the current release build; they require a developer build configured with
 `-DBOF3_SAVE_STATES=ON`.
 
@@ -27,6 +28,18 @@ Set `BOF3_SAVE_DIR` to choose another saves folder. The card file names can also
 Save states depend on the executable that created them. Memory card saves transfer progress between
 builds; keep `card1.mcr` or `card2.mcr` as the permanent copy.
 :::
+
+## Modern save cards
+
+Alongside classic PlayStation memory cards, Enhanced provides a swappable `ISaveStore` backend with
+unlimited modern cards and slots (no 99-card limit). Modern save containers use SHA-256 integrity
+verification, atomic writes, portable filenames safe for UTF-8 names, rich slot preview metadata
+(area, 64-bit currency, party roster, and mod badges), and extensible sections for Enhanced and mod
+data.
+
+Card management operations support backup-safe copy, move, swap (with rollback on write failure),
+and delete-with-backup, plus lossless import from and retail-slice export to `.mcr`, `.mcd`, and
+`.srm` memory cards.
 
 ## Exporting and importing saves
 

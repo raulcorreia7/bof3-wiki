@@ -69,6 +69,10 @@ Tap `G` or `R3` to open the radial menu for quick actions such as fast-forward, 
 a memory card, and other commands. Press `F6` or the bound Pocket Guide shortcut to open the in-game
 reference reader and local guides.
 
+The overlay UI renders through a textured component toolkit (`Canvas` and `IDrawBackend`), `schema = 1`
+declarative UI documents, and an embedded `md4c` Markdown renderer powering the Pocket Guide and
+help panels.
+
 ## Fast-forward and performance HUD
 
 Fast-forward defaults to hold mode. Hold `Tab` or `L3` to run at the configured speed, release to
@@ -77,6 +81,23 @@ or uncapped.
 
 Press `F8` to cycle the performance HUD through three modes: **Off**, **Simple**, and **Detailed**.
 HUD opacity and corner are set by `hud_opacity` and `hud_corner`.
+
+## Dev Room
+
+When `gameplay.developer_mode` is enabled, the Dev Room workbench and physical test area are
+available via `F9`, the `devroom` console command, **Developer → Enter Dev Room**, or the world-map
+entrance leading to unused retail area 190. An explicit `DevRoomPhase` state machine manages
+navigation through a connected 3x3 Grand Hall and nine walk-in specialized content rooms (Combat &
+Enemy Lab, Spell & VFX Showcase, Party & Armory Lab, Sprite & Animation Lab, Render & Camera Lab,
+Audio & Reverb Studio, Localization & UI Lab, Modder Sandbox, and Retail Area Preview), each with a
+return bookmark.
+
+Custom rooms and stations use redirect-only registration without altering retail halls: native hooks
+register custom rooms with IDs `>= 100`, and Luau mods register records and stations with
+`ui.dev_room.add_record` and `ui.dev_room.add_station` (auto-slotted onto pedestals in the Southwest
+Modder Wing). See
+[Enhanced Dev Room docs](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/dev-room.md?plain=1)
+for room geometry, HUD minimap details, and testing hooks.
 
 ## Editing `bof3.toml` directly
 

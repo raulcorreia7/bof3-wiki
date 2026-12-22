@@ -95,6 +95,21 @@ and the [localization guide](https://github.com/raulcorreia7/bof3-enhanced/blob/
 for schemas, permissions, themes, and transport-agnostic catalogs (HTTPS/HTTP, SFTP, or local
 `file://`).
 
+## Runtime scripting SDK
+
+The Luau control stage (`scripts/control.luau`) exposes typed APIs documented in
+`sdk/luau/bof3.d.luau` (all dormant under `--vanilla`):
+
+- **Structured events, haptics, and lighting:** subscribe with `events.on` / `events.off`, play
+  multi-phase haptic envelopes with keyframes, priorities, and cooldowns via `haptics.play`, and
+  trigger dynamic lighting impulses with `lighting.pulse` alongside `render.lighting`,
+  `render.atmosphere`, `render.lights`, and `render.materials`.
+- **Unbound limits and enemy scaling:** 64-bit host state (`ExtendedState`), wide cap overrides
+  (`HOOK_CAP_WIDE`), `EnemyScaleSpec` multipliers, flat offsets, caps, resistance overrides, and
+  phase overrides, plus live battle spawn hooks (`HOOK_BATTLE_POLL_SPAWN`).
+- **Dev Room extensions:** register custom records and physical stations with
+  `ui.dev_room.add_record` and `ui.dev_room.add_station`.
+
 ## Private asset packs
 
 Use `--asset-pack PATH` at launch with one `.pk4` or unpacked folder to replace supported disc

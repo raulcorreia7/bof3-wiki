@@ -38,7 +38,12 @@ Every preset setting can also be adjusted individually:
 - **Aspect ratio (`aspect`):** `console` (Original), `display` (Native), `integer`, `fill`
   (Stretch), or `crop_16_9` (16:9 Crop).
 - **Widescreen (`widescreen`):** `off`, `auto` (matches the drawable aspect), `16_10`, `16_9`,
-  `18_9`, or `21_9`.
+  `18_9`, `21_9`, `32_10`, or `32_9`.
+- **Radiance Cascades and soft shadows (`radiance_cascades`, `soft_shadows`, `light_intensity`):**
+  on Vulkan, `off`, `low`, or `high` enable local lighting and soft shadows with 3x3 Scharr
+  edge/normal estimation, brightmap and dynamic emitter light sources, multi-cascade global
+  illumination (GI), and script-driven lighting impulses. `light_intensity` scales colored light and
+  shaft brightness.
 - **3D texture filter (`tex_3d_filter`):** `nearest`, `bilinear`, `sharp_bilinear`, or
   `pixel_art_aa`.
 - **Output scaling (`present_shader`):** `sharp_bilinear`, `nearest`, `bilinear`, `bicubic`,
@@ -64,6 +69,12 @@ music and sound effects.
   `pause_on_focus_loss = true` pauses the simulation as well.
 - **Output filters:** `low_pass = true` enables a gentle analog-style low-pass filter, and
   `character = "warm"` or `"clear"` adjusts treble response. Both start off.
+- **Voice interpolation (`voice_interpolation`):** selects SPU voice resampling quality: `gaussian`
+  (PlayStation default), `cubic_hermite`, or `sinc8` (8-tap windowed sinc).
+- **Mix quality (`mix_quality`):** selects `hardware16` (16-bit PlayStation default) or
+  `studio_float32` (32-bit float internal mixing pipeline).
+- **Stereo width (`stereo_width`):** mid/side stereo imaging width for `studio_float32` mixing from
+  `0.0` (mono) to `1.5` (wide), defaulting to `1.0`. Disabled under `--vanilla`.
 
 ### Audio latency modes
 
@@ -88,6 +99,9 @@ volume = 1.0
 music_volume = 0.85
 sfx_volume = 1.0
 latency = "balanced"
+voice_interpolation = "gaussian"
+mix_quality = "hardware16"
+stereo_width = 1.0
 mute_on_focus_loss = true
 ```
 
