@@ -22,9 +22,14 @@ Duplicate archives and their copy rules are listed in [Edit the game](../../guid
 
 ## Working with `bof3-tools`
 
-`bof3-tools` provides the Rust CLI (`bof3`), the desktop editor (`bof3-edit`), and the C11 ABI
-library (`bof3-ffi`), maintained alongside `bof3-decomp`. From the `bof3` workspace root, build the
-tools once with `make build-tools`; from a standalone `bof3-tools` checkout, run `make build`.
+[`bof3-tools`](https://github.com/raulcorreia7/bof3-tools) provides the Rust CLI (`bof3`), the
+desktop editor (`bof3-edit`), and the C11 ABI library (`bof3-ffi`), maintained alongside
+[`bof3-decomp`](https://github.com/raulcorreia7/bof3-decomp). Download release archives from
+`bof3-tools` releases, or build from a standalone `bof3-tools` checkout with `make build`. For
+standalone disc audio playback, use [`bof3-player`](https://github.com/raulcorreia7/bof3-player).
+For `.pk4` pack sources and builders, use
+[`bof3-modpacks`](https://github.com/raulcorreia7/bof3-modpacks) and published packs in
+[`bof3-mods`](https://github.com/raulcorreia7/bof3-mods).
 
 Typical editing loop:
 

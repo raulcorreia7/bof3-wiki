@@ -1,28 +1,33 @@
 ---
 title: "Getting started"
-description: "How to launch Breath of Fire III Enhanced from your own US PlayStation disc, use portable mode, and check your setup with --doctor."
+description: "How to launch Breath of Fire III Enhanced on desktop or Android from your US PlayStation disc, choose menu languages, use portable mode, and check setup with --doctor."
 ---
 
-The `bof3-enhanced` port runs *Breath of Fire III* directly on Windows, Linux, and macOS without an emulator.
-It adds modern video filters, audio controls, controller support, and a settings overlay to the
-original PlayStation release. Save states, rewind, suspend, and crash backup are disabled in the
-current release build; keep progress on memory cards.
+The `bof3-enhanced` port runs *Breath of Fire III* natively on desktop (Windows, Linux, and macOS)
+and Android without an emulator. It adds modern video filters, audio controls, controller support,
+optional mod packs, menu localization, and a settings overlay to the original PlayStation release.
+For the minimal 1:1 faithful port without mods or overlay menus, use
+[bof3-classic](https://github.com/raulcorreia7/bof3-classic). Release links and checksums live in
+[bof3-downloads](https://github.com/raulcorreia7/bof3-downloads).
 
 ## What you need
 
 - **Your own US retail disc (`SLUS-00422`).** Supply a `.cue` sheet with its `.bin` tracks, a raw
   `.bin` or `.iso` image, or an extracted disc folder containing `SYSTEM.CNF`, `SLUS_004.22`, and
   `BIN/`. Expected sizes and checksums are listed on [Game version](../../appendix/version/).
-- **A 64-bit PC** running Windows, Linux, or macOS.
+- **A supported 64-bit platform:** Windows x64, Linux x64 or arm64, macOS x64 or arm64, or Android
+  7+ (API 24+, 64-bit device with Vulkan).
 
 :::note
 No game data, disc image, or copyrighted asset is shipped with the port. The port verifies that the
 disc is the supported US release (`SLUS-00422`) before booting.
 :::
 
-## Launching the game
+## Launching on desktop
 
-Extract the Enhanced archive and start `bof3-enhanced` (`bof3-enhanced.exe` on Windows).
+Extract the Enhanced archive and start `bof3-launcher` (`bof3-launcher.exe` on Windows) to check for
+updates before launching `bof3-enhanced`, or run `bof3-enhanced` (`bof3-enhanced.exe` on Windows)
+directly.
 
 On first launch, the **First-run setup** window opens when no disc is found. Drop a USA `.cue`,
 `.bin`, `.iso`, or extracted disc folder onto the window, choose **Choose Disc Image…** or
@@ -39,6 +44,28 @@ bof3-enhanced /path/to/extracted-disc
 
 Use a raw image with 2352-byte tracks or 2336-byte Mode 2 sectors for movies and streamed audio.
 Cooked 2048-byte ISO files lack XA subheaders and CD audio.
+
+## Android builds
+
+Enhanced supports Android 7 (API 24) and later on 64-bit devices with Vulkan, targeting API 35 with
+`arm64-v8a` and `x86_64` ABIs. Audio uses OpenSL ES when AAudio is unavailable. Source cross-builds
+run via `make android` on Linux x64 with Android NDK, SDK Platform 35, Build Tools 35.0.0, and JDK 11
+or newer; Enhanced release drafts attach test-signed APKs. See
+[Enhanced building docs](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/building.md?plain=1)
+for exact variables and packaging flags (`--locales-dir`, `--mods-dir`).
+
+## Menu languages
+
+Official desktop releases do not bundle a language pack. Download `languages.pk4` from
+[bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases), place it in `languages/`
+beside the executable, and restart. Choose a language under **Gameplay → Language** (**Auto** follows
+your system locale and saves the choice in `language.txt` beside your settings).
+
+The pack includes 13 menu languages: English, Brazilian and European Portuguese, French, German,
+Italian, Spanish, Japanese, Korean, Polish, Russian, and Simplified and Traditional Chinese. Place a
+`localization.toml` file beside your settings to override individual strings locally. See
+[Enhanced localization docs](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/localization.md?plain=1)
+for catalog format and `--export-text`.
 
 ## Portable mode
 
@@ -76,6 +103,20 @@ bof3-enhanced --doctor "Breath of Fire III (USA).cue"
 `--doctor` prints the title and serial, build and platform, SDL3 GPU drivers, audio device, portable
 mode state, config path, save folder, and disc verification result, then exits. It does not list
 installed mods.
+
+## Known limitations
+
+- **Save states disabled in releases:** save states, rewind, suspend, and crash backup require a
+  developer build configured with `-DBOF3_SAVE_STATES=ON`. Use PlayStation memory cards to keep
+  progress.
+- **US disc required:** only `SLUS-00422` is supported. Cooked 2048-byte ISO files lack XA
+  subheaders and CD audio; use raw 2352-byte tracks or 2336-byte Mode 2 sectors.
+- **Overlay-only translations:** `languages.pk4` covers the older 397-string menu catalog, so newer
+  settings may fall back to English. Dialogue, names, and story text still come from your disc.
+- **Android signing and hardware:** APKs are test-signed and require Android 7+ (API 24+), 64-bit,
+  and Vulkan. Backtraces are omitted when targeting API levels below 33.
+- **Classic scope:** `bof3-classic` skips mods, overlay menus, and language packs to stay 1:1 with
+  the console release.
 
 ## Troubleshooting
 

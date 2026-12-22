@@ -5,18 +5,28 @@ description: "Install .pk4 packs for bof3-enhanced, load script packs with --mod
 
 The `bof3-enhanced` port loads selectable mods as `.pk4` archives. Copy a trusted pack into `mods/` beside
 your settings file or beside the executable, then enable it under **Gameplay → Mods**. Menu
-languages are separate: they ship in `languages.pk4` and are chosen under **Gameplay → Language**.
+languages are separate: download `languages.pk4` from
+[bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases), place it in `languages/`
+beside the executable, and choose a language under **Gameplay → Language**.
+
+Pack sources and build tooling live in [bof3-modpacks](https://github.com/raulcorreia7/bof3-modpacks).
+Published `.pk4` archives (nine Luau v1 script packs and `languages.pk4`) and `catalog.toml` live in
+[bof3-mods](https://github.com/raulcorreia7/bof3-mods). The legacy bundled `themes.pk4` pack is
+retired from `bof3-mods`, though custom user theme packs remain supported locally.
 
 ## Pack types
 
-A PK4 is a ZIP archive with a `mod.toml` manifest at its root and one payload:
+A PK4 is a ZIP archive using Store or Deflate compression with a `mod.toml` manifest at its root and
+one payload:
 
 |Pack type|Manifest entry|What it changes|
 |-|-|-|
-|Display profile|`profile = "profile.toml"`|Immediate `[video]` settings, `[glow]` colors, and sound filters|
+|Display profile|`profile = "profile.toml"`|Immediate canonical `[display.*]`, `[audio.*]`, `[gameplay.*]`, `[cheats.*]`, and `[controls.*]` settings and glow palettes|
 |Overlay theme|`theme = "theme.toml"`|Overlay palette and optional pixel emblem|
-|Script mod|`api = 1` and `scripts/control.luau`|Events, values, and data rows through the mod API|
+|Language bundle|`[[languages]]` in `languages.pk4`|Not a selectable mod; goes in `languages/` beside the executable to provide menu catalogs and regional fonts|
+|Script mod|`scripts = true` (or `api = 1`) and `scripts/control.luau`|Events, values, and data rows through the mod API|
 |Texture pack|`textures = true`|4x RGBA textures under `media/render/`, with an optional profile|
+|Opening movie|`movie = true` (optional `media = true`)|Optional downloadable 60fps MPEG-1 opening video pack (up to 256 MiB); never bundled or stored in project repos|
 
 Selectable packs can combine scripts with one theme and one display profile. Selecting a new theme
 or profile replaces the active pack of that kind. Classic and Enhanced with `--vanilla` skip packs.
@@ -27,7 +37,7 @@ or profile replaces the active pack of that kind. Classic and Enhanced with `--v
    executable.
 2. Restart the game and enable the pack under **Gameplay → Mods**.
 
-The game scans the first 32 regular `.pk4` files per folder in filename order and skips duplicate
+The game scans the first 256 regular `.pk4` files per folder in filename order and skips duplicate
 IDs within a folder. A pack beside the settings file takes precedence over one with the same ID
 beside the executable. A changed payload requires enabling it again.
 
@@ -49,29 +59,40 @@ Repeat `--mod` to select more packs. Command-line choices take precedence over `
 Create a directory with `mod.toml` and `profile.toml`:
 
 ```toml
-api_version = 1
+schema = 1
 id = "first-look"
 name = "First Look"
+version = "1.0.0"
+category = "profile"
 description = "Render at 2x with a sharp output filter."
 profile = "profile.toml"
 ```
 
 ```toml
-[video]
+schema_version = 1
+
+[display.resolution]
 internal_res = 2
-present_shader = "sharp_bilinear"
+
+[display.filters]
+output_filter = "sharp_bilinear"
 ```
 
 Pack the two files as a ZIP archive, copy it to `mods/`, enable **First Look** under
-**Gameplay → Mods**, and check **Display → Internal Resolution** for **2x**:
+**Gameplay → Mods**, and check **Display → Rendering Resolution** for **2x**:
 
 ```sh
 python3 -m zipfile -c first-look.pk4 mod.toml profile.toml
 python3 -m zipfile -t first-look.pk4
 ```
 
-The [PK4 packs guide](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/packs.md?plain=1) covers
-the manifest schema, the mod API, script permissions, themes, and distribution.
+Enhanced also provides `--export-text DIR` (keep exported disc text private outside any repository)
+for preparing translation catalogs, and `--dump-textures DIR` for capturing textures to build 4x
+packs with `texture_pack.py` in [bof3-modpacks](https://github.com/raulcorreia7/bof3-modpacks).
+See the [PK4 packs guide](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/packs.md?plain=1),
+the [Mod API v1 reference](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/mod-api.md?plain=1),
+and the [localization guide](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/localization.md?plain=1)
+for schemas, permissions, themes, and distribution.
 
 ## Private asset packs
 
