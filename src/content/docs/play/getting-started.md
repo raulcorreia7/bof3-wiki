@@ -48,9 +48,11 @@ Cooked 2048-byte ISO files lack XA subheaders and CD audio.
 ## Android builds
 
 Enhanced supports Android 7 (API 24) and later on 64-bit devices with Vulkan, targeting API 35 with
-`arm64-v8a` and `x86_64` ABIs. Audio uses OpenSL ES when AAudio is unavailable. Source cross-builds
-run via `make android` on Linux x64 with Android NDK, SDK Platform 35, Build Tools 35.0.0, and JDK 11
-or newer; Enhanced release drafts attach test-signed APKs. See
+`arm64-v8a` and `x86_64` ABIs. APKs ship dynamic `libgame.so` alongside `libbof3-enhanced.so`,
+`libSDL3.so`, and `libc++_shared.so` (`ANDROID_STL=c++_shared`), and never bundle optional 60fps
+opening movie packs. Audio uses OpenSL ES when AAudio is unavailable. Source cross-builds run via
+`make android` on Linux x64 with Android NDK, SDK Platform 35, Build Tools 35.0.0, and JDK 11 or
+newer; Enhanced release drafts attach test-signed APKs. See
 [Enhanced building docs](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/building.md?plain=1)
 for exact variables and packaging flags (`--locales-dir`, `--mods-dir`).
 
@@ -102,7 +104,8 @@ bof3-enhanced --doctor "Breath of Fire III (USA).cue"
 
 `--doctor` prints the title and serial, build and platform, SDL3 GPU drivers, audio device, portable
 mode state, config path, save folder, and disc verification result, then exits. It does not list
-installed mods.
+installed mods. Use `--version` (or **About** / **Dev Room**) to inspect engine version, game module
+version and ABI, and git commits.
 
 ## Known limitations
 
