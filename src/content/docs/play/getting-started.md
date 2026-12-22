@@ -50,7 +50,10 @@ Cooked 2048-byte ISO files lack XA subheaders and CD audio.
 Enhanced supports Android 7 (API 24) and later on 64-bit devices with Vulkan, targeting API 35 with
 `arm64-v8a` and `x86_64` ABIs. APKs ship dynamic `libgame.so` alongside `libbof3-enhanced.so`,
 `libSDL3.so`, and `libc++_shared.so` (`ANDROID_STL=c++_shared`), and never bundle optional 60fps
-opening movie packs. Audio uses OpenSL ES when AAudio is unavailable. Source cross-builds run via
+opening movie packs. Both `Launcher` and `Game` activities support cutout-aware immersive display,
+`android:resizeableActivity="true"`, and `android.max_aspect="4.0"` for ultrawide phones,
+foldables, DeX, and ChromeOS without letterboxing. Audio uses OpenSL ES when AAudio is unavailable.
+Source cross-builds run via
 `make android` on Linux x64 with Android NDK, SDK Platform 35, Build Tools 35.0.0, and JDK 11 or
 newer; Enhanced release drafts attach test-signed APKs. See
 [Enhanced building docs](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/building.md?plain=1)
@@ -93,6 +96,23 @@ Putting `bof3.toml` beside the executable has the same effect. Use `--config PAT
 config file. The port tries to write `bof3.log` beside the executable first, with the settings folder
 as a fallback.
 
+## RetroAchievements
+
+Enhanced integrates RetroAchievements through `rcheevos`, reading the live 2 MiB PlayStation RAM
+space directly. Configure it under **System → RetroAchievements** or under `[achievements]` in
+`bof3.toml`:
+
+- `enabled`: turns RetroAchievements integration on or off.
+- `hardcore`: enforces the Hardcore integrity gate, locking cheats, rewind, save-state load, the Dev
+  Room, mods, and speed assists.
+- `notifications`: shows HUD toast notifications for sign-in, game load, and achievement unlocks.
+- `username`: display username; authentication tokens are stored in a private `0600` credentials
+  file and never written to `bof3.toml`.
+
+See
+[Enhanced settings docs](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/settings.md?plain=1)
+for the complete `[achievements]` reference.
+
 ## Checking your setup with `--doctor`
 
 Run the diagnostic command when the game will not start or you want to verify the disc and paths:
@@ -106,6 +126,12 @@ bof3-enhanced --doctor "Breath of Fire III (USA).cue"
 mode state, config path, save folder, and disc verification result, then exits. It does not list
 installed mods. Use `--version` (or **About** / **Dev Room**) to inspect engine version, game module
 version and ABI, and git commits.
+
+For deeper diagnostics and hardware verification, Enhanced uses a `schema = 1` Flight/Replay
+envelope driven by an explicit state machine (`Idle`, `Recording`, `Replaying`, `Diverged`) with
+checkpoint verification, runs background work on a work-stealing `TaskPool` scheduler, and provides
+hardware profile targets `make test-rpi3` (Raspberry Pi 3B+) and `make test-steamdeck` (Steam Deck
+1280x800).
 
 ## Known limitations
 

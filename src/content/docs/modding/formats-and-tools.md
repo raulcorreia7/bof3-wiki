@@ -42,6 +42,27 @@ Typical editing loop:
 5. **Test** the result on a copy of the disc image in an emulator, on PlayStation hardware, or with
    `bof3-enhanced --asset-pack` for supported whole VRAM uploads and block-aligned VAB bodies.
 
+### BOF3 Studio (`bof3-edit`)
+
+Inside [`bof3-tools`](https://github.com/raulcorreia7/bof3-tools), BOF3 Studio (`bof3-edit`) uses a
+Unity-style layered editor architecture backed by an `EngineHost` seam:
+
+- **Cross-platform studio (default):** `bof3-edit serve` launches a local HTTP/Canvas2D artist
+  studio with zero GPU or Vulkan requirement. An optional native GPUI desktop window builds with
+  `--features gpui`.
+- **Deduplicated workspace:** `bof3-edit export` converts legacy EMI/TIM archives into a SHA-256
+  content-addressed workspace; `bof3-edit dedup --compact` audits or compacts orphan blobs.
+- **Unrestricted spritesheets:** `bof3-edit spritesheet new` authors modern spritesheets without
+  16-color, VRAM, or frame caps.
+- **PBR and upscale workflows:** `bof3-edit workflow comfyui` and `bof3-edit workflow chainner`
+  generate ComfyUI API prompt JSON and chaiNNer `.chn` PBR/upscale batch templates.
+- **Direct PK4 export:** `bof3-edit pack` exports a workspace directly into a `schema = 1` `.pk4`
+  mod pack while blocking 60fps opening movie assets.
+
+See the
+[BOF3 Studio editor docs](https://github.com/raulcorreia7/bof3-tools/blob/main/docs/editor.md?plain=1)
+for all views and commands.
+
 ## Task-specific editing guides
 
 Once you know which archive holds the data you want to change, follow the matching guide:
