@@ -1,16 +1,19 @@
 # CI runners
 
 The wiki workflow builds and validates the site on a self-hosted Linux x64 runner when
-`SELF_HOSTED_LINUX_RUNNER` is configured and the repository owner triggers the run. Otherwise it
-uses `ubuntu-24.04` so checks and Pages deployment still run. Pull requests from forks always use
-`ubuntu-24.04` and never reach a self-hosted runner.
+`SELF_HOSTED_LINUX_RUNNER` is configured, `vars.USE_GITHUB_HOSTED_RUNNERS` is not `'true'`, and the
+repository owner triggers the run. Otherwise it uses `ubuntu-24.04` so checks and Pages deployment
+still run. Pull requests from forks and `pull_request_target` runs always use `ubuntu-24.04` and
+never reach a self-hosted runner.
 
 ## Runner policy
 
-- Trusted runs by the repository owner use `vars.SELF_HOSTED_LINUX_RUNNER` when it is set.
-- When the variable is unset, or another actor triggers the run, the workflow uses `ubuntu-24.04`
-  instead of skipping checks or deployment.
-- Pull requests from forks run on `ubuntu-24.04` and never reach a self-hosted runner.
+- Trusted runs by the repository owner use `vars.SELF_HOSTED_LINUX_RUNNER` when it is set and
+  `vars.USE_GITHUB_HOSTED_RUNNERS != 'true'`.
+- When the variable is unset, `vars.USE_GITHUB_HOSTED_RUNNERS` is `'true'`, or another actor
+  triggers the run, the workflow uses `ubuntu-24.04` instead of skipping checks or deployment.
+- Pull requests from forks and `pull_request_target` runs use `ubuntu-24.04` and never reach a
+  self-hosted runner.
 - Third-party actions stay pinned to a full commit SHA.
 
 ## Runner tools

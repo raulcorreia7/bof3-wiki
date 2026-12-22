@@ -24,7 +24,7 @@ one payload:
 |Display profile|`profile = "profile.toml"`|Immediate canonical `[display.*]`, `[audio.*]`, `[gameplay.*]`, `[cheats.*]`, and `[controls.*]` settings and glow palettes|
 |Overlay theme|`theme = "theme.toml"`|Overlay palette and optional pixel emblem|
 |Language bundle|`[[languages]]` in `languages.pk4`|Not a selectable mod; goes in `languages/` beside the executable to provide menu catalogs and regional fonts|
-|Script mod|`scripts = true` (or `api = 1`) and `scripts/control.luau`|Events, values, and data rows through the mod API|
+|Script mod|`scripts = true` (or `api = 1`) and `scripts/data*.luau` / `scripts/control.luau`|Two-stage lifecycle: prototype edits (`data.luau`, `data-updates.luau`, `data-final-fixes.luau`) over `data.raw` and runtime hooks in `control.luau`|
 |Texture pack|`textures = true`|4x RGBA textures under `media/render/`, with an optional profile|
 |Opening movie|`movie = true` (optional `media = true`)|Optional downloadable 60fps MPEG-1 opening video pack (up to 256 MiB); never bundled or stored in project repos|
 
@@ -90,9 +90,10 @@ Enhanced also provides `--export-text DIR` (keep exported disc text private outs
 for preparing translation catalogs, and `--dump-textures DIR` for capturing textures to build 4x
 packs with `texture_pack.py` in [bof3-modpacks](https://github.com/raulcorreia7/bof3-modpacks).
 See the [PK4 packs guide](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/packs.md?plain=1),
-the [Mod API v1 reference](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/mod-api.md?plain=1),
+the [Mod API reference](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/mod-api.md?plain=1),
 and the [localization guide](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/localization.md?plain=1)
-for schemas, permissions, themes, and distribution.
+for schemas, permissions, themes, and transport-agnostic catalogs (HTTPS/HTTP, SFTP, or local
+`file://`).
 
 ## Private asset packs
 
