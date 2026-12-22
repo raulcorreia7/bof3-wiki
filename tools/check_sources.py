@@ -32,7 +32,7 @@ SOURCE = re.compile(
 def source_paths():
     """Return {(header path, page:line)} for every Source link."""
     found = {}
-    for page in sorted(DOCS.glob("*/*/*.md*")):
+    for page in sorted(DOCS.rglob("*.md*")):
         for number, line in enumerate(page.read_text(encoding="utf-8").splitlines(), 1):
             match = SOURCE.search(line)
             if match:
