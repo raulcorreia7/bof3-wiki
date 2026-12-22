@@ -3,7 +3,7 @@ title: "Sources"
 description: "The game's own code and data are the evidence for every layout and name in this wiki."
 ---
 
-The game's own code and data are the evidence for every layout and name in this wiki. The external research listed here confirms a fact or gives a lead, and it never replaces a check of the game's bytes. The tables give each source with its terms, what the wiki took from it and the pages it supports. Pages cite and summarize these sources and copy none of their text or tables.
+The game's own code and data are the evidence for every layout and name in this wiki. The matching C89 decompilation lives in [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp), and its progress tracker lives in [bof3-status](https://github.com/raulcorreia7/bof3-status); see the [Projects table](../../#projects) for all public companion repositories. The external research listed here confirms a fact or gives a lead, and it never replaces a check of the game's bytes. The tables give each source with its terms, what the wiki took from it and the pages it supports. Pages cite and summarize these sources and copy none of their text or tables.
 
 "Terms" is what the owner states. "None stated" means the page or repository carries no license, so all rights stay with the owner and the source is cited only. A "snapshot" is an [archive.org](https://web.archive.org/) copy of the page when one exists.
 
