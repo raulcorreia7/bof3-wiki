@@ -14,6 +14,7 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'always',
+  build: { concurrency: 8 },
   integrations: [
     // astro-mermaid must come before Starlight.
     mermaid({
