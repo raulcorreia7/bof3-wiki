@@ -1,12 +1,27 @@
 // Check that every Mermaid diagram renders cleanly across light/dark themes and viewports.
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
-import { extname, join, normalize, resolve } from 'node:path';
+import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 
 const DIST = resolve('dist');
 const BASE_PATH = '/bof3-wiki/';
+const CACHE_PATH = resolve('.astro/diagram-check-cache.json');
+const CACHE_VERSION = 1;
+const USE_CACHE = process.env.BOF3_DIAGRAM_CACHE !== '0';
+const GLOBAL_INPUTS = [
+  resolve('tools/check_diagrams.mjs'),
+  resolve('astro.config.mjs'),
+  resolve('src/styles/mermaid.css'),
+  resolve('node_modules/mermaid/package.json'),
+];
+const PRE_MERMAID_RE = /<pre\b[^>]*\bclass="[^"]*\bmermaid\b[^"]*"[^>]*>[\s\S]*?<\/pre>/gi;
+const LINK_TAG_RE = /<link\b[^>]*>/gi;
+const REL_STYLE_RE = /\brel=["']stylesheet["']/i;
+const HREF_RE = /\bhref=["']([^"']+)["']/i;
+const STYLE_TAG_RE = /<style\b[^>]*>[\s\S]*?<\/style>/gi;
 const VIEWS = [
   { name: '1440', width: 1440, height: 900 },
   { name: '390', width: 390, height: 844 },
@@ -194,12 +209,77 @@ async function checkPage(page, path, view) {
   return failures;
 }
 
+const sha256 = (parts) => {
+  const hash = createHash('sha256');
+  for (const part of parts) {
+    hash.update(part);
+    hash.update('\0');
+  }
+  return hash.digest('hex');
+};
+
+const computeGlobalHash = () =>
+  sha256([
+    String(CACHE_VERSION),
+    JSON.stringify({ VIEWS, THEMES }),
+    ...GLOBAL_INPUTS.map((file) => (existsSync(file) ? `${file}:${readFileSync(file, 'utf8')}` : `${file}:missing`)),
+  ]);
+
+const computePageHash = (pagePath, globalHash) => {
+  const html = readFileSync(join(DIST, pagePath, 'index.html'), 'utf8');
+  const blocks = html.match(PRE_MERMAID_RE) ?? [];
+  const inlineStyles = html.match(STYLE_TAG_RE) ?? [];
+  const cssHrefs = new Set();
+  for (const tag of html.match(LINK_TAG_RE) ?? []) {
+    if (!REL_STYLE_RE.test(tag)) continue;
+    const match = tag.match(HREF_RE);
+    if (match && match[1].startsWith(BASE_PATH)) cssHrefs.add(match[1]);
+  }
+  const parts = [globalHash, ...blocks, ...inlineStyles];
+  for (const href of [...cssHrefs].sort()) {
+    const clean = decodeURIComponent(href.split(/[?#]/, 1)[0]);
+    const file = normalize(join(DIST, clean.slice(BASE_PATH.length)));
+    if (file.startsWith(DIST) && existsSync(file) && statSync(file).isFile()) {
+      parts.push(`css:${clean}`, readFileSync(file));
+    }
+  }
+  return sha256(parts);
+};
+
+const loadCache = (globalHash) => {
+  if (!existsSync(CACHE_PATH)) return {};
+  try {
+    const data = JSON.parse(readFileSync(CACHE_PATH, 'utf8'));
+    if (data?.version !== CACHE_VERSION || data?.globalHash !== globalHash) return {};
+    if (!data.pages || typeof data.pages !== 'object') return {};
+    return data.pages;
+  } catch {
+    return {};
+  }
+};
+
+const saveCache = (globalHash, pages) => {
+  mkdirSync(dirname(CACHE_PATH), { recursive: true });
+  writeFileSync(CACHE_PATH, `${JSON.stringify({ version: CACHE_VERSION, globalHash, pages }, null, 2)}\n`);
+};
+
 const pages = pagesWithDiagrams();
+const globalHash = computeGlobalHash();
+const cachedPages = USE_CACHE ? loadCache(globalHash) : {};
+const pageHashes = new Map(pages.map((p) => [p, computePageHash(p, globalHash)]));
+const uncachedPages = pages.filter((p) => cachedPages[p] !== pageHashes.get(p));
+const cacheHits = pages.length - uncachedPages.length;
+
+if (uncachedPages.length === 0) {
+  console.log(`${pages.length} pages (${cacheHits} cached), 0 distinct failures, 0 raw`);
+  process.exit(0);
+}
+
 const combos = VIEWS.flatMap((view) => THEMES.map((theme) => ({ view, theme })));
 const tasks = combos.flatMap((combo, comboIndex) =>
-  pages.map((path) => ({ ...combo, comboIndex, path })),
+  uncachedPages.map((path) => ({ ...combo, comboIndex, path })),
 );
-const workers = Math.max(1, Math.min(tasks.length, availableParallelism(), 4));
+const workers = Math.max(1, Math.min(tasks.length, availableParallelism(), Number(process.env.JOBS) || 12));
 const results = new Array(tasks.length);
 let next = 0;
 let browser;
@@ -252,6 +332,21 @@ for (const [index, task] of tasks.entries()) {
     merged.set(key, entry);
   }
 }
-for (const m of merged.values()) console.log(`${m.page} #${m.diagram} ${m.kind}: ${m.detail} [${m.where.join(' ')}]`);
-console.log(`${pages.length} pages, ${merged.size} distinct failures, ${raw} raw`);
+const failedPages = new Set();
+for (const m of merged.values()) {
+  failedPages.add(m.page);
+  console.log(`${m.page} #${m.diagram} ${m.kind}: ${m.detail} [${m.where.join(' ')}]`);
+}
+if (USE_CACHE) {
+  const nextPages = {};
+  for (const p of pages) {
+    if (uncachedPages.includes(p)) {
+      if (!failedPages.has(p)) nextPages[p] = pageHashes.get(p);
+    } else if (cachedPages[p] === pageHashes.get(p)) {
+      nextPages[p] = cachedPages[p];
+    }
+  }
+  saveCache(globalHash, nextPages);
+}
+console.log(`${pages.length} pages (${cacheHits} cached, ${uncachedPages.length} checked), ${merged.size} distinct failures, ${raw} raw`);
 process.exit(raw ? 1 : 0);
