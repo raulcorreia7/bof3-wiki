@@ -81,6 +81,14 @@ The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages li
 - [Sources](src/content/docs/appendix/sources.md): where does a fact come from?
 - [AGENTS.md](AGENTS.md): rules for a coding agent.
 
+## Provenance
+
+This project and the underlying [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp)
+decompilation diverged early and were built from a clean slate, and they contain no code from
+`loopyd`. Earlier community work by `loopyd` was limited in scope (primarily an EMI extractor
+and early experiments that were not carried forward), so the codebase here was written
+independently from scratch.
+
 ## License
 
 The text is under the [MITNC-1.0 license](LICENSE).
