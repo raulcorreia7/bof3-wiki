@@ -69,9 +69,12 @@ Tap `G` or `R3` to open the radial menu for quick actions such as fast-forward, 
 a memory card, and other commands. Press `F6` or the bound Pocket Guide shortcut to open the in-game
 reference reader and local guides.
 
-The overlay UI renders through a textured component toolkit (`Canvas` and `IDrawBackend`), `schema = 1`
-declarative UI documents, and an embedded `md4c` Markdown renderer powering the Pocket Guide and
-help panels.
+The overlay UI runs on a unified RmlUi overlay host bridged to the renderer through
+`GameUiTextureBridge`, styled with the Classic RmlUi skin and paired with an embedded `md4c`
+Markdown renderer for the Pocket Guide and help panels. **Gameplay → Mods** uses the Mods UI v2
+browser with Live Preview and Peek so you can inspect visual changes against the live game frame
+while toggling packs. Classic and `--vanilla` runs take a zero-pixel bypass path that skips overlay
+composition entirely.
 
 ## Fast-forward and performance HUD
 
