@@ -39,6 +39,19 @@ Every preset setting can also be adjusted individually:
   (Stretch), or `crop_16_9` (16:9 Crop).
 - **Widescreen (`widescreen`):** `off`, `auto` (matches the drawable aspect), `16_10`, `16_9`,
   `18_9`, `21_9`, `32_10`, or `32_9`.
+- **Cooperative shader architecture:** upscaling, outline smoothing, lighting, atmospheric effects,
+  and display filters run in a cooperative shader pipeline so passes compose cleanly without
+  conflicting.
+- **Smooth Sprite Outlines:** softens stepped sprite edges where characters meet 3D scenery at
+  higher internal resolutions while keeping interior pixel art intact.
+- **Character occlusion reveal:** provides 11 occlusion reveal modes that keep party members and
+  targets readable behind foreground geometry and battle effects without ghost silhouettes.
+- **World-space dynamic water and mist:** adds animated world-space water surfaces and atmospheric
+  mist tied to scene depth and lighting.
+- **Filmic Neutral grading:** optional filmic neutral tone mapping and color grading pass for
+  balanced highlights and shadow detail.
+- **Built-in `BOF3-Modern` fonts:** bundles `BOF3-Modern` outline fonts for crisp high-resolution
+  menus and HUD text alongside the classic bitmap font.
 - **Radiance Cascades and soft shadows (`radiance_cascades`, `soft_shadows`, `light_intensity`):**
   on Vulkan, `off`, `low`, or `high` enable local lighting and soft shadows with 3x3 Scharr
   edge/normal estimation, brightmap and dynamic emitter light sources, multi-cascade global
@@ -72,7 +85,8 @@ music and sound effects.
 - **Voice interpolation (`voice_interpolation`):** selects SPU voice resampling quality: `gaussian`
   (PlayStation default), `cubic_hermite`, or `sinc8` (8-tap windowed sinc).
 - **Mix quality (`mix_quality`):** selects `hardware16` (16-bit PlayStation default) or
-  `studio_float32` (32-bit float internal mixing pipeline).
+  `studio_float32` (32-bit float internal mixing pipeline with a Studio audio limiter to prevent
+  clipping and optional SFX ducking that gently dips music during prominent sound effects).
 - **Stereo width (`stereo_width`):** mid/side stereo imaging width for `studio_float32` mixing from
   `0.0` (mono) to `1.5` (wide), defaulting to `1.0`. Disabled under `--vanilla`.
 

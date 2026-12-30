@@ -27,7 +27,7 @@ desktop editor (`bof3-edit`), and the C11 ABI library (`bof3-ffi`), maintained a
 [`bof3-decomp`](https://github.com/raulcorreia7/bof3-decomp). Download release archives from
 `bof3-tools` releases, or build from a standalone `bof3-tools` checkout with `make build`. For
 standalone disc audio playback, use [`bof3-player`](https://github.com/raulcorreia7/bof3-player).
-For `.pk4` pack sources and builders, use
+For `.zip` (and `.pk4` fallback) pack sources and builders, use
 [`bof3-modpacks`](https://github.com/raulcorreia7/bof3-modpacks) and published packs in
 [`bof3-mods`](https://github.com/raulcorreia7/bof3-mods).
 
@@ -56,8 +56,8 @@ Unity-style layered editor architecture backed by an `EngineHost` seam:
   16-color, VRAM, or frame caps.
 - **PBR and upscale workflows:** `bof3-edit workflow comfyui` and `bof3-edit workflow chainner`
   generate ComfyUI API prompt JSON and chaiNNer `.chn` PBR/upscale batch templates.
-- **Direct PK4 export:** `bof3-edit pack` exports a workspace directly into a `schema = 1` `.pk4`
-  mod pack while blocking 60fps opening movie assets.
+- **Direct mod pack export:** `bof3-edit pack` exports a workspace directly into a `schema = 1`
+  `.zip` (or `.pk4` fallback) mod pack while blocking 60fps opening movie assets.
 
 See the
 [BOF3 Studio editor docs](https://github.com/raulcorreia7/bof3-tools/blob/main/docs/editor.md?plain=1)
@@ -76,7 +76,7 @@ Once you know which archive holds the data you want to change, follow the matchi
 
 ## Related
 
-- [Modding with mods/](../getting-started/): installing `.pk4` packs and testing supported asset packs.
+- [Modding with mods/](../getting-started/): installing `.zip` and `.pk4` packs and testing supported asset packs.
 - [Save editing](../save-editing/): modifying exported TOML or JSON saves.
 - [Converting game data](../../formats/conversion/): round-trip rules for archives, banks, and sectors.
 - [EMI container](../../formats/emi/): exact header, entry table, and payload layout.

@@ -15,8 +15,8 @@ For the minimal 1:1 faithful port without mods or overlay menus, use
 - **Your own US retail disc (`SLUS-00422`).** Supply a `.cue` sheet with its `.bin` tracks, a raw
   `.bin` or `.iso` image, or an extracted disc folder containing `SYSTEM.CNF`, `SLUS_004.22`, and
   `BIN/`. Expected sizes and checksums are listed on [Game version](../../appendix/version/).
-- **A supported 64-bit platform:** Windows x64, Linux x64 or arm64, macOS x64 or arm64, or Android
-  7+ (API 24+, 64-bit device with Vulkan).
+- **A supported 64-bit platform:** Linux x64, Windows x64, macOS arm64, or Android 7+ (API 24+,
+  `arm64-v8a` device with Vulkan). WebAssembly builds are also supported for browser targets.
 
 :::note
 No game data, disc image, or copyrighted asset is shipped with the port. The port verifies that the
@@ -35,34 +35,41 @@ On first launch, the **First-run setup** window opens when no disc is found. Dro
 accepted path under `[disc] path` in `bof3.toml`; later launches skip setup while that path exists.
 If the remembered disc is missing, the setup window opens again.
 
-You can also pass the disc path on the command line:
+You can also pass the disc path on the command line, or stream a disc image or extracted tree over
+HTTP/HTTPS with `--disc-url` or `--vfs-url`:
 
 ```sh
 bof3-enhanced "Breath of Fire III (USA).cue"
 bof3-enhanced /path/to/extracted-disc
+bof3-enhanced --disc-url https://example.local/bof3.cue
+bof3-enhanced --vfs-url https://example.local/bof3-disc/
 ```
 
 Use a raw image with 2352-byte tracks or 2336-byte Mode 2 sectors for movies and streamed audio.
 Cooked 2048-byte ISO files lack XA subheaders and CD audio.
 
-## Android builds
+## Android and WebAssembly builds
 
-Enhanced supports Android 7 (API 24) and later on 64-bit devices with Vulkan, targeting API 35 with
-`arm64-v8a` and `x86_64` ABIs. APKs ship dynamic `libgame.so` alongside `libbof3-enhanced.so`,
+Enhanced supports Android 7 (API 24) and later on 64-bit devices with Vulkan, targeting SDK/API 36
+with `arm64-v8a` releases. APKs ship dynamic `libgame.so` alongside `libbof3-enhanced.so`,
 `libSDL3.so`, and `libc++_shared.so` (`ANDROID_STL=c++_shared`), and never bundle optional 60fps
 opening movie packs. Both `Launcher` and `Game` activities support cutout-aware immersive display,
 `android:resizeableActivity="true"`, and `android.max_aspect="4.0"` for ultrawide phones,
 foldables, DeX, and ChromeOS without letterboxing. Audio uses OpenSL ES when AAudio is unavailable.
-Source cross-builds run via
-`make android` on Linux x64 with Android NDK, SDK Platform 35, Build Tools 35.0.0, and JDK 11 or
-newer; Enhanced release drafts attach test-signed APKs. See
+
+On Android, the launcher includes a stream dialog for entering a `--disc-url` or `--vfs-url` remote
+source so you can stream your disc over a local network without copying the full image onto device
+storage. Source cross-builds run via `make android` on Linux x64 with Android NDK, SDK Platform 36,
+Build Tools 36.0.0, and JDK 11 or newer; Enhanced release drafts attach test-signed APKs. WebAssembly
+targets are also supported for browser builds using the same streaming VFS layer. See
 [Enhanced building docs](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/building.md?plain=1)
 for exact variables and packaging flags (`--locales-dir`, `--mods-dir`).
 
 ## Menu languages
 
-Official desktop releases do not bundle a language pack. Download `languages.pk4` from
-[bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases), place it in `languages/`
+Official desktop Enhanced releases bundle `languages.pk4` in `languages/` beside the executable. You
+can also download updated language packs from
+[bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases), place them in `languages/`
 beside the executable, and restart. Choose a language under **Gameplay → Language** (**Auto** follows
 your system locale and saves the choice in `language.txt` beside your settings).
 
@@ -133,6 +140,17 @@ checkpoint verification, runs background work on a work-stealing `TaskPool` sche
 hardware profile targets `make test-rpi3` (Raspberry Pi 3B+) and `make test-steamdeck` (Steam Deck
 1280x800).
 
+## Classic port
+
+[bof3-classic](https://github.com/raulcorreia7/bof3-classic) is the minimal 1:1 faithful port
+without mods, overlay menus, or language packs. It supports four renderer modes on all platforms
+(`auto`, `vulkan`, `opengles`, and `software`), selectable via `--renderer`.
+
+For custom platform ports and console or embedded targets, Classic separates its host layer behind
+the `IGenericPort` interface and `classic::Session` runtime. Building with
+`-DBOF3_PLATFORM_SDL=OFF` produces a zero-SDL3 build that embeds the session directly on top of a
+custom `IGenericPort` implementation.
+
 ## Known limitations
 
 - **Save states disabled in releases:** save states, rewind, suspend, and crash backup require a
@@ -140,10 +158,10 @@ hardware profile targets `make test-rpi3` (Raspberry Pi 3B+) and `make test-stea
   progress.
 - **US disc required:** only `SLUS-00422` is supported. Cooked 2048-byte ISO files lack XA
   subheaders and CD audio; use raw 2352-byte tracks or 2336-byte Mode 2 sectors.
-- **Overlay-only translations:** `languages.pk4` covers the older 397-string menu catalog, so newer
-  settings may fall back to English. Dialogue, names, and story text still come from your disc.
-- **Android signing and hardware:** APKs are test-signed and require Android 7+ (API 24+), 64-bit,
-  and Vulkan. Backtraces are omitted when targeting API levels below 33.
+- **Overlay-only translations:** `languages.pk4` covers the menu catalog; dialogue, names, and story
+  text still come from your disc.
+- **Android signing and hardware:** APKs are test-signed and require Android 7+ (API 24+),
+  `arm64-v8a`, and Vulkan. Backtraces are omitted when targeting API levels below 33.
 - **Classic scope:** `bof3-classic` skips mods, overlay menus, and language packs to stay 1:1 with
   the console release.
 
