@@ -26,6 +26,8 @@
 - Author all site scripts and tools in strict TypeScript (never raw JS) and reuse
   existing `Makefile`, `npm`, and `tools/` entry points. Prefer native tools (`rg`, `fd`,
   `ast-grep`, `dprint`, `lychee`, `python3`) over custom wrappers.
+- Use Starlight, `lychee`, and one-fact-per-home page ownership as the content and link
+  gate.
 - Prefer explicit CLI flags and Make variables over new environment variables when
   adding configuration.
 - Lead with facts in short sentences, name functions as `Name (image@0xADDR)`, and mark
@@ -46,9 +48,9 @@
 - In `bof3-previews`, run `make preview` for the local gallery and
   `make preview-pr PR=<N>` to inspect a pull request bundle. Link the live track and
   reproduction steps in the pull request.
-- Preview MP4s are 6-12 second full-arc clips: Before lead-in, During effect and impact,
-  then After with reaction and settle, `<= 8 MB`, `+faststart` H.264/AAC with real
-  `--audio-out` audio.
+- Preview MP4s are 6-12 second full-arc clips at `>= 1280x720`: Before lead-in, During
+  effect and impact, then After with reaction and settle, `<= 8 MB`, `+faststart`
+  H.264/AAC with real `--audio-out` audio.
 - Keep retail game data, local paths, and private repository or runner names out of
   every preview and commit.
 
