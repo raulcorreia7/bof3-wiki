@@ -2,7 +2,7 @@
 
 **BOF3 projects:** [Decompilation](https://github.com/raulcorreia7/bof3-decomp) · [Status](https://github.com/raulcorreia7/bof3-status) · [Classic](https://github.com/raulcorreia7/bof3-classic) · [Enhanced](https://github.com/raulcorreia7/bof3-enhanced) · [Downloads](https://github.com/raulcorreia7/bof3-downloads) · [Tools](https://github.com/raulcorreia7/bof3-tools) · [Player](https://github.com/raulcorreia7/bof3-player) · [Mod packs](https://github.com/raulcorreia7/bof3-modpacks) · [Mod releases](https://github.com/raulcorreia7/bof3-mods) · [Wiki](https://github.com/raulcorreia7/bof3-wiki)
 
-Guides for playing, modding and developing *Breath of Fire III* (US, PlayStation), plus file-format, memory-layout and runtime specifications. Read it at <https://raulcorreia7.github.io/bof3-wiki/>.
+Guides for playing, modding and developing *Breath of Fire III* (US, PlayStation), plus file-format, memory-layout and runtime specifications. Read it at <https://raulcorreia7.github.io/bof3-wiki/>. See before/after captures in [bof3-previews](https://raulcorreia7.github.io/bof3-previews/).
 
 Fan project, not affiliated with or endorsed by Capcom or Sony. *Breath of Fire* is Capcom's trademark; classic artwork remains Capcom's property and is used for identification and commentary. This repository holds no game data, disc images, or executables; bring your own US disc.
 
@@ -10,13 +10,13 @@ Fan project, not affiliated with or endorsed by Capcom or Sony. *Breath of Fire*
 
 ### Classic
 
-[![Breath of Fire 3 - Classic video thumbnail](docs/assets/youtube-classic.jpg)](https://www.youtube.com/watch?v=rrq7uiPPyJs)
+[![Breath of Fire 3 - Classic video thumbnail](docs/assets/youtube-classic.webp)](https://www.youtube.com/watch?v=rrq7uiPPyJs)
 
 Faithful native PC port of *Breath of Fire III* built from the matching PlayStation decompilation, with the original console presentation and rules. Project: [bof3-classic](https://github.com/raulcorreia7/bof3-classic).
 
 ### Enhanced
 
-[![Breath of Fire 3 - Enhanced video thumbnail](docs/assets/youtube-enhanced.jpg)](https://www.youtube.com/watch?v=ez_YCtzMjKQ)
+[![Breath of Fire 3 - Enhanced video thumbnail](docs/assets/youtube-enhanced.webp)](https://www.youtube.com/watch?v=ez_YCtzMjKQ)
 
 Enhanced native PC port built from the same decompilation, with widescreen, visual presets, a settings overlay, and mod support. Project: [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced).
 
