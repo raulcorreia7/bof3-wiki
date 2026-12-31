@@ -1,50 +1,73 @@
 # Agent guide
 
-`bof3-wiki` is the public *Breath of Fire III* (US, PlayStation, `SLUS-00422`) specification and
-guide site (Astro Starlight). Read [CONTRIBUTING.md](CONTRIBUTING.md) before editing a page.
+## Repo scope, ownership, and entry points
 
-## Public repository rules
-
-- This repository is public. Keep game data, disc images, extracted assets, local paths, home
-  directories, and private repository references out of commits, docs, generated output, and PRs.
+- `bof3-wiki` is the public *Breath of Fire III* (US, PlayStation, `SLUS-00422`)
+  specification and guide site built with Astro Starlight. Read
+  [CONTRIBUTING.md](CONTRIBUTING.md) before editing a page.
+- Pages live in `src/content/docs/` (Markdown, with the MDX landing page at `index.mdx`);
+  `nav.json` sets sidebar order; `tools/` holds the page, source, and link checks.
 - Public companion repositories are listed in [README.md](README.md) and
-  [src/content/docs/index.mdx](src/content/docs/index.mdx): `bof3-decomp`, `bof3-status`,
-  `bof3-classic`, `bof3-enhanced`, `bof3-downloads`, `bof3-modpacks`, `bof3-mods`, `bof3-tools`,
-  `bof3-player`, `bof3-wiki`, and `bof3-previews` (visual previews).
-- `nav.json` is edited by hand. Keep one owning page per fact and link to it instead of duplicating
-  content.
-- **Strict TypeScript and zero sprawl:** Author new site scripts in strict TypeScript (never raw JS)
-  and reuse existing `Makefile`, `npm`, and `tools/` entry points. Delete dead wrappers, duplicate
-  checks, and unused files when touching an area.
-- **Prose and commit hygiene:** Keep commits, writing, and comments concise, present-tense, and
-  evidence-backed. Omit AI co-author trailers, em dashes, en dashes, spaced double hyphens,
-  changelog sections, and "last updated" prose; use sentence-case headings.
+  [src/content/docs/index.mdx](src/content/docs/index.mdx). Keep one owning page per fact
+  and link to it instead of duplicating content.
+- Entry points: `make setup`, `make format CHECK=1`, `make lint`, `npm run build`, and
+  `make check` (format, page template, build, diagrams, and offline links). `dist/` is
+  generated and never committed.
 
-## Validation
+## Engineering and craft rules
 
-- Run `make format CHECK=1` and `make lint` to check formatting and page rules
-  (`tools/check_pages.py`).
-- Run `npm run build` to build `dist/` and regenerate `dist/llms*.txt` (`dist/` is gitignored; never
-  commit it).
-- Run `make check` before submitting when Chromium and `lychee` are available (adds diagram and
-  offline link checks), and `python3 tools/check_sources.py <decomp-checkout>` when verifying
-  `Source:` links against `bof3-decomp`.
+- Fix root causes instead of adding workarounds or duplicate copies of facts; leave zero
+  debt, slop, or duplication in touched areas.
+- Design shallow interfaces over deep implementations. Keep functions and templates
+  cohesive and small, target CCN `<= 15`, and never exceed 25.
+- Ablate aggressively: delete dead code, redundant scripts or wrappers, duplicate
+  checks, and low-value or tautological tests. Keep `tools/` checks lean, deterministic,
+  and tied to real gates.
+- Author all site scripts and tools in strict TypeScript (never raw JS) and reuse
+  existing `Makefile`, `npm`, and `tools/` entry points. Prefer native tools (`rg`, `fd`,
+  `ast-grep`, `dprint`, `lychee`, `python3`) over custom wrappers.
+- Use Starlight, `lychee`, and one-fact-per-home page ownership as the content and link
+  gate.
+- Prefer explicit CLI flags and Make variables over new environment variables when
+  adding configuration.
+- Lead with facts in short sentences, name functions as `Name (image@0xADDR)`, and mark
+  uncertain claims `[inferred]` or `[unknown]`. Record image and art sources in
+  [docs/assets.md](docs/assets.md).
+- Keep prose present tense with sentence-case headings, one fact per home, and no
+  changelog or last-updated sections.
 
 ## Previewing changes and PR previews
 
-Wiki page layout, diagram, screenshot, or image asset changes that need visual proof use the
-shared [bof3-previews](https://github.com/raulcorreia7/bof3-previews) workbench. Add media under
-`public/previews/` and describe the track in `public/previews/site.json` and
-`public/previews/catalog.json` (`schema: 1`, `share.summary`, `share.og`, and declarative `repro`
-steps). PR previews are pure data with zero code edits to the workbench. Link the live preview
-track and reproduction steps in the pull request, and keep retail game data, local paths, and
-private repository or runner names out of every preview.
+- Wiki page layout, diagram, screenshot, or image asset changes that need visual proof
+  use the shared [bof3-previews](https://github.com/raulcorreia7/bof3-previews)
+  workbench, never `bof3-status`.
+- Add media under `public/previews/` and declare tracks in `public/previews/site.json`
+  and `public/previews/catalog.json` (`schema: 1`, `share.summary`, `share.og`, and
+  declarative `repro` steps). Preview changes are pure data with zero code edits to the
+  workbench.
+- In `bof3-previews`, run `make preview` for the local gallery and
+  `make preview-pr PR=<N>` to inspect a pull request bundle. Link the live track and
+  reproduction steps in the pull request.
+- Preview MP4s are 6-12 second full-arc clips at `>= 1280x720`: Before lead-in, During
+  effect and impact, then After with reaction and settle, `<= 8 MB`, `+faststart`
+  H.264/AAC with real `--audio-out` audio.
+- Keep retail game data, local paths, and private repository or runner names out of
+  every preview and commit.
 
-## Workspace, branches, and mods
+## Worktrees, gates, privacy, and commits
 
-- Work in a topic branch and worktree outside `/tmp` (never edit a shared `main` or `enhanced`
-  checkout, never put worktrees or build directories under `/tmp`, and set `core.fsmonitor=false`
-  per worktree).
-- Retail game fixes go to `bof3-decomp` `main` by pull request first, then sync into `bof3-enhanced`
-  and `bof3-classic`. Mods target Enhanced; pack sources live in `bof3-modpacks` and published
-  releases in `bof3-mods`.
+- Work in a topic branch and worktree outside `/tmp` (`git worktree add
+  ../bof3-wiki-<topic> -b <topic>`), set `core.fsmonitor=false`, and never edit shared
+  `main` or `enhanced` checkouts as a workspace.
+- Shift left with the narrowest local gates: `make format CHECK=1` and `make lint` for
+  page work, `npm run build` for rendering, and `make check` before merge when Chromium
+  and `lychee` are available. Run `python3 tools/check_sources.py <decomp-checkout>`
+  when verifying `Source:` links against `bof3-decomp`.
+- Group related edits into one consolidated pull request. Route visual, UI, and
+  adversarial QA through Astra.
+- Public privacy boundary: this repository is public. Never commit or name game data,
+  disc images, extracted assets, local filesystem paths, home directories, retail paths,
+  or private repositories and runner names.
+- Author commits naturally as the repository owner. Use no AI co-author trailers, no em
+  or en dashes, and no spaced double-hyphen separators. Never amend, force-push, or
+  rewrite history.
