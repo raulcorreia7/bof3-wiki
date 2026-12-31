@@ -4,7 +4,7 @@ All contributions follow the [code of conduct](CODE_OF_CONDUCT.md) and are under
 
 The wiki states facts about *Breath of Fire III* (US, PlayStation): file formats, memory layouts, and runtime behavior. Every change needs evidence: a game address, bytes, or a source from [sources](src/content/docs/appendix/sources.md). Never add game data, disc images, extracted assets, or game text. Dump your own Redump-verified US disc to verify claims.
 
-Automated gates (`tools/check_pages.py`, `tools/check_diagrams.mjs`, `tools/check_links.sh`) enforce page structure, front matter, heading order, layout table columns, callout limits, code fences, hex case, Mermaid styling/contrast, and links. This guide covers editorial judgment that scripts do not check.
+Automated gates (`tools/check_pages.py`, `tools/check_diagrams.ts`, `tools/check_links.sh`) enforce page structure, front matter, heading order, layout table columns, callout limits, code fences, hex case, Mermaid styling/contrast, and links. This guide covers editorial judgment that scripts do not check.
 
 ## Record layouts
 

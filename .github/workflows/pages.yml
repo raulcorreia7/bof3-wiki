@@ -14,7 +14,7 @@ jobs:
   # The site build is the slow part; a PR that touches only workflow or policy files skips it.
   # This job always runs, so the required `build` check still reports.
   changes:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -40,7 +40,7 @@ jobs:
   build:
     needs: changes
     if: ${{ !cancelled() && needs.changes.result == 'success' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - if: needs.changes.outputs.site == 'true'
@@ -48,17 +48,17 @@ jobs:
         with:
           fetch-depth: 0 # page "last updated" dates come from git history
           persist-credentials: false
-      - if: needs.changes.outputs.site == 'true' && runner.environment != 'self-hosted'
+      - if: needs.changes.outputs.site == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
-      - if: needs.changes.outputs.site == 'true' && runner.environment != 'self-hosted'
+      - if: needs.changes.outputs.site == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.local/bin/lychee
           key: lychee-${{ runner.os }}-0.24.2
-      - if: needs.changes.outputs.site == 'true' && runner.environment != 'self-hosted'
+      - if: needs.changes.outputs.site == 'true'
         name: Install lychee
         run: |
           BIN="$HOME/.local/bin"
@@ -84,7 +84,7 @@ jobs:
   deploy:
     if: github.event_name != 'pull_request' && needs.build.result == 'success'
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       pages: write
