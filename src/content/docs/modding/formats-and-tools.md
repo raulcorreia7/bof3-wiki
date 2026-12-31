@@ -42,14 +42,24 @@ Typical editing loop:
 5. **Test** the result on a copy of the disc image in an emulator, on PlayStation hardware, or with
    `bof3-enhanced --asset-pack` for supported whole VRAM uploads and block-aligned VAB bodies.
 
-### BOF3 Studio (`bof3-edit`)
+### BOF3 Studio (`bof3-edit`) and Previews workbench
 
-Inside [`bof3-tools`](https://github.com/raulcorreia7/bof3-tools), BOF3 Studio (`bof3-edit`) uses a
-Unity-style layered editor architecture backed by an `EngineHost` seam:
+Inside [`bof3-tools`](https://github.com/raulcorreia7/bof3-tools), BOF3 Studio (`bof3-edit`) runs as
+a headless Rust Axum HTTP and binary WebSocket server with zero GPU or display-server requirement,
+paired with the converged browser workbench at
+[BOF3 Previews](https://raulcorreia7.github.io/bof3-previews/):
 
-- **Cross-platform studio (default):** `bof3-edit serve` launches a local HTTP/Canvas2D artist
-  studio with zero GPU or Vulkan requirement. An optional native GPUI desktop window builds with
-  `--features gpui`.
+- **One local data folder (`--data-dir` / `BOF3_DATA_DIR`):** point `bof3-edit serve --data-dir ./bof3-data --open`
+  at a single folder containing `disc/`, `mods/`, `saves/`, `vfs/`, `slices/`, and `projects/` to
+  auto-discover every asset root without repeating flags.
+- **Unified Previews + Studio browser workbench:** [BOF3 Previews](https://raulcorreia7.github.io/bof3-previews/)
+  combines before/after visual comparisons (canonical share routes `/p/<slug>/`, `/studio/<tab>/`,
+  and `/play/`), automatic latest-WebAssembly engine selection with a persisted manual URL override,
+  and lazy-loaded Studio authoring tabs (live editor, Scaling Simulator, Schema-1 Mod Store, and
+  Local Disc streaming).
+- **Browser WebAssembly modpack cooking:** pure-Rust WebAssembly cookers in `bof3-tools` cook
+  game-data `.pk4` packs, texture layers, BGR555 CLUT palettes, character packs, and pack mixes
+  directly in the browser with zero Python HTTP server.
 - **Deduplicated workspace:** `bof3-edit export` converts legacy EMI/TIM archives into a SHA-256
   content-addressed workspace; `bof3-edit dedup --compact` audits or compacts orphan blobs.
 - **Unrestricted spritesheets:** `bof3-edit spritesheet new` authors modern spritesheets without

@@ -34,9 +34,23 @@ or profile replaces the active pack of that kind. Classic and Enhanced with `--v
 
 ## Install and enable packs
 
+### 1-click Schema-1 Mod Catalog install
+
+Open **Gameplay → Mods → Browse** in `bof3-enhanced` to fetch the unified `schema = 1`
+`catalog.toml` from [bof3-mods releases](https://github.com/raulcorreia7/bof3-mods/releases), verify
+each pack's SHA-256 digest automatically, and install or toggle packs without leaving the game. The
+same catalog is also available in the browser Studio **Render & Mods** tab in
+[BOF3 Previews](https://raulcorreia7.github.io/bof3-previews/).
+
+### Manual or drag-and-drop install
+
 1. Copy the `.zip` (or `.pk4`) file into `mods/` beside the settings file or beside the
    `bof3-enhanced` executable.
 2. Restart the game and enable the pack under **Gameplay → Mods**.
+
+To author and cook custom `.pk4` packs in the browser without installing Python, use the WebAssembly
+modpack cooker in [BOF3 Previews](https://raulcorreia7.github.io/bof3-previews/) (backed by the
+pure-Rust WebAssembly cookers in [bof3-tools](https://github.com/raulcorreia7/bof3-tools)).
 
 The game scans `.zip` and `.pk4` files per folder in filename order and skips duplicate IDs within a
 folder. A pack beside the settings file takes precedence over one with the same ID beside the
