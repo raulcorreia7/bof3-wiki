@@ -63,6 +63,10 @@ Each fact has one page; other pages link to it instead of copying it.
 
 Run `make check` (`npm run check`); CI runs the same gate. `tools/check_sources.py` is optional and checks `Source:` links against a local `bof3-decomp` checkout. Check edited pages at phone and desktop widths in both themes, keep branches focused, and include evidence in the pull request.
 
+## Previewing changes and PR previews
+
+Wiki page layout, diagram, screenshot, or image asset changes that need visual proof use the shared [bof3-previews](https://github.com/raulcorreia7/bof3-previews) workbench. Add media under `public/previews/` and describe the track in `public/previews/site.json` and `public/previews/catalog.json` (`schema: 1`, `share.summary`, `share.og`, and declarative `repro` steps). Preview changes stay pure data with zero code edits to the workbench. Link the live preview track and reproduction steps in the pull request, and never commit retail game data, private asset packs, local paths, or private repository or runner names.
+
 ## Release cadence
 
 The wiki deploys Pages continuously. For versioned releases, accumulate user-visible changes and cut
