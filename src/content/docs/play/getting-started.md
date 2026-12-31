@@ -60,8 +60,14 @@ foldables, DeX, and ChromeOS without letterboxing. Audio uses OpenSL ES when AAu
 On Android, the launcher includes a stream dialog for entering a `--disc-url` or `--vfs-url` remote
 source so you can stream your disc over a local network without copying the full image onto device
 storage. Source cross-builds run via `make android` on Linux x64 with Android NDK, SDK Platform 36,
-Build Tools 36.0.0, and JDK 11 or newer; Enhanced release drafts attach test-signed APKs. WebAssembly
-targets are also supported for browser builds using the same streaming VFS layer. See
+Build Tools 36.0.0, and JDK 11 or newer; Enhanced release drafts attach test-signed APKs.
+
+WebAssembly browser builds run directly inside
+[BOF3 Previews](https://raulcorreia7.github.io/bof3-previews/) (`/play/`) using the same streaming
+VFS layer. The launcher auto-selects the latest published WebAssembly engine and keeps a persisted
+manual engine URL override in Studio inputs. Supply your own local USA disc image or folder directly
+in the browser (zero upload; bytes stream locally via `File.slice()` or local HTTP Range), and share
+before/after comparisons with canonical `/p/<slug>/` links. See
 [Enhanced building docs](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/building.md?plain=1)
 for exact variables and packaging flags (`--locales-dir`, `--mods-dir`).
 
