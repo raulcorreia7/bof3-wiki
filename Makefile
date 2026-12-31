@@ -5,7 +5,7 @@ SHELL := bash
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := help
 
-.PHONY: help setup build format lint check clean distclean need-node
+.PHONY: help setup build format format-check lint check clean distclean need-node
 
 help: ## List the targets (default).
 	@echo "bof3-wiki: the specification wiki (npm)"
@@ -27,6 +27,9 @@ build: node_modules/.package-lock.json ## Build dist/: pages, search index, llms
 
 format: node_modules/.package-lock.json ## Format with dprint; CHECK=1 only verifies.
 	npx --no-install dprint $(if $(filter 1,$(CHECK)),check,fmt)
+
+format-check: ## Check formatting with dprint.
+	$(MAKE) format CHECK=1
 
 lint: ## Check that every page follows the template.
 	python3 tools/check_pages.py

@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "node tools/check.mjs"
+    "check": "node tools/check.ts"
   },
   "overrides": {
     "css-what": "^8.1.0"
