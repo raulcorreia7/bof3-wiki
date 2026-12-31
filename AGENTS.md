@@ -30,6 +30,16 @@ guide site (Astro Starlight). Read [CONTRIBUTING.md](CONTRIBUTING.md) before edi
   offline link checks), and `python3 tools/check_sources.py <decomp-checkout>` when verifying
   `Source:` links against `bof3-decomp`.
 
+## Previewing changes and PR previews
+
+Wiki page layout, diagram, screenshot, or image asset changes that need visual proof use the
+shared [bof3-previews](https://github.com/raulcorreia7/bof3-previews) workbench. Add media under
+`public/previews/` and describe the track in `public/previews/site.json` and
+`public/previews/catalog.json` (`schema: 1`, `share.summary`, `share.og`, and declarative `repro`
+steps). PR previews are pure data with zero code edits to the workbench. Link the live preview
+track and reproduction steps in the pull request, and keep retail game data, local paths, and
+private repository or runner names out of every preview.
+
 ## Workspace, branches, and mods
 
 - Work in a topic branch and worktree outside `/tmp` (never edit a shared `main` or `enhanced`
