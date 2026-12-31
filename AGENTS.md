@@ -63,8 +63,7 @@
   page work, `npm run build` for rendering, and `make check` before merge when Chromium
   and `lychee` are available. Run `python3 tools/check_sources.py <decomp-checkout>`
   when verifying `Source:` links against `bof3-decomp`.
-- Group related edits into one consolidated pull request. Route visual, UI, and
-  adversarial QA through Astra.
+- Group related edits into one consolidated pull request. Use independent visual and adversarial QA.
 - Public privacy boundary: this repository is public. Never commit or name game data,
   disc images, extracted assets, local filesystem paths, home directories, retail paths,
   or private repositories and runner names.
