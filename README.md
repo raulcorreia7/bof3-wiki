@@ -74,7 +74,7 @@ The site is an [Astro Starlight](https://starlight.astro.build/) build. Pages li
 ## Docs
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): what evidence a change needs, the page template, and which page owns a fact.
-- [CI runners](docs/ci.md): self-hosted runners, fork fallback and Pages deployment.
+- [CI runners](docs/ci.md): GitHub Actions workflow, PR path filtering, and Pages deployment.
 - [Image assets](docs/assets.md): image sources, processing, and the classic logo assets.
 - [Glossary](src/content/docs/appendix/glossary.md): terms used across the guides and specifications.
 - [Notation](src/content/docs/concepts/notation.md): how are numbers, types, offsets and citations written?

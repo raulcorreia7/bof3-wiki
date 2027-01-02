@@ -10,9 +10,9 @@
 - Public companion repositories are listed in [README.md](README.md) and
   [src/content/docs/index.mdx](src/content/docs/index.mdx). Keep one owning page per fact
   and link to it instead of duplicating content.
-- Entry points: `make setup`, `make format CHECK=1`, `make lint`, `npm run build`, and
-  `make check` (format, page template, build, diagrams, and offline links). `dist/` is
-  generated and never committed.
+- Entry points: `make setup`, `make format CHECK=1`, `make lint`, `make typecheck`,
+  `npm run build`, and `make check` (format, page template, build, strict `tsc --noEmit`,
+  diagrams, and offline links). `dist/` is generated and never committed.
 
 ## Engineering and craft rules
 
@@ -60,7 +60,8 @@
   ../bof3-wiki-<topic> -b <topic>`), set `core.fsmonitor=false`, and never edit shared
   `main` or `enhanced` checkouts as a workspace.
 - Shift left with the narrowest local gates: `make format CHECK=1` and `make lint` for
-  page work, `npm run build` for rendering, and `make check` before merge when Chromium
+  page work, `make typecheck` and `ripwire --quality-delta` for scripts and integrations,
+  `npm run build` for rendering, and `make check` before merge when Chromium
   and `lychee` are available. Run `python3 tools/check_sources.py <decomp-checkout>`
   when verifying `Source:` links against `bof3-decomp`.
 - Group related edits into one consolidated pull request. Use independent visual and adversarial QA.
