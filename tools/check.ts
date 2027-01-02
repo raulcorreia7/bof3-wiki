@@ -39,6 +39,7 @@ const steps: CheckStep[] = [
   { name: "format", commands: [[localBin("dprint"), ["check"]]] },
   { name: "pages", commands: [["python3", ["tools/check_pages.py"]]] },
   { name: "build", commands: [[localBin("astro"), ["build"]]] },
+  { name: "typecheck", needs: ["build"], commands: [[localBin("tsc"), ["--noEmit"]]] },
   {
     name: "diagrams",
     needs: ["build"],
@@ -85,7 +86,9 @@ const runStep = async (step: CheckStep): Promise<StepResult> => {
   return { code, signal, output, skipped: false };
 };
 
-console.log("check: format, pages and build in parallel; diagrams and links after build");
+console.log(
+  "check: format, pages and build in parallel; typecheck, diagrams and links after build",
+);
 const promises = new Map<string, Promise<StepResult>>();
 for (const step of steps) {
   const dependencies = (step.needs ?? [])

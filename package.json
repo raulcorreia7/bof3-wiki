@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "typecheck": "tsc --noEmit",
     "check": "node tools/check.ts"
   },
   "overrides": {
@@ -22,8 +23,10 @@
     "starlight-llms-txt": "0.12.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "dprint": "0.66.2",
-    "playwright-core": "1.65.2"
+    "playwright-core": "1.65.2",
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=26"

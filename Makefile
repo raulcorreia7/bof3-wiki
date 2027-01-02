@@ -5,7 +5,7 @@ SHELL := bash
 .DELETE_ON_ERROR:
 .DEFAULT_GOAL := help
 
-.PHONY: help setup build format format-check lint check clean distclean need-node
+.PHONY: help setup build format format-check lint typecheck check clean distclean need-node
 
 help: ## List the targets (default).
 	@echo "bof3-wiki: the specification wiki (npm)"
@@ -34,7 +34,10 @@ format-check: ## Check formatting with dprint.
 lint: ## Check that every page follows the template.
 	python3 tools/check_pages.py
 
-check: node_modules/.package-lock.json ## The full gate: format, page template, build, diagrams (needs Chrome) and links.
+typecheck: node_modules/.package-lock.json ## Type-check config, integrations, tools, and content config with strict tsc.
+	npm run typecheck
+
+check: node_modules/.package-lock.json ## The full gate: format, page template, build, typecheck, diagrams (needs Chrome) and links.
 	npm run check
 
 clean: ## Remove the built dist/.
