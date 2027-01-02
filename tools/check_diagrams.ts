@@ -250,6 +250,8 @@ function inspect({ index, inline }: { index: number; inline: boolean }): Diagram
   return fails;
 }
 
+const CHROMIUM_ARGS = ['--no-sandbox', '--headless=new', '--mute-audio'];
+
 const launch = async (): Promise<Browser> => {
   const exeIdx = process.argv.indexOf('--chromium');
   const exe = (exeIdx >= 0 ? process.argv[exeIdx + 1] : undefined) || process.env.CHROMIUM;
@@ -265,11 +267,11 @@ const launch = async (): Promise<Browser> => {
   ].filter((candidate): candidate is string => Boolean(candidate));
   for (const path of candidates) {
     try {
-      browser = await chromium.launch({ executablePath: path, args: ['--no-sandbox'] });
+      browser = await chromium.launch({ executablePath: path, headless: true, args: CHROMIUM_ARGS });
       break;
     } catch {}
   }
-  browser ??= await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] });
+  browser ??= await chromium.launch({ channel: 'chrome', headless: true, args: CHROMIUM_ARGS });
   return browser;
 };
 
